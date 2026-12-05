@@ -79,6 +79,48 @@ func _build_map() -> void:
 	loot = {"6,8":{"scrap":2}, "12,2":{"ammo":3}}
 	zombies = [Vector2i(10, 2), Vector2i(12, 9), Vector2i(3, 3)]
 
+func _apply_location_layout(location_index: int) -> void:
+	for y in range(MAP_H):
+		for x in range(MAP_W):
+			if int(tiles[y][x]) == Tile.LOOT:
+				tiles[y][x] = Tile.FLOOR
+	loot.clear()
+	var walls: Array[Vector2i] = []
+	var rubble: Array[Vector2i] = []
+	match location_index:
+		0:
+			walls = [Vector2i(8,2),Vector2i(8,3),Vector2i(8,4),Vector2i(10,5),Vector2i(11,5)]
+			rubble = [Vector2i(9,7)]
+		1:
+			walls = [Vector2i(8,2),Vector2i(9,2),Vector2i(10,2),Vector2i(12,4),Vector2i(12,5)]
+			rubble = [Vector2i(7,6),Vector2i(8,6)]
+		2:
+			walls = [Vector2i(8,5),Vector2i(9,5),Vector2i(10,5),Vector2i(11,5)]
+			rubble = [Vector2i(7,3),Vector2i(12,8)]
+		3:
+			walls = [Vector2i(8,3),Vector2i(9,3),Vector2i(10,3),Vector2i(11,3),Vector2i(11,4)]
+			rubble = [Vector2i(7,7),Vector2i(8,7)]
+		4:
+			walls = [Vector2i(8,3),Vector2i(9,3),Vector2i(10,3),Vector2i(11,3),Vector2i(12,3)]
+			rubble = [Vector2i(7,6),Vector2i(8,6),Vector2i(9,6)]
+		5:
+			walls = [Vector2i(8,5),Vector2i(9,5),Vector2i(10,5),Vector2i(11,5),Vector2i(12,5)]
+			rubble = [Vector2i(8,7),Vector2i(9,7)]
+	for cell in walls:
+		if _inside(cell) and cell != Vector2i(13,10): tiles[cell.y][cell.x] = Tile.WALL
+	for cell in rubble:
+		if _inside(cell) and int(tiles[cell.y][cell.x]) == Tile.FLOOR: tiles[cell.y][cell.x] = Tile.RUBBLE
+
+func _location_cache_position(location_index: int) -> Vector2i:
+	match location_index:
+		0: return Vector2i(3,3)
+		1: return Vector2i(8,8)
+		2: return Vector2i(6,7)
+		3: return Vector2i(12,8)
+		4: return Vector2i(12,4)
+		5: return Vector2i(8,9)
+	return Vector2i(6,8)
+
 func _draw() -> void:
 	if mode == Mode.EXPEDITION:
 		_draw_expedition()
@@ -486,17 +528,23 @@ func _interact() -> void:
 func _start_expedition() -> void:
 	var loc: Dictionary = LOCATIONS[selected_location]
 	_build_map()
+	_apply_location_layout(selected_location)
 	player = Vector2i(2,8)
 	var cache: Dictionary = {}
 	for item in ["food","water","scrap","medicine"]:
 		if int(loc.get(item,0)) > 0: cache[item] = int(loc[item])
-	loot = {"6,8":cache,"12,2":{"ammo":2}}
+	var cache_cell := _location_cache_position(selected_location)
+	var ammo_cell := Vector2i(12,2)
+	if cache_cell == ammo_cell: ammo_cell = Vector2i(12,9)
+	tiles[cache_cell.y][cache_cell.x] = Tile.LOOT
+	tiles[ammo_cell.y][ammo_cell.x] = Tile.LOOT
+	loot = {_key(cache_cell):cache,_key(ammo_cell):{"ammo":2}}
 	zombies.clear()
 	var attempts := 0
 	while zombies.size() < int(loc["danger"])+1 and attempts < 80:
 		attempts += 1
 		var spawn := Vector2i(rng.randi_range(7,14),rng.randi_range(1,10))
-		if not _blocked(spawn) and spawn != player and not zombies.has(spawn):
+		if not _blocked(spawn) and spawn != player and not zombies.has(spawn) and int(tiles[spawn.y][spawn.x]) == Tile.FLOOR:
 			zombies.append(spawn)
 	planned_path.clear()
 	mode = Mode.EXPEDITION
