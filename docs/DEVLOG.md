@@ -41,3 +41,6 @@
 - Added distinct obstacle layouts and cache positions for each destination instead of reusing one identical map arrangement.
 - Added an electronics shop destination and an electronic salvage inventory resource, including save/load support.
 - Godot 4.3 CI has passed the bunker-control layout and touch-toolbar commits. The newest location/content commits are queued or running and must be checked before calling the latest revision validated.
+
+- Connected storage condition/level to food preservation and water-treatment condition/level to net water reserve change; each bunker subsystem now has a distinct economy effect.
+- Added a touch-accessible expedition-start button to the directory screen, removing the need for a physical keyboard to launch a mission.
