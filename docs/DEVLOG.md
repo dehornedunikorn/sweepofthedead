@@ -26,3 +26,11 @@
 - Godot is not installed in the available execution environment, so GDScript parsing, runtime behavior, export and device testing remain unverified.
 - The first prototype's implemented systems are roughly halfway through the intended prototype scope; this is not a claim that the full game is 50% complete.
 - Next: obtain an actual Godot headless validation result, correct any parser/runtime issues, then deepen bunker interaction and expedition content.
+
+## 2026-12-05 — Interactive bunker management milestone
+- Replaced the static bunker schematic with five selectable isometric room zones: storage, waterworks, engineering/power, living/sanitation and air filtration.
+- Added per-system condition and upgrade levels, room selection, repair and upgrade actions with scrap costs, and persistence of room/system state.
+- Added ongoing wear to bunker systems and made solar output, water-treatment efficiency, air filtration and sanitation condition affect the bunker simulation.
+- Added a sanitation reserve that degrades over time and contributes to structural deterioration when neglected.
+- Added a Godot 4.3 headless CI workflow; an earlier commit's full import + short main-scene run passed. Newer commits are being checked separately.
+- This remains a systems prototype: room zones are selectable but not yet physically walkable; the art is placeholder geometry, and no Android/PC export or device test exists.
