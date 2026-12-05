@@ -178,9 +178,16 @@ func _draw_hud() -> void:
 	var mode_name := "KULVILAGI EXPEDICIO" if mode == Mode.EXPEDITION else ("BUNKER" if mode == Mode.BUNKER else "HELYSZINJEGYZEK")
 	draw_string(ThemeDB.fallback_font, Vector2(22,29), "BUNKER SURVIVAL  /  "+mode_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("e4dfc9"))
 	draw_string(ThemeDB.fallback_font, Vector2(22,57), "Elet: "+str(health)+"   AP: "+str(ap)+"   Kor: "+str(turn_number)+"   Zaj: "+str(snappedf(noise_level,0.1))+"   Lopakodas: "+("BE" if is_crouching else "KI")+"   Elelem: "+str(inventory["food"])+"   Viz: "+str(inventory["water"])+"   Alkatresz: "+str(inventory["scrap"])+"   Loszer: "+str(inventory["ammo"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("c4c9b8"))
-	draw_rect(Rect2(0,get_viewport_rect().size.y-64,get_viewport_rect().size.x,64), Color(0.055,0.07,0.065,0.96))
-	draw_string(ThemeDB.fallback_font, Vector2(22,get_viewport_rect().size.y-37), message, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("e1d7b8"))
-	draw_string(ThemeDB.fallback_font, Vector2(22,get_viewport_rect().size.y-13), "1: expedicio  2: bunker  3: helyszinek  |  WASD: mozgas  |  SPACE: tamadas  |  E: loot  |  R/F/G: bunker karbantartas  |  F5/F9: mentes/betoltes", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("aeb6a7"))
+	draw_string(ThemeDB.fallback_font, Vector2(22,get_viewport_rect().size.y-88), message, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("e1d7b8"))
+	draw_rect(Rect2(0,get_viewport_rect().size.y-64,get_viewport_rect().size.x,64), Color(0.055,0.07,0.065,0.98))
+	var button_labels := ["KULVILAG","BUNKER","HELYSZINEK","LOPAKODAS","TAMADAS","ZSÁKMÁNY","MENTES","BETOLTES"]
+	var total_width := 8*126+7*8
+	var button_start := (get_viewport_rect().size.x-total_width)*0.5
+	for i in range(button_labels.size()):
+		var x := button_start+i*134
+		draw_rect(Rect2(x,get_viewport_rect().size.y-56,126,44),Color("46564a") if i < 3 else Color("5b5140"))
+		draw_rect(Rect2(x,get_viewport_rect().size.y-56,126,44),Color("89917c"),false,1.0)
+		draw_string(ThemeDB.fallback_font,Vector2(x+10,get_viewport_rect().size.y-29),button_labels[i],HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("f0e8ce"))
 	if mode == Mode.BUNKER:
 		var stats := "Elelem %.1f  Viz %.1f  Energia %.1f  Levego %.1f  Homerseklet %.1f C  Allapot %.0f%%" % [bunker["food"],bunker["water"],bunker["power"],bunker["air"],bunker["temperature"],bunker["integrity"]]
 		draw_string(ThemeDB.fallback_font, Vector2(110,545), stats, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("f0e8ce"))
@@ -284,6 +291,25 @@ func _unhandled_input(event: InputEvent) -> void:
 			queue_redraw()
 
 func _handle_tap(pos: Vector2) -> void:
+	var view_size := get_viewport_rect().size
+	if pos.y >= view_size.y-64:
+		var total_width := 8*126+7*8
+		var button_start := (view_size.x-total_width)*0.5
+		var slot := int((pos.x-button_start)/134)
+		if slot >= 0 and slot < 8 and pos.x >= button_start+slot*134 and pos.x <= button_start+slot*134+126:
+			match slot:
+				0: mode = Mode.EXPEDITION
+				1: mode = Mode.BUNKER
+				2: mode = Mode.DIRECTORY
+				3:
+					is_crouching = not is_crouching
+					message = "Lopakodas bekapcsolva." if is_crouching else "Lopakodas kikapcsolva."
+				4: _attack()
+				5: _interact()
+				6: _save_game()
+				7: _load_game()
+			queue_redraw()
+			return
 	if mode == Mode.DIRECTORY:
 		var idx := int((pos.y-168)/58)
 		if idx >= 0 and idx < LOCATIONS.size(): selected_location = idx
@@ -300,7 +326,7 @@ func _handle_tap(pos: Vector2) -> void:
 		if pos.y >= panel_y+65 and pos.y <= panel_y+99:
 			if pos.x >= 70 and pos.x <= 260: _repair_selected_system()
 			elif pos.x >= 278 and pos.x <= 468: _upgrade_selected_system()
-	elif mode == Mode.EXPEDITION and pos.y > 78 and pos.y < get_viewport_rect().size.y-64:
+	elif mode == Mode.EXPEDITION and pos.y > 78 and pos.y < get_viewport_rect().size.y-124:
 		var target := _screen_to_cell(pos)
 		if zombies.has(target) and _adjacent(player,target): _attack_target(target)
 		elif _inside(target) and int(tiles[target.y][target.x]) == Tile.EXIT:
