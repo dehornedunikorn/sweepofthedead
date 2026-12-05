@@ -234,6 +234,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				if mode == Mode.BUNKER: _service_filter()
 			KEY_G:
 				if mode == Mode.BUNKER: _charge_batteries()
+			KEY_U:
+				if mode == Mode.BUNKER: _upgrade_selected_system()
 			KEY_ENTER, KEY_KP_ENTER:
 				if mode == Mode.DIRECTORY: _start_expedition()
 			KEY_ESCAPE: mode = Mode.EXPEDITION
@@ -286,6 +288,18 @@ func _handle_tap(pos: Vector2) -> void:
 		var idx := int((pos.y-168)/58)
 		if idx >= 0 and idx < LOCATIONS.size(): selected_location = idx
 		elif pos.y > 500: _start_expedition()
+	elif mode == Mode.BUNKER:
+		var centers := [Vector2(150,225),Vector2(330,225),Vector2(510,225),Vector2(240,360),Vector2(420,360)]
+		for i in range(centers.size()):
+			if pos.distance_to(centers[i]) < 88:
+				selected_bunker_room = i
+				message = str(bunker_systems[BUNKER_ROOM_KEYS[i]]["name"])+" kivalasztva."
+				queue_redraw()
+				return
+		var panel_y := get_viewport_rect().size.y-236
+		if pos.y >= panel_y+65 and pos.y <= panel_y+99:
+			if pos.x >= 70 and pos.x <= 260: _repair_selected_system()
+			elif pos.x >= 278 and pos.x <= 468: _upgrade_selected_system()
 	elif mode == Mode.EXPEDITION and pos.y > 78 and pos.y < get_viewport_rect().size.y-64:
 		var target := _screen_to_cell(pos)
 		if zombies.has(target) and _adjacent(player,target): _attack_target(target)
@@ -480,17 +494,65 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 func _advance_bunker_time(delta: float) -> void:
+	var power_system: Dictionary = bunker_systems["power"]
+	var water_system: Dictionary = bunker_systems["water"]
+	var air_system: Dictionary = bunker_systems["air"]
+	var sanitation_system: Dictionary = bunker_systems["sanitation"]
+	var solar_output := 0.002 * (float(power_system["condition"])/100.0) * (1.0+0.25*(int(power_system["level"])-1))
+	bunker["power"] = clampf(float(bunker["power"])+delta*solar_output-delta*0.0015,0.0,100.0)
 	bunker["food"] = maxf(0.0,float(bunker["food"])-delta*0.003)
-	bunker["water"] = maxf(0.0,float(bunker["water"])-delta*0.004)
-	bunker["power"] = minf(100.0,float(bunker["power"])+delta*0.002)
-	var air_loss := 0.001 if float(bunker["power"]) > 0.0 else 0.018
+	var water_efficiency := (float(water_system["condition"])/100.0)*(1.0+0.2*(int(water_system["level"])-1))
+	bunker["water"] = maxf(0.0,float(bunker["water"])-delta*0.004/water_efficiency)
+	var air_efficiency := (float(air_system["condition"])/100.0)*(1.0+0.2*(int(air_system["level"])-1))
+	var air_loss := 0.001/air_efficiency if float(bunker["power"]) > 0.0 else 0.018
 	bunker["air"] = maxf(0.0,float(bunker["air"])-delta*air_loss)
 	if float(bunker["power"]) <= 0.0:
 		bunker["temperature"] = maxf(5.0,float(bunker["temperature"])-delta*0.01)
 	else:
 		bunker["temperature"] = move_toward(float(bunker["temperature"]),19.0,delta*0.003)
-	if float(bunker["food"]) <= 0.0 or float(bunker["water"]) <= 0.0 or float(bunker["air"]) <= 10.0:
+	if float(sanitation_system["condition"]) < 40.0:
+		bunker["integrity"] = maxf(0.0,float(bunker["integrity"])-delta*0.008)
+	if float(bunker["food"]) <= 0.0 or float(bunker["water"]) <= 0.0 or float(bunker["air"]) <= 10.0 or float(bunker["temperature"]) < 8.0:
 		bunker["integrity"] = maxf(0.0,float(bunker["integrity"])-delta*0.025)
+	for key in bunker_systems.keys():
+		var system: Dictionary = bunker_systems[key]
+		var wear := delta*0.0007
+		if key == "power" and float(bunker["power"]) <= 10.0: wear *= 1.5
+		system["condition"] = maxf(0.0,float(system["condition"])-wear)
+		if float(system["condition"]) <= 20.0 and rng.randf() < delta*0.00003:
+			message = str(system["name"])+" meghibasodott! Javitas szukseges."
+		bunker_systems[key] = system
+
+func _repair_selected_system() -> void:
+	var key: String = BUNKER_ROOM_KEYS[selected_bunker_room]
+	var system: Dictionary = bunker_systems[key]
+	if int(inventory["scrap"]) < 1:
+		message = "Javitashoz 1 alkatresz kell."
+		return
+	if float(system["condition"]) >= 100.0:
+		message = "Ez a rendszer mar teljes allapotu."
+		return
+	inventory["scrap"] -= 1
+	system["condition"] = minf(100.0,float(system["condition"])+35.0)
+	bunker_systems[key] = system
+	message = str(system["name"])+" megjavitva."
+	queue_redraw()
+
+func _upgrade_selected_system() -> void:
+	var key: String = BUNKER_ROOM_KEYS[selected_bunker_room]
+	var system: Dictionary = bunker_systems[key]
+	if int(system["level"]) >= 3:
+		message = "Ez a rendszer mar elerte a maximum szintet."
+		return
+	if int(inventory["scrap"]) < 4:
+		message = "Fejleszteshez 4 alkatresz kell."
+		return
+	inventory["scrap"] -= 4
+	system["level"] = int(system["level"])+1
+	system["condition"] = minf(100.0,float(system["condition"])+10.0)
+	bunker_systems[key] = system
+	message = str(system["name"])+" fejlesztve. Uj szint: "+str(system["level"])+"."
+	queue_redraw()
 
 func _repair_bunker() -> void:
 	if int(inventory["scrap"]) < 1:
@@ -533,7 +595,7 @@ func _set_zoom(next_zoom: float, pointer: Vector2) -> void:
 	queue_redraw()
 
 func _save_game() -> void:
-	var data := {"player":[player.x,player.y],"zombies":[],"inventory":inventory,"bunker":bunker,"health":health,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
+	var data := {"player":[player.x,player.y],"zombies":[],"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
 	for z in zombies: data["zombies"].append([z.x,z.y])
 	var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
 	if file:
@@ -565,6 +627,11 @@ func _load_game() -> void:
 		if data.get("inventory",{}).has(k): inventory[k] = int(data["inventory"][k])
 	for k in bunker.keys():
 		if data.get("bunker",{}).has(k): bunker[k] = float(data["bunker"][k])
+	if data.has("bunker_systems") and data["bunker_systems"] is Dictionary:
+		for key in bunker_systems.keys():
+			if data["bunker_systems"].has(key) and data["bunker_systems"][key] is Dictionary:
+				bunker_systems[key] = data["bunker_systems"][key]
+	selected_bunker_room = clampi(int(data.get("selected_bunker_room",selected_bunker_room)),0,BUNKER_ROOM_KEYS.size()-1)
 	health = int(data.get("health",health))
 	ap = int(data.get("ap",ap))
 	turn_number = int(data.get("turn",turn_number))
