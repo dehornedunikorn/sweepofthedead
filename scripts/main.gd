@@ -23,6 +23,7 @@ var ap := 2
 var turn_number := 1
 var health := 100
 var selected_location := 0
+var planned_path: Array[Vector2i] = []
 var message := "Kattints egy szomszedos mezore vagy hasznald a WASD-t."
 var camera_offset := Vector2.ZERO
 var zoom_level := 1.0
@@ -221,7 +222,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					_handle_tap(event.position)
 				pointer_down = false
 	elif event is InputEventMouseMotion and pointer_down:
-		if event.button_mask & MOUSE_BUTTON_MASK_MIDDLE or event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		if (event.button_mask & MOUSE_BUTTON_MASK_MIDDLE) != 0 or (event.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
 			if event.position.distance_to(pointer_start) > 8: moved_pointer = true
 			if moved_pointer:
 				camera_offset += event.position-pointer_last
@@ -251,18 +252,15 @@ func _handle_tap(pos: Vector2) -> void:
 	elif mode == Mode.EXPEDITION and pos.y > 78 and pos.y < get_viewport_rect().size.y-64:
 		var target := _screen_to_cell(pos)
 		if zombies.has(target) and _adjacent(player,target): _attack_target(target)
-		elif _adjacent(player,target) and not _blocked(target): _move_player(target-player)
-		elif tiles[target.y][target.x] == Tile.EXIT and _inside(target):
+		elif _inside(target) and int(tiles[target.y][target.x]) == Tile.EXIT:
 			message = "A kijarat innen meg nem hasznalhato."
+		elif _inside(target) and not _blocked(target):
+			_plan_move(target)
 	queue_redraw()
 
 func _move_player(delta: Vector2i) -> void:
 	if mode != Mode.EXPEDITION: return
-	if ap <= 0:
-		message = "Elfogyott az akciopont. Varj a kovetkezo korig."
-		return
-	var target := player+delta
-	if not _inside(target): return
+	var target := player + delta
 	if zombies.has(target):
 		_attack_target(target)
 		return
@@ -271,11 +269,54 @@ func _move_player(delta: Vector2i) -> void:
 		return
 	player = target
 	ap -= 1
-	if int(tiles[target.y][target.x]) == Tile.LOOT:
+	planned_path.clear()
+	message = "Mozgas: "+str(player.x)+", "+str(player.y)
+	if ap <= 0: _zombie_phase()
+	queue_redraw()
+
+func _plan_move(destination: Vector2i) -> void:
+	if ap <= 0:
+		message = "Elfogyott az akciopont. Varj a kovetkezo korig."
+		return
+	var queue: Array[Vector2i] = [player]
+	var previous: Dictionary = {player: Vector2i(-1,-1)}
+	var found := false
+	var directions := [Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]
+	while not queue.is_empty():
+		var current: Vector2i = queue.pop_front()
+		if current == destination:
+			found = true
+			break
+		for direction in directions:
+			var next: Vector2i = current + direction
+			if _inside(next) and not previous.has(next) and not _blocked(next):
+				previous[next] = current
+				queue.append(next)
+	if not found:
+		message = "Nem talalhato jarhato ut a celhoz."
+		return
+	planned_path.clear()
+	var step: Vector2i = destination
+	while step != player:
+		planned_path.push_front(step)
+		step = previous[step]
+	var steps_taken := 0
+	while not planned_path.is_empty() and ap > 0 and steps_taken < 2:
+		var next_cell: Vector2i = planned_path.pop_front()
+		if _blocked(next_cell):
+			planned_path.clear()
+			message = "Az utvonalat elzarta valami."
+			break
+		player = next_cell
+		ap -= 1
+		steps_taken += 1
+	if int(tiles[player.y][player.x]) == Tile.LOOT:
 		message = "Zsakmany a kozelben. Nyomj E-t."
 	else:
-		message = "Mozgas: "+str(player.x)+", "+str(player.y)
-	if ap <= 0: _zombie_phase()
+		message = "Mozgas. Hatralevo AP: "+str(ap)
+	if ap <= 0:
+		planned_path.clear()
+		_zombie_phase()
 	queue_redraw()
 
 func _adjacent(a: Vector2i,b: Vector2i) -> bool:
@@ -306,6 +347,10 @@ func _zombie_phase() -> void:
 	turn_number += 1
 	for i in range(zombies.size()):
 		var z: Vector2i = zombies[i]
+		if _adjacent(z,player):
+			health -= 8
+			message = "A zombi megutott! Eletero: "+str(health)
+			continue
 		var dx := signi(player.x-z.x)
 		var dy := signi(player.y-z.y)
 		var options := [Vector2i(dx,0),Vector2i(0,dy)]
@@ -347,9 +392,13 @@ func _interact() -> void:
 func _start_expedition() -> void:
 	var loc: Dictionary = LOCATIONS[selected_location]
 	zombies.clear()
-	for i in range(int(loc["danger"])+1):
+	var attempts := 0
+	while zombies.size() < int(loc["danger"])+1 and attempts < 80:
+		attempts += 1
 		var spawn := Vector2i(rng.randi_range(7,14),rng.randi_range(1,10))
-		if not _blocked(spawn) and spawn != player: zombies.append(spawn)
+		if not _blocked(spawn) and spawn != player and not zombies.has(spawn):
+			zombies.append(spawn)
+	planned_path.clear()
 	mode = Mode.EXPEDITION
 	ap = 2
 	message = "Expedicio: "+str(loc["name"])+". Veszelyszint: "+str(loc["danger"])+"."
@@ -379,7 +428,7 @@ func _set_zoom(next_zoom: float, pointer: Vector2) -> void:
 	queue_redraw()
 
 func _save_game() -> void:
-	var data := {"player":[player.x,player.y],"zombies":[],"inventory":inventory,"bunker":bunker,"health":health,"ap":ap,"turn":turn_number,"loot":loot}
+	var data := {"player":[player.x,player.y],"zombies":[],"inventory":inventory,"bunker":bunker,"health":health,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
 	for z in zombies: data["zombies"].append([z.x,z.y])
 	var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
 	if file:
@@ -414,6 +463,9 @@ func _load_game() -> void:
 	health = int(data.get("health",health))
 	ap = int(data.get("ap",ap))
 	turn_number = int(data.get("turn",turn_number))
+	selected_location = int(data.get("selected_location",selected_location))
+	mode = int(data.get("mode",mode))
 	loot = data.get("loot",loot)
+	planned_path.clear()
 	message = "Mentes betoltve."
 	queue_redraw()
