@@ -17,7 +17,7 @@ var player := Vector2i(2, 8)
 var zombies: Array[Vector2i] = []
 var loot: Dictionary = {}
 var inventory := {"food": 2, "water": 2, "scrap": 0, "medicine": 0, "ammo": 5}
-var bunker := {"food": 24.0, "water": 30.0, "power": 80.0, "air": 95.0, "temperature": 19.0, "integrity": 100.0}
+var bunker := {"food": 24.0, "water": 30.0, "sanitation": 92.0, "power": 80.0, "air": 95.0, "temperature": 19.0, "integrity": 100.0}
 var mode := Mode.EXPEDITION
 var ap := 2
 var turn_number := 1
@@ -133,7 +133,7 @@ func _draw_bunker() -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(58,137), "MENEDZSELT BUNKER  |  valassz helyiseget", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("eee5ce"))
 	var centers := [
 		Vector2(150,225), Vector2(330,225), Vector2(510,225),
-		Vector2(240,360), Vector2(420,360)
+		Vector2(240,330), Vector2(420,330)
 	]
 	var room_names := ["Raktar", "Vizmu", "Gepeszet", "Lakoter", "Legtechnika"]
 	for i in range(centers.size()):
@@ -155,7 +155,7 @@ func _draw_bunker() -> void:
 	draw_rect(Rect2(278,panel_y+65,190,34),Color("76613f"))
 	draw_string(ThemeDB.fallback_font,Vector2(105,panel_y+88),"JAVITAS  [R]",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color.WHITE)
 	draw_string(ThemeDB.fallback_font,Vector2(310,panel_y+88),"FEJLESZTES  [U]",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color.WHITE)
-	var stats := "Elelem %.1f  Viz %.1f  Energia %.1f  Levego %.1f  Homerseklet %.1f C  Szerkezet %.0f%%  Alkatresz %d" % [bunker["food"],bunker["water"],bunker["power"],bunker["air"],bunker["temperature"],bunker["integrity"],inventory["scrap"]]
+	var stats := "Elelem %.1f  Viz %.1f  Szaniter %.1f  Energia %.1f  Levego %.1f  Homerseklet %.1f C  Szerkezet %.0f%%  Alkatresz %d" % [bunker["food"],bunker["water"],bunker["sanitation"],bunker["power"],bunker["air"],bunker["temperature"],bunker["integrity"],inventory["scrap"]]
 	draw_string(ThemeDB.fallback_font,Vector2(58,size.y-104),stats,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("f0e8ce"))
 
 func _draw_directory() -> void:
@@ -229,7 +229,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				message = "Lopakodas bekapcsolva." if is_crouching else "Lopakodas kikapcsolva."
 			KEY_E: _interact()
 			KEY_R:
-				if mode == Mode.BUNKER: _repair_bunker()
+				if mode == Mode.BUNKER: _repair_selected_system()
 			KEY_F:
 				if mode == Mode.BUNKER: _service_filter()
 			KEY_G:
@@ -289,7 +289,7 @@ func _handle_tap(pos: Vector2) -> void:
 		if idx >= 0 and idx < LOCATIONS.size(): selected_location = idx
 		elif pos.y > 500: _start_expedition()
 	elif mode == Mode.BUNKER:
-		var centers := [Vector2(150,225),Vector2(330,225),Vector2(510,225),Vector2(240,360),Vector2(420,360)]
+		var centers := [Vector2(150,225),Vector2(330,225),Vector2(510,225),Vector2(240,330),Vector2(420,330)]
 		for i in range(centers.size()):
 			if pos.distance_to(centers[i]) < 88:
 				selected_bunker_room = i
@@ -501,16 +501,18 @@ func _advance_bunker_time(delta: float) -> void:
 	var solar_output := 0.002 * (float(power_system["condition"])/100.0) * (1.0+0.25*(int(power_system["level"])-1))
 	bunker["power"] = clampf(float(bunker["power"])+delta*solar_output-delta*0.0015,0.0,100.0)
 	bunker["food"] = maxf(0.0,float(bunker["food"])-delta*0.003)
-	var water_efficiency := (float(water_system["condition"])/100.0)*(1.0+0.2*(int(water_system["level"])-1))
+	var water_efficiency := maxf(0.1,float(water_system["condition"])/100.0)*(1.0+0.2*(int(water_system["level"])-1))
 	bunker["water"] = maxf(0.0,float(bunker["water"])-delta*0.004/water_efficiency)
-	var air_efficiency := (float(air_system["condition"])/100.0)*(1.0+0.2*(int(air_system["level"])-1))
+	var air_efficiency := maxf(0.1,float(air_system["condition"])/100.0)*(1.0+0.2*(int(air_system["level"])-1))
 	var air_loss := 0.001/air_efficiency if float(bunker["power"]) > 0.0 else 0.018
 	bunker["air"] = maxf(0.0,float(bunker["air"])-delta*air_loss)
+	var sanitation_efficiency := maxf(0.1,float(sanitation_system["condition"])/100.0)*(1.0+0.2*(int(sanitation_system["level"])-1))
+	bunker["sanitation"] = maxf(0.0,float(bunker["sanitation"])-delta*0.002/sanitation_efficiency)
 	if float(bunker["power"]) <= 0.0:
 		bunker["temperature"] = maxf(5.0,float(bunker["temperature"])-delta*0.01)
 	else:
 		bunker["temperature"] = move_toward(float(bunker["temperature"]),19.0,delta*0.003)
-	if float(sanitation_system["condition"]) < 40.0:
+	if float(sanitation_system["condition"]) < 40.0 or float(bunker["sanitation"]) <= 10.0:
 		bunker["integrity"] = maxf(0.0,float(bunker["integrity"])-delta*0.008)
 	if float(bunker["food"]) <= 0.0 or float(bunker["water"]) <= 0.0 or float(bunker["air"]) <= 10.0 or float(bunker["temperature"]) < 8.0:
 		bunker["integrity"] = maxf(0.0,float(bunker["integrity"])-delta*0.025)
