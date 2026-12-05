@@ -45,3 +45,10 @@ This file records project-relevant user decisions and assistant commitments so f
 - Added isometric map, BFS movement, action points, basic zombie detection/pursuit/attacks, crouch stealth, ammunition combat, loot/inventory, destination-specific supply caches, directory selection, bunker resources and maintenance, extraction and JSON save/load.
 - Added a headless Godot validation workflow, but no workflow result has yet been confirmed.
 - The code has been committed and fetched back from GitHub. It has not been run in Godot. Do not call it verified or release-ready.
+
+ 
+## 2026-12-05 — User instruction to reach 70%
+- User requested continued development to 70%, referring to the first substantial prototype milestone rather than the finished commercial game.
+- Added five selectable bunker room zones and per-system condition, wear, repair, upgrade and save/load state.
+- Added sanitation reserve simulation and linked system condition/levels to selected resource efficiencies.
+- CI on commit ee93e2974df1e42c6cfa93b7d1047204a8b84204 passed Godot 4.3 project import/script parse and a short headless main-scene launch. Later commits have their own pending validation runs at the time of this log update.
