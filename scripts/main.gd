@@ -16,7 +16,7 @@ var tiles: Array = []
 var player := Vector2i(2, 8)
 var zombies: Array[Vector2i] = []
 var loot: Dictionary = {}
-var inventory := {"food": 2, "water": 2, "scrap": 0, "medicine": 0, "ammo": 5}
+var inventory := {"food": 2, "water": 2, "scrap": 0, "medicine": 0, "electronics": 0, "ammo": 5}
 var bunker := {"food": 24.0, "water": 30.0, "sanitation": 92.0, "power": 80.0, "air": 95.0, "temperature": 19.0, "integrity": 100.0}
 var mode := Mode.EXPEDITION
 var ap := 2
@@ -50,7 +50,8 @@ const LOCATIONS := [
 	{"name":"Elelmiszerbolt", "danger":2, "loot":"Elelem", "medicine":0, "scrap":0, "food":5, "water":2},
 	{"name":"Autoszerelo muhely", "danger":3, "loot":"Alkatresz", "medicine":0, "scrap":7, "food":0, "water":0},
 	{"name":"Vizmu telep", "danger":4, "loot":"Viz", "medicine":0, "scrap":2, "food":0, "water":6},
-	{"name":"Benzinkut", "danger":4, "loot":"Vegyes", "medicine":0, "scrap":3, "food":2, "water":1}
+	{"name":"Benzinkut", "danger":4, "loot":"Vegyes", "medicine":0, "scrap":3, "food":2, "water":1},
+	{"name":"Elektronikai bolt", "danger":3, "loot":"Elektronika", "medicine":0, "scrap":2, "electronics":4, "food":0, "water":0}
 ]
 
 func _ready() -> void:
@@ -106,6 +107,9 @@ func _apply_location_layout(location_index: int) -> void:
 		5:
 			walls = [Vector2i(8,5),Vector2i(9,5),Vector2i(10,5),Vector2i(11,5),Vector2i(12,5)]
 			rubble = [Vector2i(8,7),Vector2i(9,7)]
+		6:
+			walls = [Vector2i(8,2),Vector2i(8,3),Vector2i(8,4),Vector2i(10,6),Vector2i(11,6)]
+			rubble = [Vector2i(9,8),Vector2i(10,8)]
 	for cell in walls:
 		if _inside(cell) and cell != Vector2i(13,10): tiles[cell.y][cell.x] = Tile.WALL
 	for cell in rubble:
@@ -119,6 +123,7 @@ func _location_cache_position(location_index: int) -> Vector2i:
 		3: return Vector2i(12,8)
 		4: return Vector2i(12,4)
 		5: return Vector2i(8,9)
+		6: return Vector2i(10,9)
 	return Vector2i(6,8)
 
 func _draw() -> void:
@@ -219,7 +224,7 @@ func _draw_hud() -> void:
 	draw_rect(Rect2(0,0, get_viewport_rect().size.x, 78), Color(0.055,0.07,0.065,0.96))
 	var mode_name := "KULVILAGI EXPEDICIO" if mode == Mode.EXPEDITION else ("BUNKER" if mode == Mode.BUNKER else "HELYSZINJEGYZEK")
 	draw_string(ThemeDB.fallback_font, Vector2(22,29), "BUNKER SURVIVAL  /  "+mode_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("e4dfc9"))
-	draw_string(ThemeDB.fallback_font, Vector2(22,57), "Elet: "+str(health)+"   AP: "+str(ap)+"   Kor: "+str(turn_number)+"   Zaj: "+str(snappedf(noise_level,0.1))+"   Lopakodas: "+("BE" if is_crouching else "KI")+"   Elelem: "+str(inventory["food"])+"   Viz: "+str(inventory["water"])+"   Alkatresz: "+str(inventory["scrap"])+"   Loszer: "+str(inventory["ammo"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("c4c9b8"))
+	draw_string(ThemeDB.fallback_font, Vector2(22,57), "Elet: "+str(health)+"   AP: "+str(ap)+"   Kor: "+str(turn_number)+"   Zaj: "+str(snappedf(noise_level,0.1))+"   Lopakodas: "+("BE" if is_crouching else "KI")+"   Elelem: "+str(inventory["food"])+"   Viz: "+str(inventory["water"])+"   Alkatresz: "+str(inventory["scrap"])+"   Elektronika: "+str(inventory["electronics"])+"   Loszer: "+str(inventory["ammo"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("c4c9b8"))
 	draw_string(ThemeDB.fallback_font, Vector2(22,get_viewport_rect().size.y-88), message, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("e1d7b8"))
 	draw_rect(Rect2(0,get_viewport_rect().size.y-64,get_viewport_rect().size.x,64), Color(0.055,0.07,0.065,0.98))
 	var button_labels := ["KULVILAG","BUNKER","HELYSZINEK","LOPAKODAS","TAMADAS","ZSÁKMÁNY","MENTES","BETOLTES"]
@@ -531,7 +536,7 @@ func _start_expedition() -> void:
 	_apply_location_layout(selected_location)
 	player = Vector2i(2,8)
 	var cache: Dictionary = {}
-	for item in ["food","water","scrap","medicine"]:
+	for item in ["food","water","scrap","medicine","electronics"]:
 		if int(loc.get(item,0)) > 0: cache[item] = int(loc[item])
 	var cache_cell := _location_cache_position(selected_location)
 	var ammo_cell := Vector2i(12,2)
@@ -699,7 +704,7 @@ func _load_game() -> void:
 		zombies.clear()
 		for z in data["zombies"]:
 			if z is Array and z.size() == 2: zombies.append(Vector2i(int(z[0]),int(z[1])))
-	for k in ["food","water","scrap","medicine","ammo"]:
+	for k in ["food","water","scrap","medicine","electronics","ammo"]:
 		if data.get("inventory",{}).has(k): inventory[k] = int(data["inventory"][k])
 	for k in bunker.keys():
 		if data.get("bunker",{}).has(k): bunker[k] = float(data["bunker"][k])
