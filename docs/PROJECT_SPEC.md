@@ -34,14 +34,14 @@ A single-player zombie-apocalypse survival game. Development is handled by the a
 | Isometric rendering/camera | Basic tile rendering, pan and zoom |
 | Map and objects | Static tile map, walls, rubble, loot and exit |
 | Movement | Keyboard movement and BFS click-to-move |
-| Controls | Keyboard, mouse and basic touch |
+| Controls | Keyboard, mouse and touch toolbar for navigation, stealth, combat, loot, end-turn and save/load |
 | Zombie AI | Basic detection, pursuit and attack |
 | Stealth | Crouch and noise-based detection threshold |
 | Combat | Action points and one-shot ammo-based attacks |
-| Loot/inventory | Destination-specific supply cache and inventory |
+| Loot/inventory | Destination-specific caches, scrap, medicine, food, water, ammunition and electronics |
 | Save/load | JSON save and load in user data |
 | Bunker | Selectable isometric room zones, system condition/levels, repair and upgrade actions, resource simulation including sanitation, air and power efficiency |
-| Expedition loop | Directory, mission start and extraction |
+| Expedition loop | Seven destination types, distinct obstacle layouts/cache positions, directory, mission start and extraction |
 | Release | Not started; no exports or device tests |
 
 ## Remaining work
@@ -51,7 +51,7 @@ A single-player zombie-apocalypse survival game. Development is handled by the a
 - Add line-of-sight, cover, varied zombie types, combat feedback and balancing.
 - Convert selectable bunker room zones into genuinely walkable isometric rooms with clickable machines and detailed per-machine interfaces.
 - Add working water/sanitation, temperature, equipment failures, upgrades and room construction.
-- Add more location-specific layouts, loot tables, mission objectives and progression.
+- Add more location-specific layouts, deeper loot tables, mission objectives and progression.
 - Build robust UI for phone and desktop, accessibility and settings.
 - Implement Android and PC export presets, test builds and device testing.
 
