@@ -55,3 +55,4 @@ This file records project-relevant user decisions and assistant commitments so f
 
 - Continued the 70% milestone work with touch-first navigation/action controls, end-turn on mobile, seven destination types including an electronics shop, location-specific map obstacles/cache positions, and electronic salvage.
 - Latest implementation commits are in GitHub; the newest Godot CI run is pending at the time of this log update.
+- Added a touch-accessible "Expedicio inditasa" button to the Yellow Pages directory, so mission launch does not require a physical keyboard. Storage and water-treatment system condition/upgrade level now directly affect food and water economy.
