@@ -219,6 +219,9 @@ func _draw_directory() -> void:
 		draw_string(ThemeDB.fallback_font, Vector2(590,y), "Veszely: "+str(loc["danger"])+"/5", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("70463c"))
 		draw_string(ThemeDB.fallback_font, Vector2(740,y), "Zsakmany: "+loc["loot"], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("3c5a43"))
 	draw_string(ThemeDB.fallback_font, Vector2(130,555), "Fel/le: valasztas  |  ENTER: expedicio inditasa  |  ESC: vissza", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("493d2d"))
+	draw_rect(Rect2(960,520,250,58),Color("53664f"))
+	draw_rect(Rect2(960,520,250,58),Color("b5b995"),false,2.0)
+	draw_string(ThemeDB.fallback_font,Vector2(985,555),"EXPEDICIO INDÍTÁSA",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("f7f0dc"))
 
 func _draw_hud() -> void:
 	draw_rect(Rect2(0,0, get_viewport_rect().size.x, 78), Color(0.055,0.07,0.065,0.96))
@@ -359,6 +362,9 @@ func _handle_tap(pos: Vector2) -> void:
 			queue_redraw()
 			return
 	if mode == Mode.DIRECTORY:
+		if pos.x >= 950 and pos.y >= 500:
+			_start_expedition()
+			return
 		var idx := int((pos.y-168)/58)
 		if idx >= 0 and idx < LOCATIONS.size(): selected_location = idx
 		elif pos.y > 500: _start_expedition()
