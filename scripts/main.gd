@@ -133,7 +133,7 @@ func _draw_bunker() -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(58,137), "MENEDZSELT BUNKER  |  valassz helyiseget", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("eee5ce"))
 	var centers := [
 		Vector2(300,230), Vector2(600,230), Vector2(900,230),
-		Vector2(450,390), Vector2(750,390)
+		Vector2(450,375), Vector2(750,375)
 	]
 	var room_names := ["Raktar", "Vizmu", "Gepeszet", "Lakoter", "Legtechnika"]
 	for i in range(centers.size()):
@@ -147,7 +147,7 @@ func _draw_bunker() -> void:
 		draw_string(ThemeDB.fallback_font, c+Vector2(-28,25), str(int(system["condition"]))+"%  L"+str(system["level"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("d6d0b8"))
 	var selected_key: String = BUNKER_ROOM_KEYS[selected_bunker_room]
 	var selected: Dictionary = bunker_systems[selected_key]
-	var panel_y := size.y-236
+	var panel_y := size.y-270
 	draw_rect(Rect2(52,panel_y,size.x-104,116),Color("202724"))
 	draw_string(ThemeDB.fallback_font,Vector2(70,panel_y+25),str(selected["name"])+"  |  allapot: "+str(int(selected["condition"]))+"%  |  fejlesztes: "+str(selected["level"])+"/3",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("f0e8ce"))
 	draw_string(ThemeDB.fallback_font,Vector2(70,panel_y+49),"Javitas: 1 alkatresz, +35% allapot     Fejlesztes: 4 alkatresz, magasabb hatekonysag",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("c4c9b8"))
@@ -190,7 +190,7 @@ func _draw_hud() -> void:
 		draw_string(ThemeDB.fallback_font,Vector2(x+10,get_viewport_rect().size.y-29),button_labels[i],HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("f0e8ce"))
 	if mode == Mode.BUNKER:
 		var stats := "Elelem %.1f  Viz %.1f  Energia %.1f  Levego %.1f  Homerseklet %.1f C  Allapot %.0f%%" % [bunker["food"],bunker["water"],bunker["power"],bunker["air"],bunker["temperature"],bunker["integrity"]]
-		draw_string(ThemeDB.fallback_font, Vector2(110,545), stats, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("f0e8ce"))
+		
 
 func _cell_to_screen(cell: Vector2i) -> Vector2:
 	var origin := Vector2((MAP_H - 1) * TILE_W * 0.5, 0)
@@ -315,14 +315,14 @@ func _handle_tap(pos: Vector2) -> void:
 		if idx >= 0 and idx < LOCATIONS.size(): selected_location = idx
 		elif pos.y > 500: _start_expedition()
 	elif mode == Mode.BUNKER:
-		var centers := [Vector2(300,230),Vector2(600,230),Vector2(900,230),Vector2(450,390),Vector2(750,390)]
+		var centers := [Vector2(300,230),Vector2(600,230),Vector2(900,230),Vector2(450,375),Vector2(750,375)]
 		for i in range(centers.size()):
 			if pos.distance_to(centers[i]) < 88:
 				selected_bunker_room = i
 				message = str(bunker_systems[BUNKER_ROOM_KEYS[i]]["name"])+" kivalasztva."
 				queue_redraw()
 				return
-		var panel_y := get_viewport_rect().size.y-236
+		var panel_y := get_viewport_rect().size.y-270
 		if pos.y >= panel_y+65 and pos.y <= panel_y+99:
 			if pos.x >= 70 and pos.x <= 260: _repair_selected_system()
 			elif pos.x >= 278 and pos.x <= 468: _upgrade_selected_system()
