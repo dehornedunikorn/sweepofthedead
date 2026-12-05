@@ -34,12 +34,12 @@ var moved_pointer := false
 var rng := RandomNumberGenerator.new()
 
 const LOCATIONS := [
-	{"name":"Varosi gyogyszertar", "danger":1, "loot":"Gyogyszer", "medicine":2, "scrap":0, "food":0},
-	{"name":"Barkacsaruhaz", "danger":2, "loot":"Alkatresz", "medicine":0, "scrap":4, "food":0},
-	{"name":"Elelmiszerbolt", "danger":2, "loot":"Elelem", "medicine":0, "scrap":0, "food":5},
-	{"name":"Autoszerelo muhely", "danger":3, "loot":"Alkatresz", "medicine":0, "scrap":6, "food":0},
-	{"name":"Vizmu telep", "danger":4, "loot":"Viz", "medicine":0, "scrap":3, "food":0},
-	{"name":"Benzinkut", "danger":4, "loot":"Vegyes", "medicine":0, "scrap":3, "food":2}
+	{"name":"Varosi gyogyszertar", "danger":1, "loot":"Gyogyszer", "medicine":3, "scrap":0, "food":0, "water":0},
+	{"name":"Barkacsaruhaz", "danger":2, "loot":"Alkatresz", "medicine":0, "scrap":5, "food":0, "water":0},
+	{"name":"Elelmiszerbolt", "danger":2, "loot":"Elelem", "medicine":0, "scrap":0, "food":5, "water":2},
+	{"name":"Autoszerelo muhely", "danger":3, "loot":"Alkatresz", "medicine":0, "scrap":7, "food":0, "water":0},
+	{"name":"Vizmu telep", "danger":4, "loot":"Viz", "medicine":0, "scrap":2, "food":0, "water":6},
+	{"name":"Benzinkut", "danger":4, "loot":"Vegyes", "medicine":0, "scrap":3, "food":2, "water":1}
 ]
 
 func _ready() -> void:
@@ -263,7 +263,8 @@ func _handle_tap(pos: Vector2) -> void:
 		var target := _screen_to_cell(pos)
 		if zombies.has(target) and _adjacent(player,target): _attack_target(target)
 		elif _inside(target) and int(tiles[target.y][target.x]) == Tile.EXIT:
-			message = "A kijarat innen meg nem hasznalhato."
+			if _adjacent(player,target): _extract_expedition()
+			else: _plan_move(target)
 		elif _inside(target) and not _blocked(target):
 			_plan_move(target)
 	queue_redraw()
@@ -401,6 +402,12 @@ func _interact() -> void:
 
 func _start_expedition() -> void:
 	var loc: Dictionary = LOCATIONS[selected_location]
+	_build_map()
+	player = Vector2i(2,8)
+	var cache: Dictionary = {}
+	for item in ["food","water","scrap","medicine"]:
+		if int(loc.get(item,0)) > 0: cache[item] = int(loc[item])
+	loot = {"6,8":cache,"12,2":{"ammo":2}}
 	zombies.clear()
 	var attempts := 0
 	while zombies.size() < int(loc["danger"])+1 and attempts < 80:
@@ -414,11 +421,11 @@ func _start_expedition() -> void:
 	message = "Expedicio: "+str(loc["name"])+". Veszelyszint: "+str(loc["danger"])+"."
 	queue_redraw()
 
-func _draw_placeholder() -> void:
-	pass
-
-func _draw_bunker_stats() -> void:
-	pass
+func _extract_expedition() -> void:
+	mode = Mode.BUNKER
+	planned_path.clear()
+	message = "Sikeres visszateres. A keszletek a bunkerben varnak."
+	queue_redraw()
 
 func _process(delta: float) -> void:
 	if mode == Mode.BUNKER:
