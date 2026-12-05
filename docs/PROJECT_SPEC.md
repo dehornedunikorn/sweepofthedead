@@ -40,7 +40,7 @@ A single-player zombie-apocalypse survival game. Development is handled by the a
 | Combat | Action points and one-shot ammo-based attacks |
 | Loot/inventory | Destination-specific supply cache and inventory |
 | Save/load | JSON save and load in user data |
-| Bunker | Resource simulation, repair, air filter and battery maintenance |
+| Bunker | Selectable isometric room zones, system condition/levels, repair and upgrade actions, resource simulation including sanitation, air and power efficiency |
 | Expedition loop | Directory, mission start and extraction |
 | Release | Not started; no exports or device tests |
 
@@ -49,7 +49,7 @@ A single-player zombie-apocalypse survival game. Development is handled by the a
 - Replace temporary geometry with approved, licensed raster art.
 - Improve animation, collision, path preview and tactical map readability.
 - Add line-of-sight, cover, varied zombie types, combat feedback and balancing.
-- Build a proper bunker with walkable isometric rooms and clickable machines.
+- Convert selectable bunker room zones into genuinely walkable isometric rooms with clickable machines and detailed per-machine interfaces.
 - Add working water/sanitation, temperature, equipment failures, upgrades and room construction.
 - Add more location-specific layouts, loot tables, mission objectives and progression.
 - Build robust UI for phone and desktop, accessibility and settings.
