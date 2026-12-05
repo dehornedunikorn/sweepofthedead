@@ -44,3 +44,7 @@
 
 - Connected storage condition/level to food preservation and water-treatment condition/level to net water reserve change; each bunker subsystem now has a distinct economy effect.
 - Added a touch-accessible expedition-start button to the directory screen, removing the need for a physical keyboard to launch a mission.
+
+## Validation update
+- The Godot 4.3 headless workflow for code commit `1e1ebb88b664e03a70392f6b9f47c9bd41e0537a` completed successfully: project import/script parsing and the short main-scene launch both passed.
+- Subsequent commits up to the current main head `13945c2bde718713dda51c32b3e7c589a268144a` changed project documentation only; the validated game-code revision is unchanged.
