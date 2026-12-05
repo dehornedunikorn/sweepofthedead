@@ -1,47 +1,59 @@
 # Project specification
 
 ## Product goal
-A single-player zombie-apocalypse survival game. The developer handles implementation; the user should only need to install and play the finished build.
+A single-player zombie-apocalypse survival game. Development is handled by the assistant; the user should only need to install and play the finished build.
 
 ## Platforms
-1. Android: installable APK; AAB only if/when store distribution is requested.
-2. PC: standalone export suitable for later Steam publication.
+- Android: installable APK; AAB if store distribution is requested.
+- PC: standalone export suitable for later Steam publication.
 
 ## Core pillars
-### 1. Bunker management
-- Underground bunker shown in a hybrid isometric view.
-- Walkable rooms and visible equipment.
-- Detailed management panels for machines and rooms.
-- Resources and systems: food, drinking water, electricity (solar panels + batteries), air filtration, water/sanitation, temperature.
+### Bunker management
+- Underground bunker in hybrid isometric presentation.
+- Visible, walkable rooms and equipment; detailed management interfaces.
+- Food, drinking water, electricity (solar + batteries), air filtration, water/sanitation and temperature.
 - Equipment wear, failures, repairs and upgrades.
 
-### 2. Outside expeditions
-- Isometric, turn-based tactical exploration inspired by the readability and pacing of classic isometric RPGs.
+### Outside expeditions
+- Isometric, turn-based tactical exploration inspired by classic isometric RPGs.
 - Stealth, zombies, scavenging and combat.
-- Locations selected through an old Yellow Pages / telephone-directory style book.
-- Example locations: pharmacy, hardware store, grocery, mechanic, electronics shop, waterworks and gas station.
-- Each location has distinct loot and danger.
+- Destinations selected through an old Yellow Pages / telephone-directory style book.
+- Example destinations: pharmacy, hardware store, grocery, mechanic, electronics shop, waterworks and gas station.
+- Each destination has distinct loot and danger.
 
 ## Technical direction
 - Godot 4.x, GDScript.
 - Shared gameplay core with platform-specific input/UI adaptation.
-- Raster art only (PNG/WebP). No SVG.
+- Raster art only (PNG/WebP); no SVG.
 - No new bespoke art assets without user approval.
 - Free tools and appropriately licensed assets preferred.
 
-## Milestones
-1. Isometric renderer, camera and input foundation.
-2. Tile/map and object system.
-3. Character movement, pathfinding and collision.
-4. Android touch and PC mouse/keyboard controls.
-5. Zombie perception and AI.
-6. Turn-based tactical combat.
-7. Interactions, loot and inventory.
-8. Save/load.
-9. Bunker management simulation.
-10. Expeditions and bunker transition.
-11. UI, accessibility, balancing and optimization.
-12. Android and PC exports; device testing and Steam preparation.
+## Current prototype coverage
+| System | Prototype implementation |
+|---|---|
+| Isometric rendering/camera | Basic tile rendering, pan and zoom |
+| Map and objects | Static tile map, walls, rubble, loot and exit |
+| Movement | Keyboard movement and BFS click-to-move |
+| Controls | Keyboard, mouse and basic touch |
+| Zombie AI | Basic detection, pursuit and attack |
+| Stealth | Crouch and noise-based detection threshold |
+| Combat | Action points and one-shot ammo-based attacks |
+| Loot/inventory | Destination-specific supply cache and inventory |
+| Save/load | JSON save and load in user data |
+| Bunker | Resource simulation, repair, air filter and battery maintenance |
+| Expedition loop | Directory, mission start and extraction |
+| Release | Not started; no exports or device tests |
+
+## Remaining work
+- Validate and fix the project in a real Godot 4 runtime.
+- Replace temporary geometry with approved, licensed raster art.
+- Improve animation, collision, path preview and tactical map readability.
+- Add line-of-sight, cover, varied zombie types, combat feedback and balancing.
+- Build a proper bunker with walkable isometric rooms and clickable machines.
+- Add working water/sanitation, temperature, equipment failures, upgrades and room construction.
+- Add more location-specific layouts, loot tables, mission objectives and progression.
+- Build robust UI for phone and desktop, accessibility and settings.
+- Implement Android and PC export presets, test builds and device testing.
 
 ## Acceptance standard
 A milestone is not complete merely because code exists. It must be reviewed and, where possible, run in Godot and tested on target hardware. Never invent test results or completion percentages.
