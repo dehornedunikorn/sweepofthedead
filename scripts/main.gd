@@ -24,6 +24,8 @@ var turn_number := 1
 var health := 100
 var selected_location := 0
 var planned_path: Array[Vector2i] = []
+var noise_level := 0.0
+var is_crouching := false
 var message := "Kattints egy szomszedos mezore vagy hasznald a WASD-t."
 var camera_offset := Vector2.ZERO
 var zoom_level := 1.0
@@ -153,7 +155,7 @@ func _draw_hud() -> void:
 	draw_rect(Rect2(0,0, get_viewport_rect().size.x, 78), Color(0.055,0.07,0.065,0.96))
 	var mode_name := "KULVILAGI EXPEDICIO" if mode == Mode.EXPEDITION else ("BUNKER" if mode == Mode.BUNKER else "HELYSZINJEGYZEK")
 	draw_string(ThemeDB.fallback_font, Vector2(22,29), "BUNKER SURVIVAL  /  "+mode_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("e4dfc9"))
-	draw_string(ThemeDB.fallback_font, Vector2(22,57), "Elet: "+str(health)+"   AP: "+str(ap)+"   Kor: "+str(turn_number)+"   Elelem: "+str(inventory["food"])+"   Viz: "+str(inventory["water"])+"   Alkatresz: "+str(inventory["scrap"])+"   Loszer: "+str(inventory["ammo"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("c4c9b8"))
+	draw_string(ThemeDB.fallback_font, Vector2(22,57), "Elet: "+str(health)+"   AP: "+str(ap)+"   Kor: "+str(turn_number)+"   Zaj: "+str(snappedf(noise_level,0.1))+"   Lopakodas: "+("BE" if is_crouching else "KI")+"   Elelem: "+str(inventory["food"])+"   Viz: "+str(inventory["water"])+"   Alkatresz: "+str(inventory["scrap"])+"   Loszer: "+str(inventory["ammo"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("c4c9b8"))
 	draw_rect(Rect2(0,get_viewport_rect().size.y-64,get_viewport_rect().size.x,64), Color(0.055,0.07,0.065,0.96))
 	draw_string(ThemeDB.fallback_font, Vector2(22,get_viewport_rect().size.y-37), message, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("e1d7b8"))
 	draw_string(ThemeDB.fallback_font, Vector2(22,get_viewport_rect().size.y-13), "1: expedicio  2: bunker  3: helyszinek  |  WASD: mozgas  |  SPACE: tamadas  |  E: loot  |  R/F/G: bunker karbantartas  |  F5/F9: mentes/betoltes", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("aeb6a7"))
@@ -200,6 +202,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				if mode == Mode.DIRECTORY: selected_location = posmod(selected_location+1,LOCATIONS.size())
 				else: _move_player(Vector2i(1,0))
 			KEY_SPACE: _attack()
+			KEY_C:
+				is_crouching = not is_crouching
+				message = "Lopakodas bekapcsolva." if is_crouching else "Lopakodas kikapcsolva."
 			KEY_E: _interact()
 			KEY_R:
 				if mode == Mode.BUNKER: _repair_bunker()
@@ -283,6 +288,7 @@ func _move_player(delta: Vector2i) -> void:
 		return
 	player = target
 	ap -= 1
+	noise_level += 0.2 if is_crouching else 1.0
 	planned_path.clear()
 	message = "Mozgas: "+str(player.x)+", "+str(player.y)
 	if ap <= 0: _zombie_phase()
@@ -323,6 +329,7 @@ func _plan_move(destination: Vector2i) -> void:
 			break
 		player = next_cell
 		ap -= 1
+		noise_level += 0.2 if is_crouching else 1.0
 		steps_taken += 1
 	if int(tiles[player.y][player.x]) == Tile.LOOT:
 		message = "Zsakmany a kozelben. Nyomj E-t."
@@ -351,6 +358,7 @@ func _attack_target(target: Vector2i) -> void:
 		message = "Nincs loszered."
 		return
 	inventory["ammo"] -= 1
+	noise_level += 6.0
 	zombies.erase(target)
 	message = "Talalat. A zombi elesett. Loszer maradt: "+str(inventory["ammo"])
 	ap -= 1
@@ -359,8 +367,13 @@ func _attack_target(target: Vector2i) -> void:
 
 func _zombie_phase() -> void:
 	turn_number += 1
+	_advance_bunker_time(60.0)
 	for i in range(zombies.size()):
 		var z: Vector2i = zombies[i]
+		var detection_range := 2 if is_crouching else 5
+		var distance := abs(player.x-z.x)+abs(player.y-z.y)
+		if distance > detection_range and noise_level < 3.0:
+			continue
 		if _adjacent(z,player):
 			health -= 8
 			message = "A zombi megutott! Eletero: "+str(health)
@@ -380,6 +393,7 @@ func _zombie_phase() -> void:
 		if _adjacent(zombies[i],player):
 			health -= 8
 			message = "A zombi megutott! Eletero: "+str(health)
+	noise_level = maxf(0.0,noise_level-1.0)
 	ap = 2
 	if health <= 0:
 		health = 0
@@ -400,6 +414,7 @@ func _interact() -> void:
 				loot.erase(_key(cell))
 				tiles[y][x] = Tile.FLOOR
 				message = "Zsakmany felveve."
+				noise_level += 0.5
 				ap -= 1
 				if ap <= 0: _zombie_phase()
 				queue_redraw()
@@ -430,7 +445,11 @@ func _start_expedition() -> void:
 func _extract_expedition() -> void:
 	mode = Mode.BUNKER
 	planned_path.clear()
-	message = "Sikeres visszateres. A keszletek a bunkerben varnak."
+	bunker["food"] = minf(100.0,float(bunker["food"])+float(inventory["food"])*2.0)
+	bunker["water"] = minf(100.0,float(bunker["water"])+float(inventory["water"])*2.0)
+	inventory["food"] = 0
+	inventory["water"] = 0
+	message = "Sikeres visszateres. Az elelem es viz bekerult a bunker keszleteibe."
 	queue_redraw()
 
 func _process(delta: float) -> void:
