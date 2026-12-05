@@ -40,8 +40,8 @@ A single-player zombie-apocalypse survival game. Development is handled by the a
 | Combat | Action points and one-shot ammo-based attacks |
 | Loot/inventory | Destination-specific caches, scrap, medicine, food, water, ammunition and electronics |
 | Save/load | JSON save and load in user data |
-| Bunker | Selectable isometric room zones, system condition/levels, repair and upgrade actions, resource simulation including sanitation, air and power efficiency |
-| Expedition loop | Seven destination types, distinct obstacle layouts/cache positions, directory, mission start and extraction |
+| Bunker | Selectable isometric room zones, system condition/levels, repair and upgrade actions, resource simulation with distinct storage, water, sanitation, air and power efficiency |
+| Expedition loop | Seven destination types, distinct obstacle layouts/cache positions, touch-accessible directory launch and extraction |
 | Release | Not started; no exports or device tests |
 
 ## Remaining work
