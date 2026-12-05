@@ -1,72 +1,419 @@
 extends Node2D
 
-# First technical milestone: camera-ready isometric test field.
-# Temporary geometric floor only; final raster art is a separate approved task.
+# BUNKER SURVIVAL — playable systems prototype.
+# Placeholder geometry is deliberately temporary; no final art assets are included.
 
-const GRID_W := 18
-const GRID_H := 14
+const MAP_W := 16
+const MAP_H := 12
 const TILE_W := 64.0
 const TILE_H := 32.0
-const FLOOR_COLOR := Color(0.20, 0.24, 0.20)
-const ALT_COLOR := Color(0.23, 0.27, 0.22)
-const GRID_COLOR := Color(0.31, 0.35, 0.30)
+const SAVE_PATH := "user://bunker_survival_save.json"
 
+enum Tile { FLOOR, WALL, RUBBLE, LOOT, EXIT }
+enum Mode { EXPEDITION, BUNKER, DIRECTORY }
+
+var tiles: Array = []
+var player := Vector2i(2, 8)
+var zombies: Array[Vector2i] = []
+var loot: Dictionary = {}
+var inventory := {"food": 2, "water": 2, "scrap": 0, "medicine": 0, "ammo": 5}
+var bunker := {"food": 24.0, "water": 30.0, "power": 80.0, "air": 95.0, "temperature": 19.0, "integrity": 100.0}
+var mode := Mode.EXPEDITION
+var ap := 2
+var turn_number := 1
+var health := 100
+var selected_location := 0
+var message := "Kattints egy szomszedos mezore vagy hasznald a WASD-t."
 var camera_offset := Vector2.ZERO
 var zoom_level := 1.0
-var dragging := false
-var last_pointer := Vector2.ZERO
+var pointer_down := false
+var pointer_start := Vector2.ZERO
+var pointer_last := Vector2.ZERO
+var moved_pointer := false
+var rng := RandomNumberGenerator.new()
+
+const LOCATIONS := [
+	{"name":"Varosi gyogyszertar", "danger":1, "loot":"Gyogyszer", "medicine":2, "scrap":0, "food":0},
+	{"name":"Barkacsaruhaz", "danger":2, "loot":"Alkatresz", "medicine":0, "scrap":4, "food":0},
+	{"name":"Elelmiszerbolt", "danger":2, "loot":"Elelem", "medicine":0, "scrap":0, "food":5},
+	{"name":"Autoszerelo muhely", "danger":3, "loot":"Alkatresz", "medicine":0, "scrap":6, "food":0},
+	{"name":"Vizmu telep", "danger":4, "loot":"Viz", "medicine":0, "scrap":3, "food":0},
+	{"name":"Benzinkut", "danger":4, "loot":"Vegyes", "medicine":0, "scrap":3, "food":2}
+]
 
 func _ready() -> void:
-	camera_offset = get_viewport_rect().size * 0.5
+	rng.randomize()
+	camera_offset = Vector2(get_viewport_rect().size.x * 0.5 - 190.0, 105.0)
+	_build_map()
 	queue_redraw()
 
-func _draw() -> void:
-	var origin := Vector2((GRID_H - 1) * TILE_W * 0.5, 0.0)
-	for y in range(GRID_H):
-		for x in range(GRID_W):
-			var local := Vector2((x - y) * TILE_W * 0.5, (x + y) * TILE_H * 0.5)
-			var center := (local + origin) * zoom_level + camera_offset
-			var half := Vector2(TILE_W * 0.5, TILE_H * 0.5) * zoom_level
-			var points := PackedVector2Array([
-				center + Vector2(0, -half.y),
-				center + Vector2(half.x, 0),
-				center + Vector2(0, half.y),
-				center + Vector2(-half.x, 0)
-			])
-			var shade := FLOOR_COLOR if (x + y) % 2 == 0 else ALT_COLOR
-			draw_colored_polygon(points, shade)
-			draw_polyline(PackedVector2Array([points[0], points[1], points[2], points[3], points[0]]), GRID_COLOR, 1.0)
+func _build_map() -> void:
+	tiles.clear()
+	for y in range(MAP_H):
+		var row: Array = []
+		for x in range(MAP_W):
+			var t := Tile.FLOOR
+			if x == 0 or y == 0 or x == MAP_W - 1 or y == MAP_H - 1:
+				t = Tile.WALL
+			elif (x == 5 and y > 1 and y < 9) or (y == 4 and x > 8 and x < 14):
+				t = Tile.WALL
+			elif (x == 9 and y == 8) or (x == 10 and y == 8) or (x == 11 and y == 8):
+				t = Tile.RUBBLE
+			row.append(t)
+		tiles.append(row)
+	tiles[8][6] = Tile.LOOT
+	tiles[2][12] = Tile.LOOT
+	tiles[10][13] = Tile.EXIT
+	loot = {"6,8":{"scrap":2}, "12,2":{"ammo":3}}
+	zombies = [Vector2i(10, 2), Vector2i(12, 9), Vector2i(3, 3)]
 
-	draw_string(ThemeDB.fallback_font, Vector2(24, 36), "BUNKER SURVIVAL  |  ISOMETRIC FOUNDATION", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.88, 0.88, 0.78))
-	draw_string(ThemeDB.fallback_font, Vector2(24, 62), "Drag: pan   •   Mouse wheel: zoom   •   Touch: drag / pinch support planned", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.67, 0.72, 0.65))
+func _draw() -> void:
+	if mode == Mode.EXPEDITION:
+		_draw_expedition()
+	elif mode == Mode.BUNKER:
+		_draw_bunker()
+	else:
+		_draw_directory()
+	_draw_hud()
+
+func _draw_expedition() -> void:
+	var origin := Vector2((MAP_H - 1) * TILE_W * 0.5, 0)
+	for y in range(MAP_H):
+		for x in range(MAP_W):
+			var cell := Vector2i(x, y)
+			var center := _cell_to_screen(cell)
+			var half := Vector2(TILE_W * 0.5, TILE_H * 0.5) * zoom_level
+			var poly := PackedVector2Array([center + Vector2(0,-half.y), center + Vector2(half.x,0), center + Vector2(0,half.y), center + Vector2(-half.x,0)])
+			var tile_type: int = tiles[y][x]
+			var fill := Color("55594c") if (x+y)%2==0 else Color("4b5147")
+			if tile_type == Tile.WALL:
+				fill = Color("343a36")
+			elif tile_type == Tile.RUBBLE:
+				fill = Color("665d4c")
+			elif tile_type == Tile.LOOT:
+				fill = Color("58634b")
+			elif tile_type == Tile.EXIT:
+				fill = Color("3e6555")
+			draw_colored_polygon(poly, fill)
+			draw_polyline(PackedVector2Array([poly[0],poly[1],poly[2],poly[3],poly[0]]), Color("777b6b"), 1.0)
+			if tile_type == Tile.WALL:
+				draw_rect(Rect2(center + Vector2(-10,-13)*zoom_level, Vector2(20,12)*zoom_level), Color("242b29"))
+			elif tile_type == Tile.RUBBLE:
+				draw_circle(center, 5*zoom_level, Color("9a8668"))
+			elif tile_type == Tile.LOOT and loot.has(_key(cell)):
+				draw_rect(Rect2(center + Vector2(-6,-9)*zoom_level, Vector2(12,9)*zoom_level), Color("c49a52"))
+			elif tile_type == Tile.EXIT:
+				draw_circle(center, 6*zoom_level, Color("8ac49b"))
+	for z in zombies:
+		_draw_actor(z, Color("a64e43"), "Z")
+	_draw_actor(player, Color("d2c28b"), "P")
+
+func _draw_actor(cell: Vector2i, color: Color, mark: String) -> void:
+	var p := _cell_to_screen(cell)
+	draw_circle(p + Vector2(0, -5*zoom_level), 9*zoom_level, color)
+	draw_circle(p + Vector2(0, -5*zoom_level), 3*zoom_level, Color("211f1b"))
+	draw_string(ThemeDB.fallback_font, p + Vector2(-4, -19*zoom_level), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.WHITE)
+
+func _draw_bunker() -> void:
+	var panel := Rect2(70, 105, 850, 490)
+	draw_rect(panel, Color("252e2b"))
+	draw_rect(Rect2(90,125,810,450), Color("38423a"))
+	# Room blocks are a temporary schematic rendered in the same isometric style.
+	var rooms := [
+		[Vector2(170,210),Vector2(330,210),Vector2(250,285),Vector2(90,285),"Raktar"],
+		[Vector2(390,210),Vector2(550,210),Vector2(470,285),Vector2(310,285),"Elelmiszer"],
+		[Vector2(610,210),Vector2(770,210),Vector2(690,285),Vector2(530,285),"Gepeszet"],
+		[Vector2(280,390),Vector2(440,390),Vector2(360,465),Vector2(200,465),"Halo"],
+		[Vector2(520,390),Vector2(680,390),Vector2(600,465),Vector2(440,465),"Legszuro"]
+	]
+	for room in rooms:
+		var points := PackedVector2Array([room[0],room[1],room[2],room[3]])
+		draw_colored_polygon(points, Color("59675a"))
+		draw_polyline(PackedVector2Array([room[0],room[1],room[2],room[3],room[0]]), Color("a4aa91"), 2)
+		draw_string(ThemeDB.fallback_font, (room[0]+room[2])*0.5 + Vector2(-30,0), room[4], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("f0e9d4"))
+	draw_string(ThemeDB.fallback_font, Vector2(110,155), "MENEDZSELT BUNKER — rendszerek es keszletek", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("eee5ce"))
+
+func _draw_directory() -> void:
+	draw_rect(Rect2(70,90,850,520), Color("d6c9a6"))
+	draw_rect(Rect2(88,108,814,484), Color("eee5cb"))
+	draw_string(ThemeDB.fallback_font, Vector2(125,150), "ARANY OLDALAK  |  KULSŐ HELYSZINEK", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("493d2d"))
+	for i in range(LOCATIONS.size()):
+		var y := 195 + i * 58
+		var loc: Dictionary = LOCATIONS[i]
+		var chosen := i == selected_location
+		if chosen:
+			draw_rect(Rect2(110,y-27,760,48), Color("c6b58c"))
+		draw_string(ThemeDB.fallback_font, Vector2(130,y), str(i+1)+".  "+loc["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("3c352b"))
+		draw_string(ThemeDB.fallback_font, Vector2(590,y), "Veszely: "+str(loc["danger"])+"/5", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("70463c"))
+		draw_string(ThemeDB.fallback_font, Vector2(740,y), "Zsakmany: "+loc["loot"], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("3c5a43"))
+	draw_string(ThemeDB.fallback_font, Vector2(130,555), "Fel/le: valasztas  |  ENTER: expedicio inditasa  |  ESC: vissza", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("493d2d"))
+
+func _draw_hud() -> void:
+	draw_rect(Rect2(0,0, get_viewport_rect().size.x, 78), Color(0.055,0.07,0.065,0.96))
+	var mode_name := "KULVILAGI EXPEDICIO" if mode == Mode.EXPEDITION else ("BUNKER" if mode == Mode.BUNKER else "HELYSZINJEGYZEK")
+	draw_string(ThemeDB.fallback_font, Vector2(22,29), "BUNKER SURVIVAL  /  "+mode_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("e4dfc9"))
+	draw_string(ThemeDB.fallback_font, Vector2(22,57), "Elet: "+str(health)+"   AP: "+str(ap)+"   Kor: "+str(turn_number)+"   Elelem: "+str(inventory["food"])+"   Viz: "+str(inventory["water"])+"   Alkatresz: "+str(inventory["scrap"])+"   Loszer: "+str(inventory["ammo"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("c4c9b8"))
+	draw_rect(Rect2(0,get_viewport_rect().size.y-64,get_viewport_rect().size.x,64), Color(0.055,0.07,0.065,0.96))
+	draw_string(ThemeDB.fallback_font, Vector2(22,get_viewport_rect().size.y-37), message, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("e1d7b8"))
+	draw_string(ThemeDB.fallback_font, Vector2(22,get_viewport_rect().size.y-13), "1: expedicio  2: bunker  3: helyszinek  |  WASD: mozgas  |  SPACE: tamadas  |  E: loot  |  F5/F9: mentes/betoltes", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("aeb6a7"))
+	if mode == Mode.BUNKER:
+		var stats := "Elelem %.1f  Viz %.1f  Energia %.1f  Levego %.1f  Homerseklet %.1f C  Allapot %.0f%%" % [bunker["food"],bunker["water"],bunker["power"],bunker["air"],bunker["temperature"],bunker["integrity"]]
+		draw_string(ThemeDB.fallback_font, Vector2(110,545), stats, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("f0e8ce"))
+
+func _cell_to_screen(cell: Vector2i) -> Vector2:
+	var origin := Vector2((MAP_H - 1) * TILE_W * 0.5, 0)
+	var iso := Vector2((cell.x-cell.y)*TILE_W*0.5, (cell.x+cell.y)*TILE_H*0.5)
+	return (iso + origin) * zoom_level + camera_offset
+
+func _screen_to_cell(pos: Vector2) -> Vector2i:
+	var p := (pos-camera_offset)/zoom_level - Vector2((MAP_H-1)*TILE_W*0.5,0)
+	var u := p.x/(TILE_W*0.5)
+	var v := p.y/(TILE_H*0.5)
+	return Vector2i(roundi((u+v)*0.5), roundi((v-u)*0.5))
+
+func _key(cell: Vector2i) -> String:
+	return str(cell.x)+","+str(cell.y)
+
+func _inside(cell: Vector2i) -> bool:
+	return cell.x >= 0 and cell.y >= 0 and cell.x < MAP_W and cell.y < MAP_H
+
+func _blocked(cell: Vector2i) -> bool:
+	return not _inside(cell) or int(tiles[cell.y][cell.x]) == Tile.WALL or int(tiles[cell.y][cell.x]) == Tile.RUBBLE or zombies.has(cell)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			dragging = event.pressed
-			last_pointer = event.position
-		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_set_zoom(zoom_level * 1.1, event.position)
-		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_set_zoom(zoom_level / 1.1, event.position)
-	elif event is InputEventMouseMotion and dragging:
-		camera_offset += event.position - last_pointer
-		last_pointer = event.position
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.keycode:
+			KEY_1: mode = Mode.EXPEDITION
+			KEY_2: mode = Mode.BUNKER
+			KEY_3: mode = Mode.DIRECTORY
+			KEY_W, KEY_UP: _move_player(Vector2i(0,-1))
+			KEY_S, KEY_DOWN: _move_player(Vector2i(0,1))
+			KEY_A, KEY_LEFT:
+				if mode == Mode.DIRECTORY: selected_location = posmod(selected_location-1,LOCATIONS.size())
+				else: _move_player(Vector2i(-1,0))
+			KEY_D, KEY_RIGHT:
+				if mode == Mode.DIRECTORY: selected_location = posmod(selected_location+1,LOCATIONS.size())
+				else: _move_player(Vector2i(1,0))
+			KEY_SPACE: _attack()
+			KEY_E: _interact()
+			KEY_ENTER, KEY_KP_ENTER:
+				if mode == Mode.DIRECTORY: _start_expedition()
+			KEY_ESCAPE: mode = Mode.EXPEDITION
+			KEY_F5: _save_game()
+			KEY_F9: _load_game()
 		queue_redraw()
+	elif event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
+			_set_zoom(zoom_level*1.1,event.position)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
+			_set_zoom(zoom_level/1.1,event.position)
+		elif event.button_index == MOUSE_BUTTON_MIDDLE:
+			pointer_down = event.pressed
+			pointer_last = event.position
+		elif event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				pointer_down = true
+				pointer_start = event.position
+				pointer_last = event.position
+				moved_pointer = false
+			else:
+				if pointer_down and not moved_pointer:
+					_handle_tap(event.position)
+				pointer_down = false
+	elif event is InputEventMouseMotion and pointer_down:
+		if event.button_mask & MOUSE_BUTTON_MASK_MIDDLE or event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			if event.position.distance_to(pointer_start) > 8: moved_pointer = true
+			if moved_pointer:
+				camera_offset += event.position-pointer_last
+				pointer_last = event.position
+				queue_redraw()
 	elif event is InputEventScreenTouch:
 		if event.pressed:
-			dragging = true
-			last_pointer = event.position
+			pointer_down = true
+			pointer_start = event.position
+			pointer_last = event.position
+			moved_pointer = false
 		else:
-			dragging = false
+			if pointer_down and not moved_pointer: _handle_tap(event.position)
+			pointer_down = false
 	elif event is InputEventScreenDrag:
-		camera_offset += event.position - last_pointer
-		last_pointer = event.position
+		if event.position.distance_to(pointer_start) > 8: moved_pointer = true
+		if moved_pointer:
+			camera_offset += event.position-pointer_last
+			pointer_last = event.position
+			queue_redraw()
+
+func _handle_tap(pos: Vector2) -> void:
+	if mode == Mode.DIRECTORY:
+		var idx := int((pos.y-168)/58)
+		if idx >= 0 and idx < LOCATIONS.size(): selected_location = idx
+		elif pos.y > 500: _start_expedition()
+	elif mode == Mode.EXPEDITION and pos.y > 78 and pos.y < get_viewport_rect().size.y-64:
+		var target := _screen_to_cell(pos)
+		if zombies.has(target) and _adjacent(player,target): _attack_target(target)
+		elif _adjacent(player,target) and not _blocked(target): _move_player(target-player)
+		elif tiles[target.y][target.x] == Tile.EXIT and _inside(target):
+			message = "A kijarat innen meg nem hasznalhato."
+	queue_redraw()
+
+func _move_player(delta: Vector2i) -> void:
+	if mode != Mode.EXPEDITION: return
+	if ap <= 0:
+		message = "Elfogyott az akciopont. Varj a kovetkezo korig."
+		return
+	var target := player+delta
+	if not _inside(target): return
+	if zombies.has(target):
+		_attack_target(target)
+		return
+	if _blocked(target):
+		message = "Az utat torledek vagy fal zarja el."
+		return
+	player = target
+	ap -= 1
+	if int(tiles[target.y][target.x]) == Tile.LOOT:
+		message = "Zsakmany a kozelben. Nyomj E-t."
+	else:
+		message = "Mozgas: "+str(player.x)+", "+str(player.y)
+	if ap <= 0: _zombie_phase()
+	queue_redraw()
+
+func _adjacent(a: Vector2i,b: Vector2i) -> bool:
+	return abs(a.x-b.x)+abs(a.y-b.y) == 1
+
+func _attack() -> void:
+	for z in zombies:
+		if _adjacent(player,z):
+			_attack_target(z)
+			return
+	message = "Nincs tamadhato zombi kozvetlen kozelben."
+
+func _attack_target(target: Vector2i) -> void:
+	if ap <= 0:
+		message = "Nincs eleg akciopont."
+		return
+	if inventory["ammo"] > 0:
+		inventory["ammo"] -= 1
+		zombies.erase(target)
+		message = "Talalat. A zombi elesett. Loszer maradt: "+str(inventory["ammo"])
+	else:
+		message = "Nincs loszered."
+	ap -= 1
+	if ap <= 0: _zombie_phase()
+	queue_redraw()
+
+func _zombie_phase() -> void:
+	turn_number += 1
+	for i in range(zombies.size()):
+		var z: Vector2i = zombies[i]
+		var dx := signi(player.x-z.x)
+		var dy := signi(player.y-z.y)
+		var options := [Vector2i(dx,0),Vector2i(0,dy)]
+		options.shuffle()
+		var moved := false
+		for step in options:
+			if step == Vector2i.ZERO: continue
+			var next := z+step
+			if _inside(next) and int(tiles[next.y][next.x]) == Tile.FLOOR and not zombies.has(next) and next != player:
+				zombies[i] = next
+				moved = true
+				break
+		if _adjacent(zombies[i],player):
+			health -= 8
+			message = "A zombi megutott! Eletero: "+str(health)
+	ap = 2
+	if health <= 0:
+		health = 0
+		message = "Kritikus allapot. A prototipusban a menet veget ert."
+
+func _interact() -> void:
+	if mode != Mode.EXPEDITION: return
+	for y in range(MAP_H):
+		for x in range(MAP_W):
+			var cell := Vector2i(x,y)
+			if int(tiles[y][x]) == Tile.LOOT and _adjacent(player,cell) and loot.has(_key(cell)):
+				var contents: Dictionary = loot[_key(cell)]
+				for item in contents:
+					inventory[item] = int(inventory.get(item,0))+int(contents[item])
+				loot.erase(_key(cell))
+				tiles[y][x] = Tile.FLOOR
+				message = "Zsakmany felveve."
+				ap -= 1
+				if ap <= 0: _zombie_phase()
+				queue_redraw()
+				return
+	message = "Nincs felveheto zsakmany a kozelben."
+
+func _start_expedition() -> void:
+	var loc: Dictionary = LOCATIONS[selected_location]
+	zombies.clear()
+	for i in range(int(loc["danger"])+1):
+		var spawn := Vector2i(rng.randi_range(7,14),rng.randi_range(1,10))
+		if not _blocked(spawn) and spawn != player: zombies.append(spawn)
+	mode = Mode.EXPEDITION
+	ap = 2
+	message = "Expedicio: "+str(loc["name"])+". Veszelyszint: "+str(loc["danger"])+"."
+	queue_redraw()
+
+func _draw_placeholder() -> void:
+	pass
+
+func _draw_bunker_stats() -> void:
+	pass
+
+func _process(delta: float) -> void:
+	if mode == Mode.BUNKER:
+		bunker["food"] = maxf(0.0,float(bunker["food"])-delta*0.015)
+		bunker["water"] = maxf(0.0,float(bunker["water"])-delta*0.02)
+		bunker["power"] = maxf(0.0,float(bunker["power"])-delta*0.01)
+		bunker["air"] = maxf(0.0,float(bunker["air"])-delta*0.002)
+		if bunker["food"] <= 0 or bunker["water"] <= 0 or bunker["power"] <= 0:
+			bunker["integrity"] = maxf(0.0,float(bunker["integrity"])-delta*0.1)
 		queue_redraw()
 
 func _set_zoom(next_zoom: float, pointer: Vector2) -> void:
-	var next := clampf(next_zoom, 0.45, 2.2)
-	var relative := pointer - camera_offset
-	camera_offset = pointer - relative * (next / zoom_level)
+	var next := clampf(next_zoom,0.5,1.8)
+	var relative := pointer-camera_offset
+	camera_offset = pointer-relative*(next/zoom_level)
 	zoom_level = next
+	queue_redraw()
+
+func _save_game() -> void:
+	var data := {"player":[player.x,player.y],"zombies":[],"inventory":inventory,"bunker":bunker,"health":health,"ap":ap,"turn":turn_number,"loot":loot}
+	for z in zombies: data["zombies"].append([z.x,z.y])
+	var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify(data))
+		message = "Mentes elkeszult."
+	else:
+		message = "Mentesi hiba."
+
+func _load_game() -> void:
+	if not FileAccess.file_exists(SAVE_PATH):
+		message = "Nincs korabbi mentes."
+		return
+	var file := FileAccess.open(SAVE_PATH,FileAccess.READ)
+	if file == null:
+		message = "A mentes nem olvashato."
+		return
+	var parsed = JSON.parse_string(file.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		message = "Serult mentesfajl."
+		return
+	var data: Dictionary = parsed
+	if data.has("player") and data["player"] is Array and data["player"].size() == 2:
+		player = Vector2i(int(data["player"][0]),int(data["player"][1]))
+	if data.has("zombies") and data["zombies"] is Array:
+		zombies.clear()
+		for z in data["zombies"]:
+			if z is Array and z.size() == 2: zombies.append(Vector2i(int(z[0]),int(z[1])))
+	for k in ["food","water","scrap","medicine","ammo"]:
+		if data.get("inventory",{}).has(k): inventory[k] = int(data["inventory"][k])
+	for k in bunker.keys():
+		if data.get("bunker",{}).has(k): bunker[k] = float(data["bunker"][k])
+	health = int(data.get("health",health))
+	ap = int(data.get("ap",ap))
+	turn_number = int(data.get("turn",turn_number))
+	loot = data.get("loot",loot)
+	message = "Mentes betoltve."
 	queue_redraw()
