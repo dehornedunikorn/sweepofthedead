@@ -227,14 +227,14 @@ func _draw_hud() -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(22,57), "Elet: "+str(health)+"   AP: "+str(ap)+"   Kor: "+str(turn_number)+"   Zaj: "+str(snappedf(noise_level,0.1))+"   Lopakodas: "+("BE" if is_crouching else "KI")+"   Elelem: "+str(inventory["food"])+"   Viz: "+str(inventory["water"])+"   Alkatresz: "+str(inventory["scrap"])+"   Elektronika: "+str(inventory["electronics"])+"   Loszer: "+str(inventory["ammo"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("c4c9b8"))
 	draw_string(ThemeDB.fallback_font, Vector2(22,get_viewport_rect().size.y-88), message, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("e1d7b8"))
 	draw_rect(Rect2(0,get_viewport_rect().size.y-64,get_viewport_rect().size.x,64), Color(0.055,0.07,0.065,0.98))
-	var button_labels := ["KULVILAG","BUNKER","HELYSZINEK","LOPAKODAS","TAMADAS","ZSÁKMÁNY","MENTES","BETOLTES"]
-	var total_width := 8*126+7*8
+	var button_labels := ["KULVILAG","BUNKER","HELY","LOPAKODAS","TAMADAS","ZSÁKMÁNY","VARAKOZAS","MENTES","BETOLTES"]
+	var total_width := 9*112+8*6
 	var button_start := (get_viewport_rect().size.x-total_width)*0.5
 	for i in range(button_labels.size()):
-		var x := button_start+i*134
-		draw_rect(Rect2(x,get_viewport_rect().size.y-56,126,44),Color("46564a") if i < 3 else Color("5b5140"))
-		draw_rect(Rect2(x,get_viewport_rect().size.y-56,126,44),Color("89917c"),false,1.0)
-		draw_string(ThemeDB.fallback_font,Vector2(x+10,get_viewport_rect().size.y-29),button_labels[i],HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("f0e8ce"))
+		var x := button_start+i*118
+		draw_rect(Rect2(x,get_viewport_rect().size.y-56,112,44),Color("46564a") if i < 3 else Color("5b5140"))
+		draw_rect(Rect2(x,get_viewport_rect().size.y-56,112,44),Color("89917c"),false,1.0)
+		draw_string(ThemeDB.fallback_font,Vector2(x+7,get_viewport_rect().size.y-29),button_labels[i],HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("f0e8ce"))
 	if mode == Mode.BUNKER:
 		var stats := "Elelem %.1f  Viz %.1f  Energia %.1f  Levego %.1f  Homerseklet %.1f C  Allapot %.0f%%" % [bunker["food"],bunker["water"],bunker["power"],bunker["air"],bunker["temperature"],bunker["integrity"]]
 		
@@ -340,10 +340,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _handle_tap(pos: Vector2) -> void:
 	var view_size := get_viewport_rect().size
 	if pos.y >= view_size.y-64:
-		var total_width := 8*126+7*8
+		var total_width := 9*112+8*6
 		var button_start := (view_size.x-total_width)*0.5
-		var slot := int((pos.x-button_start)/134)
-		if slot >= 0 and slot < 8 and pos.x >= button_start+slot*134 and pos.x <= button_start+slot*134+126:
+		var slot := int((pos.x-button_start)/118)
+		if slot >= 0 and slot < 9 and pos.x >= button_start+slot*118 and pos.x <= button_start+slot*118+112:
 			match slot:
 				0: mode = Mode.EXPEDITION
 				1: mode = Mode.BUNKER
@@ -353,8 +353,9 @@ func _handle_tap(pos: Vector2) -> void:
 					message = "Lopakodas bekapcsolva." if is_crouching else "Lopakodas kikapcsolva."
 				4: _attack()
 				5: _interact()
-				6: _save_game()
-				7: _load_game()
+				6: _end_turn()
+				7: _save_game()
+				8: _load_game()
 			queue_redraw()
 			return
 	if mode == Mode.DIRECTORY:
@@ -472,6 +473,17 @@ func _attack_target(target: Vector2i) -> void:
 	message = "Talalat. A zombi elesett. Loszer maradt: "+str(inventory["ammo"])
 	ap -= 1
 	if ap <= 0: _zombie_phase()
+	queue_redraw()
+
+func _end_turn() -> void:
+	if mode != Mode.EXPEDITION:
+		message = "Varakozas csak expedicio kozben lehetseges."
+		return
+	if ap <= 0:
+		message = "Mar nincs felhasznalhato akciopont."
+		return
+	ap = 0
+	_zombie_phase()
 	queue_redraw()
 
 func _zombie_phase() -> void:
