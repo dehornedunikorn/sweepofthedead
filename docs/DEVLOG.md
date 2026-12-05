@@ -34,3 +34,10 @@
 - Added a sanitation reserve that degrades over time and contributes to structural deterioration when neglected.
 - Added a Godot 4.3 headless CI workflow; an earlier commit's full import + short main-scene run passed. Newer commits are being checked separately.
 - This remains a systems prototype: room zones are selectable but not yet physically walkable; the art is placeholder geometry, and no Android/PC export or device test exists.
+
+## 2026-12-05 — Mobile controls and expedition variety
+- Added a touch toolbar for switching between expedition, bunker and destination directory; crouch, attack, loot interaction, end-turn, save and load are now available through on-screen controls.
+- Added a dedicated wait/end-turn action for tactical turns on touch devices.
+- Added distinct obstacle layouts and cache positions for each destination instead of reusing one identical map arrangement.
+- Added an electronics shop destination and an electronic salvage inventory resource, including save/load support.
+- Godot 4.3 CI has passed the bunker-control layout and touch-toolbar commits. The newest location/content commits are queued or running and must be checked before calling the latest revision validated.
