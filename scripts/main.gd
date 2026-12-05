@@ -263,7 +263,7 @@ func _handle_tap(pos: Vector2) -> void:
 		var target := _screen_to_cell(pos)
 		if zombies.has(target) and _adjacent(player,target): _attack_target(target)
 		elif _inside(target) and int(tiles[target.y][target.x]) == Tile.EXIT:
-			if _adjacent(player,target): _extract_expedition()
+			if target == player or _adjacent(player,target): _extract_expedition()
 			else: _plan_move(target)
 		elif _inside(target) and not _blocked(target):
 			_plan_move(target)
@@ -271,6 +271,9 @@ func _handle_tap(pos: Vector2) -> void:
 
 func _move_player(delta: Vector2i) -> void:
 	if mode != Mode.EXPEDITION: return
+	if ap <= 0:
+		message = "Elfogyott az akciopont. Varj a kovetkezo korig."
+		return
 	var target := player + delta
 	if zombies.has(target):
 		_attack_target(target)
@@ -344,12 +347,12 @@ func _attack_target(target: Vector2i) -> void:
 	if ap <= 0:
 		message = "Nincs eleg akciopont."
 		return
-	if inventory["ammo"] > 0:
-		inventory["ammo"] -= 1
-		zombies.erase(target)
-		message = "Talalat. A zombi elesett. Loszer maradt: "+str(inventory["ammo"])
-	else:
+	if inventory["ammo"] <= 0:
 		message = "Nincs loszered."
+		return
+	inventory["ammo"] -= 1
+	zombies.erase(target)
+	message = "Talalat. A zombi elesett. Loszer maradt: "+str(inventory["ammo"])
 	ap -= 1
 	if ap <= 0: _zombie_phase()
 	queue_redraw()
@@ -384,6 +387,9 @@ func _zombie_phase() -> void:
 
 func _interact() -> void:
 	if mode != Mode.EXPEDITION: return
+	if ap <= 0:
+		message = "Elfogyott az akciopont."
+		return
 	for y in range(MAP_H):
 		for x in range(MAP_W):
 			var cell := Vector2i(x,y)
