@@ -34,6 +34,15 @@ var pointer_start := Vector2.ZERO
 var pointer_last := Vector2.ZERO
 var moved_pointer := false
 var rng := RandomNumberGenerator.new()
+var selected_bunker_room := 0
+var bunker_systems := {
+	"power": {"name":"Energiarendszer", "condition":82.0, "level":1, "room":"Gepeszet"},
+	"water": {"name":"Vizkezeles", "condition":76.0, "level":1, "room":"Vizmu"},
+	"air": {"name":"Levegoszuro", "condition":88.0, "level":1, "room":"Legtechnika"},
+	"sanitation": {"name":"Szaniter rendszer", "condition":91.0, "level":1, "room":"Lakoter"},
+	"storage": {"name":"Raktar", "condition":100.0, "level":1, "room":"Raktar"}
+}
+const BUNKER_ROOM_KEYS := ["storage", "water", "power", "sanitation", "air"]
 
 const LOCATIONS := [
 	{"name":"Varosi gyogyszertar", "danger":1, "loot":"Gyogyszer", "medicine":3, "scrap":0, "food":0, "water":0},
@@ -118,23 +127,36 @@ func _draw_actor(cell: Vector2i, color: Color, mark: String) -> void:
 	draw_string(ThemeDB.fallback_font, p + Vector2(-4, -19*zoom_level), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.WHITE)
 
 func _draw_bunker() -> void:
-	var panel := Rect2(70, 105, 850, 490)
-	draw_rect(panel, Color("252e2b"))
-	draw_rect(Rect2(90,125,810,450), Color("38423a"))
-	# Room blocks are a temporary schematic rendered in the same isometric style.
-	var rooms := [
-		[Vector2(170,210),Vector2(330,210),Vector2(250,285),Vector2(90,285),"Raktar"],
-		[Vector2(390,210),Vector2(550,210),Vector2(470,285),Vector2(310,285),"Elelmiszer"],
-		[Vector2(610,210),Vector2(770,210),Vector2(690,285),Vector2(530,285),"Gepeszet"],
-		[Vector2(280,390),Vector2(440,390),Vector2(360,465),Vector2(200,465),"Halo"],
-		[Vector2(520,390),Vector2(680,390),Vector2(600,465),Vector2(440,465),"Legszuro"]
+	var size := get_viewport_rect().size
+	draw_rect(Rect2(24, 94, size.x-48, size.y-174), Color("252e2b"))
+	draw_rect(Rect2(38, 108, size.x-76, size.y-202), Color("38423a"))
+	draw_string(ThemeDB.fallback_font, Vector2(58,137), "MENEDZSELT BUNKER  |  valassz helyiseget", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("eee5ce"))
+	var centers := [
+		Vector2(150,225), Vector2(330,225), Vector2(510,225),
+		Vector2(240,360), Vector2(420,360)
 	]
-	for room in rooms:
-		var points := PackedVector2Array([room[0],room[1],room[2],room[3]])
-		draw_colored_polygon(points, Color("59675a"))
-		draw_polyline(PackedVector2Array([room[0],room[1],room[2],room[3],room[0]]), Color("a4aa91"), 2)
-		draw_string(ThemeDB.fallback_font, (room[0]+room[2])*0.5 + Vector2(-30,0), room[4], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("f0e9d4"))
-	draw_string(ThemeDB.fallback_font, Vector2(110,155), "MENEDZSELT BUNKER — rendszerek es keszletek", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("eee5ce"))
+	var room_names := ["Raktar", "Vizmu", "Gepeszet", "Lakoter", "Legtechnika"]
+	for i in range(centers.size()):
+		var c: Vector2 = centers[i]
+		var poly := PackedVector2Array([c+Vector2(0,-62),c+Vector2(82,0),c+Vector2(0,62),c+Vector2(-82,0)])
+		var active := i == selected_bunker_room
+		draw_colored_polygon(poly, Color("8a805d") if active else Color("59675a"))
+		draw_polyline(PackedVector2Array([poly[0],poly[1],poly[2],poly[3],poly[0]]), Color("e4d39c") if active else Color("a4aa91"), 3 if active else 2)
+		var system: Dictionary = bunker_systems[BUNKER_ROOM_KEYS[i]]
+		draw_string(ThemeDB.fallback_font, c+Vector2(-42,5), room_names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("f0e9d4"))
+		draw_string(ThemeDB.fallback_font, c+Vector2(-28,25), str(int(system["condition"]))+"%  L"+str(system["level"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("d6d0b8"))
+	var selected_key: String = BUNKER_ROOM_KEYS[selected_bunker_room]
+	var selected: Dictionary = bunker_systems[selected_key]
+	var panel_y := size.y-236
+	draw_rect(Rect2(52,panel_y,size.x-104,116),Color("202724"))
+	draw_string(ThemeDB.fallback_font,Vector2(70,panel_y+25),str(selected["name"])+"  |  allapot: "+str(int(selected["condition"]))+"%  |  fejlesztes: "+str(selected["level"])+"/3",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("f0e8ce"))
+	draw_string(ThemeDB.fallback_font,Vector2(70,panel_y+49),"Javitas: 1 alkatresz, +35% allapot     Fejlesztes: 4 alkatresz, magasabb hatekonysag",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("c4c9b8"))
+	draw_rect(Rect2(70,panel_y+65,190,34),Color("53664f"))
+	draw_rect(Rect2(278,panel_y+65,190,34),Color("76613f"))
+	draw_string(ThemeDB.fallback_font,Vector2(105,panel_y+88),"JAVITAS  [R]",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color.WHITE)
+	draw_string(ThemeDB.fallback_font,Vector2(310,panel_y+88),"FEJLESZTES  [U]",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color.WHITE)
+	var stats := "Elelem %.1f  Viz %.1f  Energia %.1f  Levego %.1f  Homerseklet %.1f C  Szerkezet %.0f%%  Alkatresz %d" % [bunker["food"],bunker["water"],bunker["power"],bunker["air"],bunker["temperature"],bunker["integrity"],inventory["scrap"]]
+	draw_string(ThemeDB.fallback_font,Vector2(58,size.y-104),stats,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("f0e8ce"))
 
 func _draw_directory() -> void:
 	draw_rect(Rect2(70,90,850,520), Color("d6c9a6"))
