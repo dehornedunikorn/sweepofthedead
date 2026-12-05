@@ -132,8 +132,8 @@ func _draw_bunker() -> void:
 	draw_rect(Rect2(38, 108, size.x-76, size.y-202), Color("38423a"))
 	draw_string(ThemeDB.fallback_font, Vector2(58,137), "MENEDZSELT BUNKER  |  valassz helyiseget", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("eee5ce"))
 	var centers := [
-		Vector2(150,225), Vector2(330,225), Vector2(510,225),
-		Vector2(240,330), Vector2(420,330)
+		Vector2(300,230), Vector2(600,230), Vector2(900,230),
+		Vector2(450,390), Vector2(750,390)
 	]
 	var room_names := ["Raktar", "Vizmu", "Gepeszet", "Lakoter", "Legtechnika"]
 	for i in range(centers.size()):
@@ -289,7 +289,7 @@ func _handle_tap(pos: Vector2) -> void:
 		if idx >= 0 and idx < LOCATIONS.size(): selected_location = idx
 		elif pos.y > 500: _start_expedition()
 	elif mode == Mode.BUNKER:
-		var centers := [Vector2(150,225),Vector2(330,225),Vector2(510,225),Vector2(240,330),Vector2(420,330)]
+		var centers := [Vector2(300,230),Vector2(600,230),Vector2(900,230),Vector2(450,390),Vector2(750,390)]
 		for i in range(centers.size()):
 			if pos.distance_to(centers[i]) < 88:
 				selected_bunker_room = i
