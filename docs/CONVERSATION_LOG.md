@@ -52,3 +52,6 @@ This file records project-relevant user decisions and assistant commitments so f
 - Added five selectable bunker room zones and per-system condition, wear, repair, upgrade and save/load state.
 - Added sanitation reserve simulation and linked system condition/levels to selected resource efficiencies.
 - CI on commit ee93e2974df1e42c6cfa93b7d1047204a8b84204 passed Godot 4.3 project import/script parse and a short headless main-scene launch. Later commits have their own pending validation runs at the time of this log update.
+
+- Continued the 70% milestone work with touch-first navigation/action controls, end-turn on mobile, seven destination types including an electronics shop, location-specific map obstacles/cache positions, and electronic salvage.
+- Latest implementation commits are in GitHub; the newest Godot CI run is pending at the time of this log update.
