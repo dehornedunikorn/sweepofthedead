@@ -1,9 +1,28 @@
 # Development log
 
 ## 2026-12-05 — Repository repurposed
-- Confirmed repository: `dehornedunikorn/sweepofthedead`.
+- Confirmed repository: dehornedunikorn/sweepofthedead.
 - User explicitly authorized using this repository for the new bunker survival game and said its existing contents may be deleted.
-- Replaced the current `main` tree with a clean Godot 4 project foundation. Previous commits remain in Git history; this is not destructive history rewriting.
+- Replaced the current main tree with a clean Godot 4 project foundation. Previous commits remain in Git history; this is not destructive history rewriting.
 - Added product specification, project rules, conversation log, Godot project configuration, first scene and a geometric isometric camera test field.
-- The renderer is an unverified initial scaffold. It has not yet been run in Godot or tested on Android/PC.
-- Next: inspect the GDScript and scene configuration, validate Godot 4 compatibility, then build map/object and character systems.
+
+## 2026-12-05 — Systems prototype implementation
+- Added a static isometric expedition map with floor, wall, rubble, loot and extraction tiles.
+- Added BFS pathfinding for click/tap movement and keyboard movement, with two action points per player turn.
+- Added basic zombies with proximity/noise detection, pursuit and adjacent damage.
+- Added crouch stealth and noise accumulation; firing attracts attention more strongly than cautious movement.
+- Added ammunition-based combat, loot pickup and inventory.
+- Added a directory-style location selector with six destination types, danger levels and destination-specific supply caches.
+- Added expedition start and extraction back to the bunker; carried food and water are deposited into bunker stock.
+- Added bunker resource simulation, temperature response to power failure, structural repair, air-filter maintenance and battery service.
+- Added JSON save/load for player, zombies, inventory, bunker stock, turn, selected destination and loot.
+- Added keyboard, mouse and basic touch input paths, mouse-wheel zoom and drag pan.
+- Added a GitHub Actions workflow intended to run Godot headless import and a short headless launch. No workflow run result has been observed yet.
+- Fixed action-point exhaustion, no-ammunition action spending, map target bounds handling and extraction interaction edge cases.
+- All visuals remain temporary geometric placeholders. No art assets have been added.
+
+## Validation status
+- GitHub writes were confirmed by fetching the committed files.
+- Godot is not installed in the available execution environment, so GDScript parsing, runtime behavior, export and device testing remain unverified.
+- The first prototype's implemented systems are roughly halfway through the intended prototype scope; this is not a claim that the full game is 50% complete.
+- Next: obtain an actual Godot headless validation result, correct any parser/runtime issues, then deepen bunker interaction and expedition content.
