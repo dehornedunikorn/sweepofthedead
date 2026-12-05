@@ -156,7 +156,7 @@ func _draw_hud() -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(22,57), "Elet: "+str(health)+"   AP: "+str(ap)+"   Kor: "+str(turn_number)+"   Elelem: "+str(inventory["food"])+"   Viz: "+str(inventory["water"])+"   Alkatresz: "+str(inventory["scrap"])+"   Loszer: "+str(inventory["ammo"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("c4c9b8"))
 	draw_rect(Rect2(0,get_viewport_rect().size.y-64,get_viewport_rect().size.x,64), Color(0.055,0.07,0.065,0.96))
 	draw_string(ThemeDB.fallback_font, Vector2(22,get_viewport_rect().size.y-37), message, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("e1d7b8"))
-	draw_string(ThemeDB.fallback_font, Vector2(22,get_viewport_rect().size.y-13), "1: expedicio  2: bunker  3: helyszinek  |  WASD: mozgas  |  SPACE: tamadas  |  E: loot  |  F5/F9: mentes/betoltes", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("aeb6a7"))
+	draw_string(ThemeDB.fallback_font, Vector2(22,get_viewport_rect().size.y-13), "1: expedicio  2: bunker  3: helyszinek  |  WASD: mozgas  |  SPACE: tamadas  |  E: loot  |  R/F/G: bunker karbantartas  |  F5/F9: mentes/betoltes", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("aeb6a7"))
 	if mode == Mode.BUNKER:
 		var stats := "Elelem %.1f  Viz %.1f  Energia %.1f  Levego %.1f  Homerseklet %.1f C  Allapot %.0f%%" % [bunker["food"],bunker["water"],bunker["power"],bunker["air"],bunker["temperature"],bunker["integrity"]]
 		draw_string(ThemeDB.fallback_font, Vector2(110,545), stats, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("f0e8ce"))
@@ -187,8 +187,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_1: mode = Mode.EXPEDITION
 			KEY_2: mode = Mode.BUNKER
 			KEY_3: mode = Mode.DIRECTORY
-			KEY_W, KEY_UP: _move_player(Vector2i(0,-1))
-			KEY_S, KEY_DOWN: _move_player(Vector2i(0,1))
+			KEY_W, KEY_UP:
+				if mode == Mode.DIRECTORY: selected_location = posmod(selected_location-1,LOCATIONS.size())
+				else: _move_player(Vector2i(0,-1))
+			KEY_S, KEY_DOWN:
+				if mode == Mode.DIRECTORY: selected_location = posmod(selected_location+1,LOCATIONS.size())
+				else: _move_player(Vector2i(0,1))
 			KEY_A, KEY_LEFT:
 				if mode == Mode.DIRECTORY: selected_location = posmod(selected_location-1,LOCATIONS.size())
 				else: _move_player(Vector2i(-1,0))
@@ -197,6 +201,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				else: _move_player(Vector2i(1,0))
 			KEY_SPACE: _attack()
 			KEY_E: _interact()
+			KEY_R:
+				if mode == Mode.BUNKER: _repair_bunker()
+			KEY_F:
+				if mode == Mode.BUNKER: _service_filter()
+			KEY_G:
+				if mode == Mode.BUNKER: _charge_batteries()
 			KEY_ENTER, KEY_KP_ENTER:
 				if mode == Mode.DIRECTORY: _start_expedition()
 			KEY_ESCAPE: mode = Mode.EXPEDITION
@@ -412,13 +422,54 @@ func _draw_bunker_stats() -> void:
 
 func _process(delta: float) -> void:
 	if mode == Mode.BUNKER:
-		bunker["food"] = maxf(0.0,float(bunker["food"])-delta*0.015)
-		bunker["water"] = maxf(0.0,float(bunker["water"])-delta*0.02)
-		bunker["power"] = maxf(0.0,float(bunker["power"])-delta*0.01)
-		bunker["air"] = maxf(0.0,float(bunker["air"])-delta*0.002)
-		if bunker["food"] <= 0 or bunker["water"] <= 0 or bunker["power"] <= 0:
-			bunker["integrity"] = maxf(0.0,float(bunker["integrity"])-delta*0.1)
+		_advance_bunker_time(delta)
 		queue_redraw()
+
+func _advance_bunker_time(delta: float) -> void:
+	bunker["food"] = maxf(0.0,float(bunker["food"])-delta*0.003)
+	bunker["water"] = maxf(0.0,float(bunker["water"])-delta*0.004)
+	bunker["power"] = minf(100.0,float(bunker["power"])+delta*0.002)
+	var air_loss := 0.001 if float(bunker["power"]) > 0.0 else 0.018
+	bunker["air"] = maxf(0.0,float(bunker["air"])-delta*air_loss)
+	if float(bunker["power"]) <= 0.0:
+		bunker["temperature"] = maxf(5.0,float(bunker["temperature"])-delta*0.01)
+	else:
+		bunker["temperature"] = move_toward(float(bunker["temperature"]),19.0,delta*0.003)
+	if float(bunker["food"]) <= 0.0 or float(bunker["water"]) <= 0.0 or float(bunker["air"]) <= 10.0:
+		bunker["integrity"] = maxf(0.0,float(bunker["integrity"])-delta*0.025)
+
+func _repair_bunker() -> void:
+	if int(inventory["scrap"]) < 1:
+		message = "Javitashoz 1 alkatresz kell."
+		return
+	if float(bunker["integrity"]) >= 100.0:
+		message = "A bunker szerkezete teljes allapotu."
+		return
+	inventory["scrap"] -= 1
+	bunker["integrity"] = minf(100.0,float(bunker["integrity"])+25.0)
+	message = "Bunker javitva. Szerkezeti allapot: "+str(int(bunker["integrity"]))+"%."
+
+func _service_filter() -> void:
+	if int(inventory["scrap"]) < 1:
+		message = "A legszuro karbantartasahoz 1 alkatresz kell."
+		return
+	if float(bunker["air"]) >= 100.0:
+		message = "A levegoszuro mar tiszta."
+		return
+	inventory["scrap"] -= 1
+	bunker["air"] = minf(100.0,float(bunker["air"])+35.0)
+	message = "Legszuro karbantartva."
+
+func _charge_batteries() -> void:
+	if int(inventory["scrap"]) < 2:
+		message = "Akkumulator javitasahoz 2 alkatresz kell."
+		return
+	if float(bunker["power"]) >= 100.0:
+		message = "Az akkumulatortelep teljesen feltoltve."
+		return
+	inventory["scrap"] -= 2
+	bunker["power"] = minf(100.0,float(bunker["power"])+45.0)
+	message = "Akkumulatorok karbantartva, energiaszint emelve."
 
 func _set_zoom(next_zoom: float, pointer: Vector2) -> void:
 	var next := clampf(next_zoom,0.5,1.8)
