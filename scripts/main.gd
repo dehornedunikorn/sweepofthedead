@@ -203,7 +203,7 @@ func _draw_bunker() -> void:
 	draw_string(ThemeDB.fallback_font,Vector2(105,panel_y+88),"JAVITAS  [R]",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color.WHITE)
 	draw_string(ThemeDB.fallback_font,Vector2(310,panel_y+88),"FEJLESZTES  [U]",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color.WHITE)
 	var stats := "Elelem %.1f  Viz %.1f  Szaniter %.1f  Energia %.1f  Levego %.1f  Homerseklet %.1f C  Szerkezet %.0f%%  Alkatresz %d" % [bunker["food"],bunker["water"],bunker["sanitation"],bunker["power"],bunker["air"],bunker["temperature"],bunker["integrity"],inventory["scrap"]]
-	draw_string(ThemeDB.fallback_font,Vector2(58,size.y-104),stats,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("f0e8ce"))
+	draw_string(ThemeDB.fallback_font,Vector2(58,size.y-125),stats,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("f0e8ce"))
 
 func _draw_directory() -> void:
 	draw_rect(Rect2(70,90,850,520), Color("d6c9a6"))
@@ -589,11 +589,13 @@ func _advance_bunker_time(delta: float) -> void:
 	var water_system: Dictionary = bunker_systems["water"]
 	var air_system: Dictionary = bunker_systems["air"]
 	var sanitation_system: Dictionary = bunker_systems["sanitation"]
+	var storage_system: Dictionary = bunker_systems["storage"]
 	var solar_output := 0.002 * (float(power_system["condition"])/100.0) * (1.0+0.25*(int(power_system["level"])-1))
 	bunker["power"] = clampf(float(bunker["power"])+delta*solar_output-delta*0.0015,0.0,100.0)
-	bunker["food"] = maxf(0.0,float(bunker["food"])-delta*0.003)
+	var storage_efficiency := maxf(0.1,float(storage_system["condition"])/100.0)*(1.0+0.2*(int(storage_system["level"])-1))
+	bunker["food"] = maxf(0.0,float(bunker["food"])-delta*0.003/storage_efficiency)
 	var water_efficiency := maxf(0.1,float(water_system["condition"])/100.0)*(1.0+0.2*(int(water_system["level"])-1))
-	bunker["water"] = maxf(0.0,float(bunker["water"])-delta*0.004/water_efficiency)
+	bunker["water"] = maxf(0.0,float(bunker["water"])-delta*0.004/water_efficiency+delta*0.0015*water_efficiency)
 	var air_efficiency := maxf(0.1,float(air_system["condition"])/100.0)*(1.0+0.2*(int(air_system["level"])-1))
 	var air_loss := 0.001/air_efficiency if float(bunker["power"]) > 0.0 else 0.018
 	bunker["air"] = maxf(0.0,float(bunker["air"])-delta*air_loss)
