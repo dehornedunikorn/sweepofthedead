@@ -16,6 +16,10 @@ func _run_smoke_tests() -> void:
 	var sample_system := {"condition":80.0,"level":1,"failed":false}
 	for system_key in ["storage","water","power","air","sanitation"]:
 		assert(not BunkerSystems.operational_summary(system_key,sample_bunker,sample_system).is_empty(), "Every bunker subsystem must expose an operational rate summary")
+	assert(BunkerSystems.condition_state({"condition":80.0,"failed":false}) == "UZEMKEPES", "Healthy machinery should be marked operational")
+	assert(BunkerSystems.condition_state({"condition":50.0,"failed":false}) == "KARBANTARTAS ESEDEKES", "Worn machinery should warn before critical failure")
+	assert(BunkerSystems.condition_state({"condition":20.0,"failed":false}) == "KRITIKUS KARBANTARTAS", "Critical machinery should receive a distinct warning")
+	assert(BunkerSystems.condition_state({"condition":90.0,"failed":true}) == "MEGHIBASODOTT", "A failed machine must override its condition percentage")
 
 	print("SMOKE: combat rules")
 	var close_accuracy := CombatRules.shot_accuracy(1,0,false)

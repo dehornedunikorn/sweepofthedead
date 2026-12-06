@@ -178,3 +178,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Added explicit save/load coverage for partial mission kill progress and the active resource objective; this guards the new mission state against regressions.
 
 - 2026-12-06: traced the failed smoke run to two statements accidentally joined on one line during the earlier fix; corrected before continuing content work.
+
+- 2026-12-06: expanded bunker equipment feedback with explicit maintenance warning thresholds and regression tests; status is visible in the selected system panel.

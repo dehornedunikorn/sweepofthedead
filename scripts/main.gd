@@ -389,8 +389,9 @@ func _draw_bunker() -> void:
 	var selected: Dictionary = bunker_systems[selected_key]
 	var panel_y := size.y-208
 	draw_rect(Rect2(26,panel_y,size.x-52,136),Color("#202724"))
-	var status_text := "HIBA" if bool(selected.get("failed",false)) else "UZEMEL"
-	draw_string(ThemeDB.fallback_font,Vector2(40,panel_y+21),str(selected["name"])+" | "+status_text+" | "+str(int(selected["condition"]))+"% | "+str(selected["level"])+"/3",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#f0e8ce"))
+	var status_text := BunkerSystems.condition_state(selected)
+	var status_color := Color("#d28b72") if bool(selected.get("failed",false)) or float(selected["condition"]) <= 25.0 else (Color("#d4a34d") if float(selected["condition"]) <= 55.0 else Color("#b7c8a4"))
+	draw_string(ThemeDB.fallback_font,Vector2(40,panel_y+21),str(selected["name"])+" | "+status_text+" | "+str(int(selected["condition"]))+"% | "+str(selected["level"])+"/3",HORIZONTAL_ALIGNMENT_LEFT,-1,14,status_color)
 	var craft_button_x := size.x-126.0
 	draw_rect(Rect2(craft_button_x,panel_y+8.0,100.0,30.0),Color("#53664f"))
 	draw_rect(Rect2(craft_button_x,panel_y+8.0,100.0,30.0),Color("#89917c"),false,1.0)

@@ -312,3 +312,5 @@
 - Added a regression smoke test that saves and reloads an in-progress gas-station mission, verifying both partial zombie-clear progress and the resource objective survive the round trip.
 
 - Fixed the previous automated edit's joined GDScript statements: level-up message and noise increment are now separate lines. Previous validation failure traced to this exact formatting error.
+
+- Bunker maintenance feedback: selected equipment now distinguishes operational, maintenance-due, critical-maintenance and failed states by condition; the status is color-coded in the management panel. Added deterministic smoke coverage for all four states.

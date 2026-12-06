@@ -4,7 +4,7 @@ A Godot 4 isometric zombie-apocalypse survival game for Android and PC.
 
 ## Current development state
 
-The project includes a main menu, a walkable isometric bunker with five separated utility rooms and connected corridors, per-system telemetry/condition/levels, resource simulation, equipment failure, machine repair/upgrades, structural repair, air-filter and battery service, a water-filter crafting recipe and recovery rest. Food, water, power, air, sanitation, temperature, structural integrity and survivor health are simulated; neglect and equipment wear can trigger a game-over state.
+The project includes a main menu, a walkable isometric bunker with five separated utility rooms and connected corridors, per-system telemetry/condition/levels, explicit operational/maintenance/critical/failure warnings, resource simulation, equipment failure, machine repair/upgrades, structural repair, air-filter and battery service, a water-filter crafting recipe and recovery rest. Food, water, power, air, sanitation, temperature, structural integrity and survivor health are simulated; neglect and equipment wear can trigger a game-over state.
 
 The expedition loop has seven destinations with distinct obstacle layouts, loot and location-specific objectives; the gas station and electronics shop additionally require clearing infected before extraction. It includes tactical turns, pathfinding, distance- and cover-based shooting accuracy, melee fallback, stealth/noise, three zombie threat archetypes, zombie loot drops, first aid, extraction and mission failure/recovery. Survivor level-ups grant selectable Scavenger, Quiet and Medic perks. Save data preserves the map, bunker systems, expedition state, objective progress and perk choices.
 

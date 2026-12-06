@@ -29,3 +29,11 @@ static func operational_summary(key: String, bunker: Dictionary, system: Diction
 			if failed: efficiency = 0.1
 			return "Szaniter terheles: %.2f / perc" % [0.002/maxf(0.1,efficiency)*60.0]
 	return "Nincs uzemeltetesi adat."
+
+
+static func condition_state(system: Dictionary) -> String:
+	if bool(system.get("failed",false)): return "MEGHIBASODOTT"
+	var condition := float(system.get("condition",100.0))
+	if condition <= 25.0: return "KRITIKUS KARBANTARTAS"
+	if condition <= 55.0: return "KARBANTARTAS ESEDEKES"
+	return "UZEMKEPES"
