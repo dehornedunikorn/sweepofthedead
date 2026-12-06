@@ -226,3 +226,5 @@
 - The recipe consumes 2 scrap and 1 electronics, restores 20 bunker water, repairs water-treatment condition by 15 points and clears a failed state.
 - Added smoke coverage for exact resource consumption, water/system recovery and blocking the recipe outside the water room.
 - Validation is pending for this commit.
+
+- Follow-up smoke-test cleanup: declared the bunker state dictionary before the new water-filter recipe test so the shared fixture remains in scope for the later repair/survival tests.

@@ -127,3 +127,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Hardened the game-over state: gameplay inputs are blocked until restart, and the failure panel/button adapt to narrow mobile viewports.
 
 - Added a third bunker workbench recipe: a water-filter module built at the water-treatment station for 2 scrap + 1 electronics. It restores 20 water, repairs 15 condition and clears a failed water system; smoke tests cover costs and room restrictions.
+
+- Adjusted the smoke-test fixture scope after adding the water-filter recipe; the same bunker-state dictionary is reused for subsequent maintenance and survival assertions.

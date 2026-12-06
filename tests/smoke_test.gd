@@ -146,7 +146,6 @@ func _run_smoke_tests() -> void:
 	var systems: Dictionary = game.get("bunker_systems")
 	assert(int(systems["storage"]["level"]) == 2, "Bunker upgrade should increase selected system level")
 
-	var bunker_state: Dictionary = game.get("bunker")
 	bunker_state["integrity"] = 50.0
 	game.call("_repair_bunker")
 	assert(int(bunker_state["integrity"]) == 75, "Structure repair should restore bunker integrity")
