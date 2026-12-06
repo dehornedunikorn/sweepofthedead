@@ -210,6 +210,13 @@ func _new_game() -> void:
 	selected_location = 0
 	selected_bunker_room = 0
 	mission_loot_count = 0
+	mission_target_item = "medicine"
+	mission_start_amount = 0
+	noise_level = 0.0
+	is_crouching = false
+	planned_path.clear()
+	zoom_level = 1.0
+	camera_offset = Vector2(get_viewport_rect().size.x*0.5-190.0,105.0)
 	zombies.clear()
 	zombie_hp.clear()
 	_build_map()
