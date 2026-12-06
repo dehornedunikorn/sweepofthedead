@@ -254,3 +254,6 @@
 - Validation is pending for this commit.
 
 - Follow-up save-state correction: initialized the fractional environmental damage accumulator in the controller's default bunker dictionary as well as the New Game reset dictionary, ensuring older saves and fresh sessions both start from zero.
+
+- Test robustness: bunker connectivity checks now reset the typed movement path through the map builder rather than assigning an untyped array to a typed GDScript property.
+- Telemetry consistency: water-balance figures now apply the simulation's minimum efficiency floor to both filtration loss and water recovery.

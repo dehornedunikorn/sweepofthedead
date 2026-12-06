@@ -73,8 +73,7 @@ func _run_smoke_tests() -> void:
 		game.call("_plan_bunker_move",room_position)
 		var room_path: Array = game.get("bunker_move_path")
 		assert(room_position == bunker_start or not room_path.is_empty(), "Every bunker machine room must be reachable through the corridor network")
-		game.set("bunker_move_path",[])
-		game.set("bunker_player",bunker_start)
+		game.call("_build_bunker_map")
 
 	print("SMOKE: danger-scaled mission objective")
 	game.set("selected_location",6)

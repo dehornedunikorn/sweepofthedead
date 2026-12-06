@@ -12,7 +12,7 @@ static func operational_summary(key: String, bunker: Dictionary, system: Diction
 			if failed: efficiency = 0.1
 			return "Elelemfogyas: %.2f / perc" % [0.003/maxf(0.1,efficiency)*60.0]
 		"water":
-			var efficiency := condition*level_multiplier
+			var efficiency := maxf(0.1,condition)*level_multiplier
 			if failed: efficiency = 0.1
 			var net_rate := (-0.004/maxf(0.1,efficiency)+0.0015*efficiency)*60.0
 			return "Vizmerleg: "+("+" if net_rate >= 0.0 else "")+str(snappedf(net_rate,0.01))+" / perc"
