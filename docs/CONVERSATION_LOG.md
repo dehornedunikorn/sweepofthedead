@@ -89,3 +89,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - User explicitly instructed the assistant not to stop until the full game reaches 50% completion.
 - Development continues in the repository toward that milestone; interim status updates are not a stopping condition.
 - Added two optional randomized scavenging caches per expedition, preserving the destination objective cache and ammunition cache. The implementation and smoke-test assertion were committed for CI verification.
+
+- Follow-up implementation: added two randomized optional supply caches to every expedition, then extracted the drop table into a dedicated script and added deterministic loot-table smoke coverage. These changes are committed for CI verification.

@@ -1,9 +1,21 @@
 extends SceneTree
 
+const LootGenerator = preload("res://scripts/loot_generator.gd")
+
 func _initialize() -> void:
 	call_deferred("_run_smoke_tests")
 
 func _run_smoke_tests() -> void:
+	print("SMOKE: loot table")
+	var loot_rng := RandomNumberGenerator.new()
+	loot_rng.seed = 81273
+	for danger in range(1,6):
+		for cache_index in range(2):
+			var rolled: Dictionary = LootGenerator.roll_supply_cache(loot_rng,danger,cache_index)
+			assert(not rolled.is_empty(), "Supply cache must never be empty")
+			for item in rolled.keys():
+				assert(["scrap","medicine","food","water","ammo","electronics"].has(item), "Loot table must only return supported inventory items")
+
 	print("SMOKE: scene")
 	var packed := load("res://scenes/main.tscn") as PackedScene
 	assert(packed != null, "Main scene must load")

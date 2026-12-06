@@ -8,6 +8,7 @@ const MAP_H := 12
 const TILE_W := 64.0
 const TILE_H := 32.0
 const SAVE_PATH := "user://bunker_survival_save.json"
+const LootGenerator = preload("res://scripts/loot_generator.gd")
 const ART_ATLAS: Texture2D = preload("res://assets/bunker_atlas.png")
 
 enum Tile { FLOOR, WALL, RUBBLE, LOOT, EXIT }
@@ -859,22 +860,8 @@ func _find_extra_cache_cell(excluded: Array[Vector2i]) -> Vector2i:
 	return candidates[rng.randi_range(0,candidates.size()-1)]
 
 func _roll_supply_cache(danger: int, cache_index: int) -> Dictionary:
-	var contents := {}
-	var roll := rng.randi_range(0,99)
-	if danger >= 3 and roll < 18:
-		contents["electronics"] = 1
-	elif roll < 48:
-		contents["scrap"] = rng.randi_range(1,2+mini(1,danger/2))
-	elif roll < 68:
-		contents["medicine"] = 1
-	elif roll < 84:
-		contents["food"] = rng.randi_range(1,2)
-		contents["water"] = 1
-	else:
-		contents["ammo"] = rng.randi_range(1,2)
-	if cache_index == 1 and danger >= 4 and rng.randf() < 0.35:
-		contents["scrap"] = int(contents.get("scrap",0))+1
-	return contents
+	return LootGenerator.roll_supply_cache(rng,danger,cache_index)
+
 
 func _start_expedition() -> void:
 	selected_location = clampi(selected_location,0,LOCATIONS.size()-1)

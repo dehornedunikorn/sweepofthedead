@@ -95,3 +95,9 @@
 - Added a smoke-test assertion that a new mission contains all four expected loot containers.
 - This increases the value of exploring the map beyond the mandatory mission objective. It is not yet a full procedural map or loot-table system.
 - Godot validation is required before this change is treated as verified.
+
+
+## 2026-12-06 — Loot system separation and verification
+- Extracted randomized supplemental-cache drops into `scripts/loot_generator.gd`, separating loot probabilities from scene/input logic for independent balancing.
+- Added deterministic smoke coverage across danger levels 1–5 and both supplemental-cache slots, checking non-empty results and supported inventory keys.
+- The generator preserves danger-scaled electronics and scrap chances. Validation is pending for this commit.

@@ -60,3 +60,7 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 ## 2026-12-06 — Expedition scavenging expansion
 - Each mission now includes two extra randomized supply caches in walkable map cells. Cache contents are rolled from resource categories and scaled modestly by destination danger.
 - The mandatory objective cache and ammunition cache remain separate, so optional scavenging does not replace the core mission objective.
+
+
+## Code structure update
+- Supplemental cache generation is isolated in `scripts/loot_generator.gd` and covered by deterministic headless smoke assertions across all five danger levels.
