@@ -43,11 +43,15 @@ func _run_smoke_tests() -> void:
 	game.call("_repair_bunker")
 	assert(int(bunker_state["integrity"]) == 75, "Structure repair should restore bunker integrity")
 	bunker_state["air"] = 20.0
+	systems["air"]["condition"] = 20.0
 	game.call("_service_filter")
 	assert(int(bunker_state["air"]) == 55, "Filter service should restore air reserve")
+	assert(int(systems["air"]["condition"]) == 45, "Filter service should repair filter condition")
 	bunker_state["power"] = 30.0
+	systems["power"]["condition"] = 30.0
 	game.call("_charge_batteries")
 	assert(int(bunker_state["power"]) == 75, "Battery service should restore power reserve")
+	assert(int(systems["power"]["condition"]) == 50, "Battery service should repair power system condition")
 
 	game.call("_save_game")
 	game.set("health", 1)
