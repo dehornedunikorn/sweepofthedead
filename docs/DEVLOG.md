@@ -48,3 +48,15 @@
 ## Validation update
 - The Godot 4.3 headless workflow for code commit `1e1ebb88b664e03a70392f6b9f47c9bd41e0537a` completed successfully: project import/script parsing and the short main-scene launch both passed.
 - Subsequent commits up to the current main head `13945c2bde718713dda51c32b3e7c589a268144a` changed project documentation only; the validated game-code revision is unchanged.
+
+ 
+## 2026-12-06 — Main menu, original art and expanded gameplay
+- Added a compact original 512×512 transparent PNG atlas (16 hand-drawn pixel-art cells) and integrated it into the title screen, expedition actors, loot, tiles and bunker equipment.
+- Replaced the selectable bunker-room diagram with an isometric walkable floor plan, room partitions, five placed machine/furniture sprites, player movement and room selection; added bunker-player position to save data.
+- Replaced expedition placeholder actor/loot marks with sprite art and updated tile rendering; changed the touch toolbar to a responsive two-row layout.
+- Added a title menu, new-game initialization and tutorial prompt.
+- Added ranged line-of-sight shooting, first-aid use, a one-cache mission objective, expedition failure recovery and three zombie archetypes with distinct threat profiles.
+- Added save versioning and backward migration for the earlier numeric game-mode values.
+- Added Windows Desktop, Linux and Android export presets plus a Windows/Linux desktop export workflow. The first export run has not yet been confirmed.
+- Godot 4.3 CI has passed the original art import, bunker-map code, responsive expedition HUD and mission objective commits. Latest combat/menu/save changes are still under CI validation.
+- No APK/AAB, desktop release package, sound, full animation pass or device playtest exists yet.
