@@ -714,10 +714,16 @@ func _attack_target(target: Vector2i) -> void:
 	noise_level += 6.0
 	var remaining_hp := int(zombie_hp.get(_key(target),1))-1
 	if remaining_hp <= 0:
+		var defeated_kind := int(zombie_kind.get(_key(target),0))
 		zombies.erase(target)
 		zombie_hp.erase(_key(target))
 		zombie_kind.erase(_key(target))
 		message = "Talalat. A zombi elesett."
+		var corpse_drop: Dictionary = LootGenerator.roll_zombie_drop(rng,defeated_kind)
+		if not corpse_drop.is_empty():
+			loot[_key(target)] = corpse_drop
+			tiles[target.y][target.x] = Tile.LOOT
+			message += " A testnel hasznosithato felszereles maradt."
 	else:
 		zombie_hp[_key(target)] = remaining_hp
 		message = "A pancelos zombi megsebesult, de meg mozog!"

@@ -18,3 +18,16 @@ static func roll_supply_cache(rng: RandomNumberGenerator, danger: int, cache_ind
 	if cache_index == 1 and danger >= 4 and rng.randf() < 0.35:
 		contents["scrap"] = int(contents.get("scrap",0))+1
 	return contents
+
+static func roll_zombie_drop(rng: RandomNumberGenerator, zombie_kind: int) -> Dictionary:
+	var drop_chance := 0.20 if zombie_kind == 1 else (0.42 if zombie_kind == 2 else 0.30)
+	if rng.randf() >= drop_chance:
+		return {}
+	var roll := rng.randi_range(0,99)
+	if zombie_kind == 2 and roll < 55:
+		return {"scrap":1}
+	if roll < 45:
+		return {"ammo":1}
+	if roll < 78:
+		return {"scrap":1}
+	return {"medicine":1}

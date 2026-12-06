@@ -91,3 +91,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Added two optional randomized scavenging caches per expedition, preserving the destination objective cache and ammunition cache. The implementation and smoke-test assertion were committed for CI verification.
 
 - Follow-up implementation: added two randomized optional supply caches to every expedition, then extracted the drop table into a dedicated script and added deterministic loot-table smoke coverage. These changes are committed for CI verification.
+
+- Additional gameplay iteration: defeated zombies can now leave recoverable ammunition, scrap or medicine, with drop chances differentiated by zombie archetype. Added smoke coverage for the drop table.

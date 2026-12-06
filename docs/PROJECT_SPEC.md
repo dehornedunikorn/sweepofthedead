@@ -64,3 +64,6 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 
 ## Code structure update
 - Supplemental cache generation is isolated in `scripts/loot_generator.gd` and covered by deterministic headless smoke assertions across all five danger levels.
+
+
+- Combat scavenging: defeated zombies may leave ammunition, scrap or medicine at the death location; the drop table varies by zombie archetype and uses the shared loot generator.

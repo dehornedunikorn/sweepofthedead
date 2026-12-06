@@ -16,6 +16,14 @@ func _run_smoke_tests() -> void:
 			for item in rolled.keys():
 				assert(["scrap","medicine","food","water","ammo","electronics"].has(item), "Loot table must only return supported inventory items")
 
+	var drop_rng := RandomNumberGenerator.new()
+	drop_rng.seed = 9041
+	for zombie_kind in range(3):
+		for attempt in range(40):
+			var drop: Dictionary = LootGenerator.roll_zombie_drop(drop_rng,zombie_kind)
+			for item in drop.keys():
+				assert(["ammo","scrap","medicine"].has(item), "Zombie drops must use supported inventory items")
+
 	print("SMOKE: scene")
 	var packed := load("res://scenes/main.tscn") as PackedScene
 	assert(packed != null, "Main scene must load")

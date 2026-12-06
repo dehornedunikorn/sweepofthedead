@@ -101,3 +101,10 @@
 - Extracted randomized supplemental-cache drops into `scripts/loot_generator.gd`, separating loot probabilities from scene/input logic for independent balancing.
 - Added deterministic smoke coverage across danger levels 1–5 and both supplemental-cache slots, checking non-empty results and supported inventory keys.
 - The generator preserves danger-scaled electronics and scrap chances. Validation is pending for this commit.
+
+
+## 2026-12-06 — Zombie scavenging drops
+- Defeated zombies can now leave recoverable supplies at their death tile. Drop chance and contents vary by archetype; tougher armored zombies are more likely to leave scrap.
+- Corpse drops use the same loot module as supplemental supply caches and can be collected through the existing interaction action.
+- Added deterministic smoke coverage over all three zombie archetypes, validating every generated item against the supported inventory.
+- Validation is pending for the newest commit.
