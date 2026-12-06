@@ -67,6 +67,15 @@ func _run_smoke_tests() -> void:
 	assert(int(game.get("mode")) == 2, "New game should enter bunker mode")
 	assert(game.get("zombies").is_empty(), "Bunker should not contain active expedition zombies")
 
+	print("SMOKE: bunker room connectivity")
+	var bunker_start: Vector2i = game.get("bunker_player")
+	for room_position in GameData.BUNKER_ROOM_POSITIONS:
+		game.call("_plan_bunker_move",room_position)
+		var room_path: Array = game.get("bunker_move_path")
+		assert(room_position == bunker_start or not room_path.is_empty(), "Every bunker machine room must be reachable through the corridor network")
+		game.set("bunker_move_path",[])
+		game.set("bunker_player",bunker_start)
+
 	print("SMOKE: danger-scaled mission objective")
 	game.set("selected_location",6)
 	game.call("_start_expedition")

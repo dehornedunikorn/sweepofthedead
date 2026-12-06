@@ -230,3 +230,10 @@
 - Follow-up smoke-test cleanup: declared the bunker state dictionary before the new water-filter recipe test so the shared fixture remains in scope for the later repair/survival tests.
 
 - Corrected the water-filter smoke fixture declaration after the first scope edit did not match the file's indentation; the dictionary is now declared at the recipe test and reused later.
+
+
+## 2026-12-06 — Distinct bunker rooms and corridor network
+- Reworked the bunker floor plan into five more clearly separated machine/utility rooms with connected corridors and door gaps.
+- Added partitions between storage, water treatment and power rooms, plus separate lower sanitation and air-filter rooms.
+- Added a smoke test that checks all five machine stations are reachable from the starting position through the generated bunker layout.
+- Validation is pending for this commit.

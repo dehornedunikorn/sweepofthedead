@@ -131,3 +131,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Adjusted the smoke-test fixture scope after adding the water-filter recipe; the same bunker-state dictionary is reused for subsequent maintenance and survival assertions.
 
 - Finalized the water-filter smoke fixture declaration so the shared bunker-state dictionary is declared at first use and remains available to later assertions.
+
+- Expanded the bunker map into five distinct machine rooms with connecting corridors and doorway gaps. Added a smoke test proving every station is reachable from the starting position.

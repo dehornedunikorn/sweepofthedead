@@ -107,7 +107,9 @@ func _build_bunker_map() -> void:
 		for x in range(MAP_W):
 			var wall := x < 1 or y < 1 or x >= MAP_W-1 or y >= MAP_H-1
 			if x == 7 and y >= 2 and y <= 5 and y != 4: wall = true
-			if x == 9 and y >= 6 and y <= 9 and y != 8: wall = true
+			if x == 10 and y >= 2 and y <= 5 and y != 4: wall = true
+			if y == 6 and x >= 2 and x <= 13 and x != 5 and x != 8 and x != 11: wall = true
+			if x == 8 and y >= 7 and y <= 9 and y != 8: wall = true
 			row.append(Tile.WALL if wall else Tile.FLOOR)
 		bunker_tiles.append(row)
 	bunker_player = Vector2i(3,8)
