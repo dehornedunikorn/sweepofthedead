@@ -60,3 +60,18 @@
 - Added Windows Desktop, Linux and Android export presets plus a Windows/Linux desktop export workflow. The first export run has not yet been confirmed.
 - Godot 4.3 CI has passed the original art import, bunker-map code, responsive expedition HUD and mission objective commits. Latest combat/menu/save changes are still under CI validation.
 - No APK/AAB, desktop release package, sound, full animation pass or device playtest exists yet.
+
+ 
+## 2026-12-06 — Gameplay, art and release hardening
+- Replaced the earlier corrupted indexed atlas with a verified RGBA PNG pixel-art atlas; the Godot 4.3 import workflow successfully imported it.
+- Added crisp nearest-neighbor sprite rendering, idle character motion, shadowing, loot glows, ambient expedition light and room/equipment glows.
+- Reworked the Yellow Pages destination screen with seven distinct icons and a responsive layout; added sprite icons to the touch toolbar.
+- Converted bunker movement from instant relocation to tile-by-tile corridor movement. Five machine stations have individual condition/level, descriptions, repair and upgrade costs; level-three upgrades also require electronics.
+- Added accessible bunker structure repair, air-filter and battery service that repair the corresponding system condition, and a short rest action that advances bunker time and restores health.
+- Added destination-specific expedition objectives: pharmacy medicine, hardware/mechanic scrap, grocery food, waterworks/gas-station water and electronics-shop electronics. Extraction is blocked until the destination objective is collected.
+- Improved zombie navigation with BFS around obstacles; runner zombies can move two tiles per turn.
+- Versioned save data to preserve expedition tile state, objective progress, bunker room/system state, stealth/noise and player position; added migration for earlier saves.
+- Expanded automated Godot smoke tests to cover new game, expedition start, objective-gated extraction, system upgrades, structural repair, filter/battery service and save/load. The latest Godot 4.3 validation run passed.
+- Windows and Linux desktop export completed successfully. Artifact is available in GitHub Actions run 47621736994.
+- Android export remains under investigation; earlier attempts exposed SDK/JDK/editor-settings configuration errors. No successful APK or physical-device test is claimed yet.
+- Visuals are an original coherent pixel-art first pass with ambient effects, not final production-quality animation. Character walk cycles, audio, deeper progression, settings/accessibility, balance and device testing remain.
