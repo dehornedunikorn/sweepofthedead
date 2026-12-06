@@ -391,12 +391,26 @@ func _draw_hud() -> void:
 	draw_rect(Rect2(0,0,size.x,78),Color(0.055,0.07,0.065,0.98))
 	var mode_name := "KULVILAGI EXPEDICIO" if mode == Mode.EXPEDITION else ("BUNKER" if mode == Mode.BUNKER else "HELYSZINJEGYZEK")
 	draw_string(ThemeDB.fallback_font,Vector2(22,29),"BUNKER SURVIVAL  /  "+mode_name,HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("#e4dfc9"))
-	var status := "Elet: "+str(health)+"   AP: "+str(ap)+"   Kor: "+str(turn_number)+"   Zaj: "+str(snappedf(noise_level,0.1))
-	if mode == Mode.BUNKER:
-		status += "   Elelem: "+str(snappedf(bunker["food"],0.1))+"   Viz: "+str(snappedf(bunker["water"],0.1))+"   Energia: "+str(snappedf(bunker["power"],0.1))+"   Levego: "+str(snappedf(bunker["air"],0.1))
+	if size.x < 700.0:
+		var primary_status := "HP: "+str(health)+"  AP: "+str(ap)+"  KOR: "+str(turn_number)+"  ZAJ: "+str(snappedf(noise_level,0.1))
+		draw_string(ThemeDB.fallback_font,Vector2(22,48),primary_status,HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#c4c9b8"))
+		if mode == Mode.BUNKER:
+			var bunker_status := "E: "+str(snappedf(bunker["food"],0.1))+"  V: "+str(snappedf(bunker["water"],0.1))+"  P: "+str(snappedf(bunker["power"],0.1))+"  L: "+str(snappedf(bunker["air"],0.1))
+			var system_status := "SZ: "+str(snappedf(bunker["sanitation"],0.1))+"  HO: "+str(snappedf(bunker["temperature"],0.1))+"C  SZER: "+str(snappedf(bunker["integrity"],0.1))
+			draw_string(ThemeDB.fallback_font,Vector2(22,62),bunker_status,HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color("#c4c9b8"))
+			draw_string(ThemeDB.fallback_font,Vector2(22,75),system_status,HORIZONTAL_ALIGNMENT_LEFT,-1,9,Color("#c4c9b8"))
+		else:
+			var expedition_status := "LOP: "+("BE" if is_crouching else "KI")+"  E: "+str(inventory["food"])+"  V: "+str(inventory["water"])+"  GY: "+str(inventory["medicine"])
+			var expedition_status_2 := "ALK: "+str(inventory["scrap"])+"  EL: "+str(inventory["electronics"])+"  LOSZ: "+str(inventory["ammo"])+"  CEL: "+mission_target_item+" "+str(maxi(0,int(inventory.get(mission_target_item,0))-mission_start_amount))+"/"+str(MISSION_LOOT_TARGET)
+			draw_string(ThemeDB.fallback_font,Vector2(22,62),expedition_status,HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color("#c4c9b8"))
+			draw_string(ThemeDB.fallback_font,Vector2(22,75),expedition_status_2,HORIZONTAL_ALIGNMENT_LEFT,-1,9,Color("#c4c9b8"))
 	else:
-		status += "   Lopakodas: "+("BE" if is_crouching else "KI")+"   Elelem: "+str(inventory["food"])+"   Viz: "+str(inventory["water"])+"   Gyogyszer: "+str(inventory["medicine"])+"   Alkatresz: "+str(inventory["scrap"])+"   Elektronika: "+str(inventory["electronics"])+"   Loszer: "+str(inventory["ammo"])+"   Cel: "+mission_target_item+" "+str(maxi(0,int(inventory.get(mission_target_item,0))-mission_start_amount))+"/"+str(MISSION_LOOT_TARGET)
-	draw_string(ThemeDB.fallback_font,Vector2(22,57),status,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#c4c9b8"))
+		var status := "Elet: "+str(health)+"   AP: "+str(ap)+"   Kor: "+str(turn_number)+"   Zaj: "+str(snappedf(noise_level,0.1))
+		if mode == Mode.BUNKER:
+			status += "   Elelem: "+str(snappedf(bunker["food"],0.1))+"   Viz: "+str(snappedf(bunker["water"],0.1))+"   Energia: "+str(snappedf(bunker["power"],0.1))+"   Levego: "+str(snappedf(bunker["air"],0.1))
+		else:
+			status += "   Lopakodas: "+("BE" if is_crouching else "KI")+"   Elelem: "+str(inventory["food"])+"   Viz: "+str(inventory["water"])+"   Gyogyszer: "+str(inventory["medicine"])+"   Alkatresz: "+str(inventory["scrap"])+"   Elektronika: "+str(inventory["electronics"])+"   Loszer: "+str(inventory["ammo"])+"   Cel: "+mission_target_item+" "+str(maxi(0,int(inventory.get(mission_target_item,0))-mission_start_amount))+"/"+str(MISSION_LOOT_TARGET)
+		draw_string(ThemeDB.fallback_font,Vector2(22,57),status,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#c4c9b8"))
 	var message_y := size.y-190 if mode == Mode.BUNKER else size.y-94
 	draw_string(ThemeDB.fallback_font,Vector2(22,message_y),message,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#e1d7b8"))
 	draw_rect(Rect2(0,size.y-72,size.x,72),Color(0.055,0.07,0.065,0.99))
@@ -732,7 +746,7 @@ func _attack_target(target: Vector2i) -> void:
 	else:
 		zombie_hp[_key(target)] = remaining_hp
 		message = "A pancelos zombi megsebesult, de meg mozog!"
-	message += (" Kozeharci tamadas." if melee_attack else " Loszer: "+str(inventory["ammo"]))
+	message += (" Kozelharci tamadas." if melee_attack else " Loszer: "+str(inventory["ammo"]))
 	ap -= 1
 	if ap <= 0: _zombie_phase()
 	queue_redraw()

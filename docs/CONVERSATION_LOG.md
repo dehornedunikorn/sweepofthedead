@@ -97,3 +97,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Added a direct survival consequence to bunker management: food/water depletion, unsafe air and severe cold now drain survivor health, and zero health triggers game over. Added a smoke test for critical bunker conditions.
 
 - Added a melee fallback for adjacent zombies when ammunition is exhausted. It consumes an action point, deals damage without ammunition and creates less noise than firing. Added a smoke test.
+
+- Added a responsive compact HUD for narrow phone screens, separating core status from bunker resources or expedition inventory/objectives. Desktop status layout remains denser.

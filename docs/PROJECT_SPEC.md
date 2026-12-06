@@ -73,3 +73,6 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 
 
 - Combat fallback: when ammunition is exhausted, the survivor can make a lower-noise melee attack against an adjacent zombie. Ranged attacks still require ammunition and line of sight.
+
+
+- HUD adapts to narrow screens by splitting core status, bunker reserves and expedition inventory/objective across compact rows; desktop keeps a denser status line.

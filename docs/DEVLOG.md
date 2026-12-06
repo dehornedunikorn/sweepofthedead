@@ -122,3 +122,10 @@
 - Melee requires adjacency, consumes an action point, deals the normal basic hit and creates less noise than a firearm shot. Ranged attacks retain their ammunition and noise costs.
 - Added smoke coverage for melee damage and confirming that no ammunition is consumed.
 - Validation is pending for this commit.
+
+
+## 2026-12-06 — Compact mobile HUD
+- Reworked the top status area for narrow screens: health/action points/noise, bunker reserves or expedition inventory/objective are split across readable compact rows instead of one overflowing line.
+- Desktop retains the denser single-line status layout.
+- Corrected the melee-action status text.
+- Validation is pending for this revision.
