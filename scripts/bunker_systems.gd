@@ -3,7 +3,7 @@ extends RefCounted
 # Human-readable live operating figures for each bunker subsystem.
 # Rates are per in-game minute and mirror the bunker simulation coefficients.
 static func operational_summary(key: String, bunker: Dictionary, system: Dictionary) -> String:
-	var condition := maxf(0.1,float(system.get("condition",100.0))/100.0)
+	var condition := clampf(float(system.get("condition",100.0))/100.0,0.0,1.0)
 	var level_multiplier := 1.0+0.2*(int(system.get("level",1))-1)
 	var failed := bool(system.get("failed",false))
 	match key:

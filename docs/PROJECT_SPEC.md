@@ -118,3 +118,5 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 - Water treatment crafting: a filter module can be assembled in the water room for 2 scrap and 1 electronics, restoring 20 water and 15 subsystem condition while clearing a failure state.
 
 - Bunker floor plan: five machine rooms are separated by walls and connected through deliberate corridor/door openings. Smoke tests verify every station is reachable from the starting point.
+
+- Android export prerequisite: ETC2/ASTC texture import is explicitly enabled in project settings and checked by the Android build workflow.

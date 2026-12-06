@@ -95,6 +95,8 @@ jobs:
           PY
       - name: Verify Android signing preset
         run: grep -E 'keystore/debug' export_presets.cfg
+      - name: Verify Android texture compression
+        run: grep -q "^textures/vram_compression/import_etc2_astc=true$" project.godot
       - name: Import project
         run: godot --headless --editor --path . --quit
       - name: Export Android APK

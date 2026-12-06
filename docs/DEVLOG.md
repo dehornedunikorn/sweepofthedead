@@ -237,3 +237,10 @@
 - Added partitions between storage, water treatment and power rooms, plus separate lower sanitation and air-filter rooms.
 - Added a smoke test that checks all five machine stations are reachable from the starting position through the generated bunker layout.
 - Validation is pending for this commit.
+
+
+## 2026-12-06 — Android export configuration root cause
+- Diagnosed the blank Android preset configuration failure: Godot 4.3 headless Android export requires ETC2/ASTC texture import to be enabled; the project had no such setting.
+- Enabled rendering/textures/vram_compression/import_etc2_astc in project.godot and added a workflow guard so future changes cannot silently remove it.
+- Corrected the power telemetry calculation to use the exact unclamped subsystem condition ratio used by the simulation.
+- Android export must be considered fixed only after the next APK workflow completes successfully.
