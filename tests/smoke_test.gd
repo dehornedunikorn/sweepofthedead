@@ -25,6 +25,7 @@ func _run_smoke_tests() -> void:
 	assert(covered_accuracy < CombatRules.shot_accuracy(3,0,false), "Rubble cover must reduce ranged accuracy")
 	assert(CombatRules.detection_range(1,false) > CombatRules.detection_range(2,false), "Fast infected should detect from farther away than armored infected")
 	assert(CombatRules.zombie_move_count(1) == 2 and CombatRules.zombie_move_count(0) == 1, "Runner infected should move twice per turn")
+	assert(CombatRules.noise_multiplier(2) < 1.0 and CombatRules.noise_multiplier(10) >= 0.35, "Quiet perk noise reduction must scale and retain a minimum noise floor")
 
 	print("SMOKE: loot table")
 	var loot_rng := RandomNumberGenerator.new()

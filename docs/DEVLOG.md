@@ -276,3 +276,10 @@
 - Validation is pending for this commit.
 
 - Perk regression isolation: the scavenger loot test now clears other adjacent loot tiles and replaces the loot dictionary with a single controlled scrap cache, so the assertion cannot depend on the earlier expedition's random map.
+
+
+## 2026-12-06 — Quiet perk applies to movement and combat
+- Expanded the Quiet perk so it reduces both movement noise and firearm/melee noise, not only shots.
+- Centralized the rank-to-noise multiplier in CombatRules with a 35% minimum noise floor to avoid making the survivor completely silent at high ranks.
+- Added deterministic smoke coverage for scaling and the minimum floor.
+- Validation and fresh desktop/Android exports are pending for this code update.

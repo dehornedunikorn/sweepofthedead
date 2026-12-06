@@ -17,3 +17,6 @@ static func zombie_damage(zombie_kind: int) -> int:
 
 static func zombie_move_count(zombie_kind: int) -> int:
 	return 2 if zombie_kind == 1 else 1
+
+static func noise_multiplier(quiet_rank: int) -> float:
+	return maxf(0.35,1.0-float(maxi(0,quiet_rank))*0.1)

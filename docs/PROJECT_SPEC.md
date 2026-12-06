@@ -126,3 +126,5 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 - Rendering validation rejects the known invalid TextServer font-size error in the headless smoke log; menu button labels use explicit positive font sizes.
 
 - Survivor progression: each level-up grants a perk point. Players choose Scavenger (extra scrap from scrap caches), Quiet (reduced combat noise) or Medic (+10 first-aid healing per rank). Perks and unspent points persist in save schema 9.
+
+- Quiet perk reduces movement and combat noise using a rank-scaled multiplier with a 35% minimum noise floor.

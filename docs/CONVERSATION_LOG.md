@@ -149,3 +149,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Added selectable survivor perks: one point per level-up, with touch and keyboard selection. Scavenger increases scrap from scrap caches, Quiet reduces combat noise, and Medic improves healing. Save schema 9 persists perks and pending points; smoke tests cover selection/effects/save reset.
 
 - Made the scavenger perk smoke test deterministic by clearing nearby old loot and using a single controlled scrap cache before interaction.
+
+- Expanded Quiet perk to reduce both movement and firearm/melee noise; centralized its rank scaling with a 35% floor and added smoke assertions.

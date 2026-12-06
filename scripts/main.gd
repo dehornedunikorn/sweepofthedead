@@ -213,7 +213,7 @@ func _draw_perk_menu() -> void:
 	draw_rect(panel.grow(-6.0),Color("#29332d"))
 	draw_string(ThemeDB.fallback_font,panel.position+Vector2(18,30),"TULELOI KEPESSEG VALASZTASA",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#eee5ce"))
 	draw_string(ThemeDB.fallback_font,panel.position+Vector2(18,47),"Fennmarado pontok: "+str(pending_perk_points),HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color("#c4c9b8"))
-	var labels := ["GYUJTOGETO  /  +1 ALKATRESZ ZSAKMANYKOR", "CSENDES  /  CSOKKENTI A LOVESZAJT", "MENTO  /  +10 ELET A GYOGYITASHOZ"]
+	var labels := ["GYUJTOGETO  /  +1 ALKATRESZ ZSAKMANYKOR", "CSENDES  /  CSOKKENTI A MOZGAS ES A LOVES ZAJAT", "MENTO  /  +10 ELET A GYOGYITASHOZ"]
 	var colors := [Color("#53664f"),Color("#496477"),Color("#665a43")]
 	for i in range(3):
 		var button := _perk_button_rect(i)
@@ -229,7 +229,7 @@ func _choose_perk(index: int) -> void:
 			message = "Gyujtogeto kepesseg erosodott: extra alkatresz minden megfelelo zsakmanynal."
 		1:
 			survivor_perks["quiet"] = int(survivor_perks.get("quiet",0))+1
-			message = "Csendes kepesseg erosodott: a lovesek kisebb zajt keltenek."
+			message = "Csendes kepesseg erosodott: a mozgas es a lovesek kisebb zajt keltenek."
 		2:
 			survivor_perks["medic"] = int(survivor_perks.get("medic",0))+1
 			message = "Mento kepesseg erosodott: az elsosegely hatasosabb."
@@ -757,7 +757,7 @@ func _move_player(delta: Vector2i) -> void:
 		return
 	player = target
 	ap -= 1
-	noise_level += 0.2 if is_crouching else 1.0
+	noise_level += (0.2 if is_crouching else 1.0)*CombatRules.noise_multiplier(int(survivor_perks.get("quiet",0)))
 	planned_path.clear()
 	message = "Mozgas: "+str(player.x)+", "+str(player.y)
 	if ap <= 0: _zombie_phase()
@@ -871,9 +871,9 @@ func _attack_target(target: Vector2i) -> void:
 		return
 	if not melee_attack:
 		inventory["ammo"] -= 1
-		noise_level += maxf(1.0,6.0-float(survivor_perks.get("quiet",0))*1.5)
+		noise_level += 6.0*CombatRules.noise_multiplier(int(survivor_perks.get("quiet",0)))
 	else:
-		noise_level += maxf(0.5,2.0-float(survivor_perks.get("quiet",0))*0.4)
+		noise_level += 2.0*CombatRules.noise_multiplier(int(survivor_perks.get("quiet",0)))
 	var target_kind := int(zombie_kind.get(_key(target),0))
 	var accuracy := CombatRules.shot_accuracy(abs(player.x-target.x)+abs(player.y-target.y),target_kind,_has_rubble_cover(player,target))
 	var missed := not melee_attack and rng.randf() > accuracy
