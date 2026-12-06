@@ -83,3 +83,9 @@ This file records project-relevant user decisions and assistant commitments so f
 - Added persistent machine failure states with real gameplay consequences, repair recovery, visual status labels, and responsive bunker action buttons.
 - Extended smoke tests for failed power generation and machine repair. Latest validation result pending.
 - Corrected Android workflow's editor settings filename; export result pending.
+
+
+## 2026-12-06 — User instruction to continue through 50%
+- User explicitly instructed the assistant not to stop until the full game reaches 50% completion.
+- Development continues in the repository toward that milestone; interim status updates are not a stopping condition.
+- Added two optional randomized scavenging caches per expedition, preserving the destination objective cache and ammunition cache. The implementation and smoke-test assertion were committed for CI verification.
