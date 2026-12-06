@@ -65,3 +65,12 @@ This file records project-relevant user decisions and assistant commitments so f
 - Added title menu/tutorial entry, responsive touch toolbar, ranged line-of-sight combat, first aid, a loot objective, recovery on expedition failure and three zombie archetypes.
 - Added desktop and Android export presets and a desktop CI export pipeline. These are build configurations, not evidence that a release package has been generated.
 - Continue prioritizing coherent art direction and tested gameplay; do not call the commercial game finished until all required systems, exports and device tests are complete.
+
+ 
+## 2026-12-06 — Continued completion work
+- Added location-specific objective requirements rather than allowing extraction after any generic loot crate.
+- Added BFS zombie navigation and faster runner behavior.
+- Added a bunker structure repair action accessible by touch and keyboard (B), and made filter/battery service restore both reserves and machine condition.
+- Added smoke-test coverage for these maintenance actions; Godot 4.3 CI passed the current test suite.
+- Desktop export artifact is available from workflow run 47621736994. Android export has not yet succeeded; current CI attempts are being corrected, and no APK/device test is claimed.
+- The atlas is original raster pixel art; nearest-neighbor filtering, ambient light, shadows, loot glow, directory icons and toolbar icons are integrated. It remains a first production-art pass, not finished animation.
