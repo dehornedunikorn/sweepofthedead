@@ -143,3 +143,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Hardened bunker connectivity smoke setup to reset typed paths through the bunker map builder, and aligned the water telemetry's minimum efficiency floor with the actual simulation.
 
 - Fixed two menu draw calls that passed -1 as a font size, producing TextServer errors in headless runs. Added a CI assertion to prevent recurrence.
+
+- Corrected the remaining Continue button font-size call; the prior patch had only changed the first matching menu label. Both title-menu buttons now pass explicit positive sizes.

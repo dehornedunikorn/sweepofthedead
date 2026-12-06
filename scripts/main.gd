@@ -213,7 +213,7 @@ func _draw_menu() -> void:
 	draw_string(ThemeDB.fallback_font,Vector2(button_x,new_y+31),"UJ JATEK",HORIZONTAL_ALIGNMENT_CENTER,button_width,18,Color.WHITE)
 	draw_rect(Rect2(button_x,continue_y,button_width,48),Color("#4c5750"))
 	draw_rect(Rect2(button_x,continue_y,button_width,48),Color("#9aa58f"),false,2.0)
-	draw_string(ThemeDB.fallback_font,Vector2(button_x,continue_y+31),"FOLYTATAS",HORIZONTAL_ALIGNMENT_CENTER,button_width,-1,Color.WHITE)
+	draw_string(ThemeDB.fallback_font,Vector2(button_x,continue_y+31),"FOLYTATAS",HORIZONTAL_ALIGNMENT_CENTER,button_width,18,Color.WHITE)
 	draw_string(ThemeDB.fallback_font,Vector2(0,size.y-20),"IZOMETRIKUS TULELOJATEK  |  EGYEDUL A VILAG ELLEN",HORIZONTAL_ALIGNMENT_CENTER,size.x,11,Color("#8d998d"))
 	draw_string(ThemeDB.fallback_font,Vector2(0,size.y-4),message,HORIZONTAL_ALIGNMENT_CENTER,size.x,10,Color("#c1b18d"))
 

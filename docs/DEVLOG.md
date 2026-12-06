@@ -263,3 +263,5 @@
 - Smoke logs exposed two menu button draw calls passing -1 as the font size, which produced Godot TextServer errors despite the gameplay assertions passing.
 - Set both menu button labels to an explicit 18 px font size and added a CI guard to fail if the invalid-size TextServer error reappears.
 - Validation is pending for this commit.
+
+- Follow-up rendering fix: the initial font-size edit corrected the New Game label but left the Continue label unchanged because the text replacement only affected the first match. Corrected the remaining call; the CI guard now checks both.
