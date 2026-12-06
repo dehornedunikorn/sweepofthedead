@@ -302,3 +302,5 @@
 - Extraction is now blocked until both the required resource quantity and the required number of infected are secured.
 - Added compact and desktop HUD progress for combat objectives, plus smoke coverage for blocked and successful extraction.
 - Godot validation and fresh exports are pending.
+
+- CI caught two implementation typos in the first mission-objective commit (a malformed message string and a duplicate smoke-test variable). Both have been corrected before considering the feature validated.

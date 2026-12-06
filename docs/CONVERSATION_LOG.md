@@ -168,3 +168,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Gas station requires two kills; electronics shop requires one. Other destinations retain resource-only objectives.
 - Kill progress is stored in save schema 10 and shown in the expedition HUD. Extraction checks both conditions.
 - Automated smoke tests cover destination requirements and extraction gating; validation pending.
+
+- Follow-up CI fix: corrected a malformed GDScript message line and renamed a duplicate local variable in the smoke test. The original feature commit failed parsing; this correction is being revalidated.
