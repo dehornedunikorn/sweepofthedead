@@ -309,8 +309,8 @@ func _draw_bunker() -> void:
 	draw_rect(Rect2(26,panel_y,size.x-52,104),Color("#202724"))
 	draw_string(ThemeDB.fallback_font,Vector2(46,panel_y+25),str(selected["name"])+"  |  Allapot: "+str(int(selected["condition"]))+"%  |  Szint: "+str(selected["level"])+"/3",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#f0e8ce"))
 	draw_string(ThemeDB.fallback_font,Vector2(46,panel_y+47),str(selected.get("description",""))+"  |  Javitas: 1 alkatresz; fejlesztes: 4 alkatresz",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("#c4c9b8"))
-	var action_x := [46.0,184.0,322.0,460.0,598.0]
-	var action_labels := ["JAVITAS","FEJLESZT","LEGSZURO","AKKU","PIHENES"]
+	var action_x := [46.0,184.0,322.0,460.0,598.0,736.0]
+	var action_labels := ["JAVITAS","FEJLESZT","LEGSZURO","AKKU","PIHENES","SZERKEZET"]
 	for i in range(action_x.size()):
 		draw_rect(Rect2(action_x[i],panel_y+59,130,32),Color("#53664f") if i < 2 else Color("#665a43"))
 		draw_rect(Rect2(action_x[i],panel_y+59,130,32),Color("#89917c"),false,1.0)
@@ -461,6 +461,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				if mode == Mode.BUNKER: _service_filter()
 			KEY_G:
 				if mode == Mode.BUNKER: _charge_batteries()
+			KEY_B:
+				if mode == Mode.BUNKER: _repair_bunker()
 			KEY_U:
 				if mode == Mode.BUNKER: _upgrade_selected_system()
 			KEY_ENTER, KEY_KP_ENTER:
@@ -576,6 +578,7 @@ func _handle_tap(pos: Vector2) -> void:
 			elif pos.x >= 322 and pos.x <= 452: _service_filter()
 			elif pos.x >= 460 and pos.x <= 590: _charge_batteries()
 			elif pos.x >= 598 and pos.x <= 728: _rest_bunker()
+			elif pos.x >= 736 and pos.x <= 866: _repair_bunker()
 		elif pos.y > 140 and pos.y < panel_y-5:
 			_plan_bunker_move(_screen_to_cell(pos))
 	elif mode == Mode.EXPEDITION and pos.y > 78 and pos.y < get_viewport_rect().size.y-124:
@@ -969,6 +972,7 @@ func _repair_bunker() -> void:
 	inventory["scrap"] -= 1
 	bunker["integrity"] = minf(100.0,float(bunker["integrity"])+25.0)
 	message = "Bunker javitva. Szerkezeti allapot: "+str(int(bunker["integrity"]))+"%."
+	queue_redraw()
 
 func _service_filter() -> void:
 	if int(inventory["scrap"]) < 1:
@@ -979,6 +983,9 @@ func _service_filter() -> void:
 		return
 	inventory["scrap"] -= 1
 	bunker["air"] = minf(100.0,float(bunker["air"])+35.0)
+	var air_system: Dictionary = bunker_systems["air"]
+	air_system["condition"] = minf(100.0,float(air_system["condition"])+25.0)
+	bunker_systems["air"] = air_system
 	message = "Legszuro karbantartva."
 
 func _rest_bunker() -> void:
@@ -997,6 +1004,9 @@ func _charge_batteries() -> void:
 		return
 	inventory["scrap"] -= 2
 	bunker["power"] = minf(100.0,float(bunker["power"])+45.0)
+	var power_system: Dictionary = bunker_systems["power"]
+	power_system["condition"] = minf(100.0,float(power_system["condition"])+20.0)
+	bunker_systems["power"] = power_system
 	message = "Akkumulatorok karbantartva, energiaszint emelve."
 
 func _set_zoom(next_zoom: float, pointer: Vector2) -> void:
