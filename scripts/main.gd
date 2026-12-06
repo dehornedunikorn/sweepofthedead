@@ -169,8 +169,8 @@ func _draw_menu() -> void:
 		var y := 70+i*78
 		draw_line(Vector2(0,y),Vector2(size.x,y+35),Color("#293833"),2.0)
 	var icon_size := minf(150.0,size.x*0.28)
-	draw_texture_rect_region(ART_ATLAS,Rect2(Vector2(size.x*0.5-icon_size-16,size.y*0.11),Vector2(icon_size,icon_size)),Rect2(0,0,128,128))
-	draw_texture_rect_region(ART_ATLAS,Rect2(Vector2(size.x*0.5+16,size.y*0.11),Vector2(icon_size,icon_size)),Rect2(128,0,128,128),Color("#a8b29a"))
+	draw_texture_rect_region(ART_ATLAS,Rect2(Vector2(size.x*0.5-icon_size-16,size.y*0.11),Vector2(icon_size,icon_size)),Rect2(0,0,64,64))
+	draw_texture_rect_region(ART_ATLAS,Rect2(Vector2(size.x*0.5+16,size.y*0.11),Vector2(icon_size,icon_size)),Rect2(64,0,64,64),Color("#a8b29a"))
 	draw_string(ThemeDB.fallback_font,Vector2(0,size.y*0.39),"BUNKER",HORIZONTAL_ALIGNMENT_CENTER,size.x,clampf(size.x*0.12,30.0,48.0),Color("#e2d5b5"))
 	draw_string(ThemeDB.fallback_font,Vector2(0,size.y*0.47),"SURVIVAL",HORIZONTAL_ALIGNMENT_CENTER,size.x,clampf(size.x*0.12,30.0,48.0),Color("#a7b49b"))
 	draw_string(ThemeDB.fallback_font,Vector2(0,size.y*0.52),"A menedek csak addig menedek, amig mukodik.",HORIZONTAL_ALIGNMENT_CENTER,size.x,clampf(size.x*0.04,11.0,16.0),Color("#c1c6b6"))
@@ -217,15 +217,15 @@ func _draw_expedition() -> void:
 			var cell := Vector2i(x,y)
 			var center := _cell_to_screen(cell)
 			var tile_type: int = tiles[y][x]
-			draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-32,-16)*zoom_level,Vector2(64,32)*zoom_level),Rect2(384,0,128,128))
+			draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-32,-16)*zoom_level,Vector2(64,32)*zoom_level),Rect2(192,0,64,64))
 			if tile_type == Tile.WALL:
-				draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-32,-54)*zoom_level,Vector2(64,64)*zoom_level),Rect2(0,128,128,128))
+				draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-32,-54)*zoom_level,Vector2(64,64)*zoom_level),Rect2(0,64,64,64))
 			elif tile_type == Tile.RUBBLE:
-				draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-26,-42)*zoom_level,Vector2(52,52)*zoom_level),Rect2(128,384,128,128))
+				draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-26,-42)*zoom_level,Vector2(52,52)*zoom_level),Rect2(64,192,64,64))
 			elif tile_type == Tile.LOOT and loot.has(_key(cell)):
-				draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-22,-42)*zoom_level,Vector2(44,44)*zoom_level),Rect2(256,0,128,128))
+				draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-22,-42)*zoom_level,Vector2(44,44)*zoom_level),Rect2(128,0,64,64))
 			elif tile_type == Tile.EXIT:
-				draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-28,-48)*zoom_level,Vector2(56,56)*zoom_level),Rect2(384,384,128,128))
+				draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-28,-48)*zoom_level,Vector2(56,56)*zoom_level),Rect2(192,192,64,64))
 	for z in zombies:
 		_draw_actor(z,Color("#a64e43"),"Z")
 	_draw_actor(player,Color("#d2c28b"),"P")
@@ -236,7 +236,7 @@ func _draw_expedition() -> void:
 
 func _draw_actor(cell: Vector2i, color: Color, mark: String) -> void:
 	var p := _cell_to_screen(cell)
-	var source := Rect2(0,0,128,128) if mark == "P" else Rect2(128,0,128,128)
+	var source := Rect2(0,0,64,64) if mark == "P" else Rect2(64,0,64,64)
 	var kind := int(zombie_kind.get(_key(cell),0))
 	var tint := Color.WHITE if mark == "P" else (Color("#bd7650") if kind == 2 else (Color("#a8b88b") if kind == 1 else Color("#87977e")))
 	draw_texture_rect_region(ART_ATLAS,Rect2(p+Vector2(-29,-57)*zoom_level,Vector2(58,66)*zoom_level),source,tint)
@@ -255,16 +255,16 @@ func _draw_bunker() -> void:
 		for x in range(MAP_W):
 			if int(bunker_tiles[y][x]) != Tile.WALL: continue
 			var center := _cell_to_screen(Vector2i(x,y))
-			draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-32,-52),Vector2(64,64)),Rect2(0,128,128,128))
+			draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-32,-52),Vector2(64,64)),Rect2(0,64,64,64))
 	for i in range(BUNKER_ROOM_POSITIONS.size()):
 		var cell: Vector2i = BUNKER_ROOM_POSITIONS[i]
 		var center := _cell_to_screen(cell)
-		var src := Rect2(384,128,128,128)
+		var src := Rect2(192,64,64,64)
 		match i:
-			1: src = Rect2(256,128,128,128)
-			2: src = Rect2(128,128,128,128)
-			3: src = Rect2(256,256,128,128)
-			4: src = Rect2(128,256,128,128)
+			1: src = Rect2(128,64,64,64)
+			2: src = Rect2(64,64,64,64)
+			3: src = Rect2(128,128,64,64)
+			4: src = Rect2(64,128,64,64)
 		draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-42,-60),Vector2(84,84)),src)
 		var system: Dictionary = bunker_systems[BUNKER_ROOM_KEYS[i]]
 		var bar_color := Color("#91b47c") if float(system["condition"]) > 60.0 else (Color("#d4a34d") if float(system["condition"]) > 30.0 else Color("#b95b4d"))
