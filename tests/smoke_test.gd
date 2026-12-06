@@ -225,8 +225,10 @@ func _run_smoke_tests() -> void:
 	selected_perks["scavenger"] = 1
 	var perk_tiles: Array = game.get("tiles")
 	perk_tiles[8][4] = 3
-	var perk_loot: Dictionary = game.get("loot")
-	perk_loot["4,8"] = {"scrap":2}
+	var perk_loot: Dictionary = {"4,8":{"scrap":2}}
+	perk_tiles[8][2] = 0
+	perk_tiles[7][3] = 0
+	perk_tiles[9][3] = 0
 	game.set("tiles",perk_tiles)
 	game.set("loot",perk_loot)
 	game.set("player",Vector2i(3,8))

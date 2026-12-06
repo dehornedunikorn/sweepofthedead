@@ -147,3 +147,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Corrected the remaining Continue button font-size call; the prior patch had only changed the first matching menu label. Both title-menu buttons now pass explicit positive sizes.
 
 - Added selectable survivor perks: one point per level-up, with touch and keyboard selection. Scavenger increases scrap from scrap caches, Quiet reduces combat noise, and Medic improves healing. Save schema 9 persists perks and pending points; smoke tests cover selection/effects/save reset.
+
+- Made the scavenger perk smoke test deterministic by clearing nearby old loot and using a single controlled scrap cache before interaction.

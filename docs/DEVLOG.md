@@ -274,3 +274,5 @@
 - Save schema 9 stores selected perks and pending perk points; old saves initialize all perks at zero.
 - Smoke tests cover perk-point award, selection, medic healing, scavenger loot bonus, save/load and new-game reset.
 - Validation is pending for this commit.
+
+- Perk regression isolation: the scavenger loot test now clears other adjacent loot tiles and replaces the loot dictionary with a single controlled scrap cache, so the assertion cannot depend on the earlier expedition's random map.
