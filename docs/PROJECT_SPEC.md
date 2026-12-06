@@ -85,3 +85,6 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 
 
 - Save schema version 6 stores survivor level, XP, maximum health and danger-scaled mission objective quantity. Earlier saves receive safe defaults.
+
+
+- Code structure: bunker economy, subsystem wear/failure and environmental survival stress are isolated in `scripts/bunker_simulation.gd`.

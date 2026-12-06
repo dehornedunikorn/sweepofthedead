@@ -105,3 +105,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Added danger-scaled mission objective quantities: selected higher-risk locations require two units where their main cache supports it; objective count is displayed, enforced and saved. Added smoke coverage.
 
 - CI exposed an unterminated string in the new level-up messages. Corrected the affected messages and advanced the save schema to version 6 with backward-compatible defaults; rerunning validation.
+
+- Modularized bunker simulation into a dedicated script, separating resource economy, system degradation/failures and environmental health effects from scene/input code.

@@ -149,3 +149,9 @@
 - Corrected unterminated level-up status strings found by the Godot smoke workflow after adding XP progression.
 - Increased the save schema version to 6; progression and objective fields retain backward-compatible defaults when loading older saves.
 - The next validation run must confirm the progression implementation and smoke assertions.
+
+
+## 2026-12-06 — Bunker simulation modularization
+- Moved resource consumption/production, temperature, structural deterioration, subsystem wear/failure and survivor environmental stress into `scripts/bunker_simulation.gd`.
+- The main scene now delegates bunker time advancement to this isolated simulation module, keeping presentation/input logic separate from economy rules.
+- Existing smoke tests continue to exercise the simulation through the scene wrapper; validation is pending.
