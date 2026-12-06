@@ -298,10 +298,12 @@ func _draw_bunker() -> void:
 	draw_rect(Rect2(26,panel_y,size.x-52,104),Color("#202724"))
 	draw_string(ThemeDB.fallback_font,Vector2(46,panel_y+25),str(selected["name"])+"  |  Allapot: "+str(int(selected["condition"]))+"%  |  Szint: "+str(selected["level"])+"/3",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#f0e8ce"))
 	draw_string(ThemeDB.fallback_font,Vector2(46,panel_y+47),"Javitas: 1 alkatresz / +35%     Fejlesztes: 4 alkatresz / jobb hatekonysag",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#c4c9b8"))
-	draw_rect(Rect2(46,panel_y+59,180,32),Color("#53664f"))
-	draw_rect(Rect2(238,panel_y+59,180,32),Color("#76613f"))
-	draw_string(ThemeDB.fallback_font,Vector2(82,panel_y+81),"JAVITAS  [R]",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color.WHITE)
-	draw_string(ThemeDB.fallback_font,Vector2(264,panel_y+81),"FEJLESZTES  [U]",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color.WHITE)
+	var action_x := [46.0,184.0,322.0,460.0,598.0]
+	var action_labels := ["JAVITAS","FEJLESZT","LEGSZURO","AKKU","PIHENES"]
+	for i in range(action_x.size()):
+		draw_rect(Rect2(action_x[i],panel_y+59,130,32),Color("#53664f") if i < 2 else Color("#665a43"))
+		draw_rect(Rect2(action_x[i],panel_y+59,130,32),Color("#89917c"),false,1.0)
+		draw_string(ThemeDB.fallback_font,Vector2(action_x[i]+12,panel_y+81),action_labels[i],HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color.WHITE)
 
 func _plan_bunker_move(destination: Vector2i) -> void:
 	if not _inside(destination) or int(bunker_tiles[destination.y][destination.x]) == Tile.WALL:
@@ -553,8 +555,11 @@ func _handle_tap(pos: Vector2) -> void:
 	elif mode == Mode.BUNKER:
 		var panel_y := get_viewport_rect().size.y-178
 		if pos.y >= panel_y+59 and pos.y <= panel_y+93:
-			if pos.x >= 46 and pos.x <= 226: _repair_selected_system()
-			elif pos.x >= 238 and pos.x <= 418: _upgrade_selected_system()
+			if pos.x >= 46 and pos.x <= 176: _repair_selected_system()
+			elif pos.x >= 184 and pos.x <= 314: _upgrade_selected_system()
+			elif pos.x >= 322 and pos.x <= 452: _service_filter()
+			elif pos.x >= 460 and pos.x <= 590: _charge_batteries()
+			elif pos.x >= 598 and pos.x <= 728: _rest_bunker()
 		elif pos.y > 140 and pos.y < panel_y-5:
 			_plan_bunker_move(_screen_to_cell(pos))
 	elif mode == Mode.EXPEDITION and pos.y > 78 and pos.y < get_viewport_rect().size.y-124:
@@ -935,6 +940,13 @@ func _service_filter() -> void:
 	inventory["scrap"] -= 1
 	bunker["air"] = minf(100.0,float(bunker["air"])+35.0)
 	message = "Legszuro karbantartva."
+
+func _rest_bunker() -> void:
+	if mode != Mode.BUNKER: return
+	_advance_bunker_time(1800.0)
+	health = mini(100,health+10)
+	message = "Fel ora pihenes. +10 eletero, de a keszletek es a gepek tovabb hasznalodtak."
+	queue_redraw()
 
 func _charge_batteries() -> void:
 	if int(inventory["scrap"]) < 2:
