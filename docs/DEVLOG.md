@@ -143,3 +143,9 @@
 - Higher-danger destinations now require two units of their primary objective when the destination's main cache can supply them; lower-risk locations and low-stock caches retain a one-unit objective.
 - Objective quantities are displayed in the mission HUD, enforced at extraction and persisted in saves. Older saves default to one unit.
 - Added a smoke assertion for the higher-danger electronics-shop objective.
+
+
+## 2026-12-06 — Progression parser correction
+- Corrected unterminated level-up status strings found by the Godot smoke workflow after adding XP progression.
+- Increased the save schema version to 6; progression and objective fields retain backward-compatible defaults when loading older saves.
+- The next validation run must confirm the progression implementation and smoke assertions.

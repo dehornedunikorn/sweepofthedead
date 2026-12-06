@@ -103,3 +103,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Added the first survivor progression layer: XP from loot, kills and extraction; level-ups increase maximum health and restore health. Progression persists in saves and has smoke coverage.
 
 - Added danger-scaled mission objective quantities: selected higher-risk locations require two units where their main cache supports it; objective count is displayed, enforced and saved. Added smoke coverage.
+
+- CI exposed an unterminated string in the new level-up messages. Corrected the affected messages and advanced the save schema to version 6 with backward-compatible defaults; rerunning validation.

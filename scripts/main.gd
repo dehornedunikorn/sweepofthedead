@@ -755,9 +755,9 @@ func _attack_target(target: Vector2i) -> void:
 		zombies.erase(target)
 		zombie_hp.erase(_key(target))
 		zombie_kind.erase(_key(target))
-		message = "Talalat. A zombi elesett. +20 TP.";
+		message = "Talalat. A zombi elesett. +20 TP."
 		var gained_level := _gain_experience(20)
-		if gained_level: message += " Szintlepes! Max eletero: "+str(max_health)+".
+		if gained_level: message += " Szintlepes! Max eletero: "+str(max_health)+"."
 		var corpse_drop: Dictionary = LootGenerator.roll_zombie_drop(rng,defeated_kind)
 		if not corpse_drop.is_empty():
 			loot[_key(target)] = corpse_drop
@@ -887,7 +887,7 @@ func _interact() -> void:
 				tiles[y][x] = Tile.FLOOR
 				message = "Zsakmany felveve. Kuldetescél: "+mission_target_item+" "+str(maxi(0,int(inventory.get(mission_target_item,0))-mission_start_amount))+"/"+str(mission_target_amount)+"."
 				message += " +5 TP."
-				if gained_level: message += " Szintlepes! Max eletero: "+str(max_health)+".
+				if gained_level: message += " Szintlepes! Max eletero: "+str(max_health)+"."
 
 				noise_level += 0.5
 				ap -= 1
@@ -971,7 +971,7 @@ func _extract_expedition() -> void:
 	message = "Sikeres visszateres. Zsakmany: "+str(mission_loot_count)+" csomag. Az elelem es viz bekerult a bunkerbe."
 	var extraction_level_up := _gain_experience(30)
 	message += " +30 TP."
-	if extraction_level_up: message += " Szintlepes! Max eletero: "+str(max_health)+".
+	if extraction_level_up: message += " Szintlepes! Max eletero: "+str(max_health)+"."
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -1122,7 +1122,7 @@ func _set_zoom(next_zoom: float, pointer: Vector2) -> void:
 	queue_redraw()
 
 func _save_game() -> void:
-	var data := {"save_version":5,"player":[player.x,player.y],"bunker_player":[bunker_player.x,bunker_player.y],"tiles":tiles,"zombies":[],"zombie_hp":zombie_hp,"zombie_kind":zombie_kind,"mission_loot_count":mission_loot_count,"mission_target_item":mission_target_item,"mission_start_amount":mission_start_amount,"mission_target_amount":mission_target_amount,"noise_level":noise_level,"is_crouching":is_crouching,"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"max_health":max_health,"survivor_level":survivor_level,"survivor_xp":survivor_xp,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
+	var data := {"save_version":6,"player":[player.x,player.y],"bunker_player":[bunker_player.x,bunker_player.y],"tiles":tiles,"zombies":[],"zombie_hp":zombie_hp,"zombie_kind":zombie_kind,"mission_loot_count":mission_loot_count,"mission_target_item":mission_target_item,"mission_start_amount":mission_start_amount,"mission_target_amount":mission_target_amount,"noise_level":noise_level,"is_crouching":is_crouching,"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"max_health":max_health,"survivor_level":survivor_level,"survivor_xp":survivor_xp,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
 	for z in zombies: data["zombies"].append([z.x,z.y])
 	var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
 	if file:

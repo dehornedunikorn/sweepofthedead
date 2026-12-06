@@ -82,3 +82,6 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 
 
 - Expedition objective quantities scale with destination danger and available primary-cache stock (one or two units), are enforced before extraction and persist in saves.
+
+
+- Save schema version 6 stores survivor level, XP, maximum health and danger-scaled mission objective quantity. Earlier saves receive safe defaults.
