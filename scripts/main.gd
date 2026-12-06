@@ -47,11 +47,11 @@ var bunker_move_timer := 0.0
 const BUNKER_ROOM_POSITIONS := [Vector2i(4,3),Vector2i(8,3),Vector2i(12,3),Vector2i(5,8),Vector2i(11,8)]
 var game_over := false
 var bunker_systems := {
-	"power": {"name":"Energiarendszer", "condition":82.0, "level":1, "room":"Gepeszet"},
-	"water": {"name":"Vizkezeles", "condition":76.0, "level":1, "room":"Vizmu"},
-	"air": {"name":"Levegoszuro", "condition":88.0, "level":1, "room":"Legtechnika"},
-	"sanitation": {"name":"Szaniter rendszer", "condition":91.0, "level":1, "room":"Lakoter"},
-	"storage": {"name":"Raktar", "condition":100.0, "level":1, "room":"Raktar"}
+	"power": {"name":"Energiarendszer", "condition":82.0, "level":1, "room":"Gepeszet", "description":"Napelemek es akkumulatortelep; az aramellatas alapja."},
+	"water": {"name":"Vizkezeles", "condition":76.0, "level":1, "room":"Vizmu", "description":"Szures es ujrahasznositas; a vizkeszlet fogyasat csokkenti."},
+	"air": {"name":"Levegoszuro", "condition":88.0, "level":1, "room":"Legtechnika", "description":"Levegotisztitas; aram nelkul gyorsan romlik a levego."},
+	"sanitation": {"name":"Szaniter rendszer", "condition":91.0, "level":1, "room":"Lakoter", "description":"Higienia es szennyviz; rossz allapotban a bunker serul."},
+	"storage": {"name":"Raktar", "condition":100.0, "level":1, "room":"Raktar", "description":"Elelmiszer tarolasa; jobb allapotban lassabban fogynak a keszletek."}
 }
 const BUNKER_ROOM_KEYS := ["storage", "water", "power", "sanitation", "air"]
 
@@ -196,11 +196,11 @@ func _new_game() -> void:
 	inventory = {"food":2,"water":2,"scrap":0,"medicine":0,"electronics":0,"ammo":5}
 	bunker = {"food":24.0,"water":30.0,"sanitation":92.0,"power":80.0,"air":95.0,"temperature":19.0,"integrity":100.0}
 	bunker_systems = {
-		"power":{"name":"Energiarendszer","condition":82.0,"level":1,"room":"Gepeszet"},
-		"water":{"name":"Vizkezeles","condition":76.0,"level":1,"room":"Vizmu"},
-		"air":{"name":"Levegoszuro","condition":88.0,"level":1,"room":"Legtechnika"},
-		"sanitation":{"name":"Szaniter rendszer","condition":91.0,"level":1,"room":"Lakoter"},
-		"storage":{"name":"Raktar","condition":100.0,"level":1,"room":"Raktar"}
+		"power":{"name":"Energiarendszer","condition":82.0,"level":1,"room":"Gepeszet","description":"Napelemek es akkumulatortelep; az aramellatas alapja."},
+		"water":{"name":"Vizkezeles","condition":76.0,"level":1,"room":"Vizmu","description":"Szures es ujrahasznositas; a vizkeszlet fogyasat csokkenti."},
+		"air":{"name":"Levegoszuro","condition":88.0,"level":1,"room":"Legtechnika","description":"Levegotisztitas; aram nelkul gyorsan romlik a levego."},
+		"sanitation":{"name":"Szaniter rendszer","condition":91.0,"level":1,"room":"Lakoter","description":"Higienia es szennyviz; rossz allapotban a bunker serul."},
+		"storage":{"name":"Raktar","condition":100.0,"level":1,"room":"Raktar","description":"Elelmiszer tarolasa; jobb allapotban lassabban fogynak a keszletek."}
 	}
 	health = 100
 	ap = 2
@@ -299,7 +299,7 @@ func _draw_bunker() -> void:
 	var panel_y := size.y-178
 	draw_rect(Rect2(26,panel_y,size.x-52,104),Color("#202724"))
 	draw_string(ThemeDB.fallback_font,Vector2(46,panel_y+25),str(selected["name"])+"  |  Allapot: "+str(int(selected["condition"]))+"%  |  Szint: "+str(selected["level"])+"/3",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#f0e8ce"))
-	draw_string(ThemeDB.fallback_font,Vector2(46,panel_y+47),"Javitas: 1 alkatresz / +35%     Fejlesztes: 4 alkatresz / jobb hatekonysag",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#c4c9b8"))
+	draw_string(ThemeDB.fallback_font,Vector2(46,panel_y+47),str(selected.get("description",""))+"  |  Javitas: 1 alkatresz; fejlesztes: 4 alkatresz",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("#c4c9b8"))
 	var action_x := [46.0,184.0,322.0,460.0,598.0]
 	var action_labels := ["JAVITAS","FEJLESZT","LEGSZURO","AKKU","PIHENES"]
 	for i in range(action_x.size()):
@@ -914,10 +914,12 @@ func _upgrade_selected_system() -> void:
 	if int(system["level"]) >= 3:
 		message = "Ez a rendszer mar elerte a maximum szintet."
 		return
-	if int(inventory["scrap"]) < 4:
-		message = "Fejleszteshez 4 alkatresz kell."
+	var electronics_cost := 1 if int(system["level"]) >= 2 else 0
+	if int(inventory["scrap"]) < 4 or int(inventory["electronics"]) < electronics_cost:
+		message = "Fejleszteshez 4 alkatresz kell"+(" es 1 elektronika a 3. szinthez." if electronics_cost > 0 else ".")
 		return
 	inventory["scrap"] -= 4
+	inventory["electronics"] -= electronics_cost
 	system["level"] = int(system["level"])+1
 	system["condition"] = minf(100.0,float(system["condition"])+10.0)
 	bunker_systems[key] = system
