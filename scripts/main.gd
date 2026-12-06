@@ -49,11 +49,11 @@ var bunker_move_timer := 0.0
 const BUNKER_ROOM_POSITIONS := [Vector2i(4,3),Vector2i(8,3),Vector2i(12,3),Vector2i(5,8),Vector2i(11,8)]
 var game_over := false
 var bunker_systems := {
-	"power": {"name":"Energiarendszer", "condition":82.0, "level":1, "room":"Gepeszet", "description":"Napelemek es akkumulatortelep; az aramellatas alapja."},
-	"water": {"name":"Vizkezeles", "condition":76.0, "level":1, "room":"Vizmu", "description":"Szures es ujrahasznositas; a vizkeszlet fogyasat csokkenti."},
-	"air": {"name":"Levegoszuro", "condition":88.0, "level":1, "room":"Legtechnika", "description":"Levegotisztitas; aram nelkul gyorsan romlik a levego."},
-	"sanitation": {"name":"Szaniter rendszer", "condition":91.0, "level":1, "room":"Lakoter", "description":"Higienia es szennyviz; rossz allapotban a bunker serul."},
-	"storage": {"name":"Raktar", "condition":100.0, "level":1, "room":"Raktar", "description":"Elelmiszer tarolasa; jobb allapotban lassabban fogynak a keszletek."}
+	"power": {"name":"Energiarendszer", "condition":82.0, "failed":false, "level":1, "room":"Gepeszet", "description":"Napelemek es akkumulatortelep; az aramellatas alapja."},
+	"water": {"name":"Vizkezeles", "condition":76.0, "failed":false, "level":1, "room":"Vizmu", "description":"Szures es ujrahasznositas; a vizkeszlet fogyasat csokkenti."},
+	"air": {"name":"Levegoszuro", "condition":88.0, "failed":false, "level":1, "room":"Legtechnika", "description":"Levegotisztitas; aram nelkul gyorsan romlik a levego."},
+	"sanitation": {"name":"Szaniter rendszer", "condition":91.0, "failed":false, "level":1, "room":"Lakoter", "description":"Higienia es szennyviz; rossz allapotban a bunker serul."},
+	"storage": {"name":"Raktar", "condition":100.0, "failed":false, "level":1, "room":"Raktar", "description":"Elelmiszer tarolasa; jobb allapotban lassabban fogynak a keszletek."}
 }
 const BUNKER_ROOM_KEYS := ["storage", "water", "power", "sanitation", "air"]
 
@@ -298,6 +298,8 @@ func _draw_bunker() -> void:
 		var bar_color := Color("#91b47c") if float(system["condition"]) > 60.0 else (Color("#d4a34d") if float(system["condition"]) > 30.0 else Color("#b95b4d"))
 		draw_rect(Rect2(center.x-30,center.y+22,60,6),Color("#202724"))
 		draw_rect(Rect2(center.x-30,center.y+22,60*float(system["condition"])/100.0,6),bar_color)
+		var system_status := "HIBA" if bool(system.get("failed",false)) else "UZEMEL"
+		draw_string(ThemeDB.fallback_font,center+Vector2(-28,39),system_status,HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color("#df806c") if bool(system.get("failed",false)) else Color("#b7c8a4"))
 		if i == selected_bunker_room:
 			draw_arc(center,49,0,TAU,48,Color("#e5d59b"),2.0)
 	_draw_actor(bunker_player,Color("#d2c28b"),"P")
@@ -901,22 +903,25 @@ func _advance_bunker_time(delta: float) -> void:
 	var air_system: Dictionary = bunker_systems["air"]
 	var sanitation_system: Dictionary = bunker_systems["sanitation"]
 	var storage_system: Dictionary = bunker_systems["storage"]
-	var solar_output := 0.002 * (float(power_system["condition"])/100.0) * (1.0+0.25*(int(power_system["level"])-1))
+	var solar_output := 0.0 if bool(power_system.get("failed",false)) else 0.002 * (float(power_system["condition"])/100.0) * (1.0+0.25*(int(power_system["level"])-1))
 	bunker["power"] = clampf(float(bunker["power"])+delta*solar_output-delta*0.0015,0.0,100.0)
 	var storage_efficiency := maxf(0.1,float(storage_system["condition"])/100.0)*(1.0+0.2*(int(storage_system["level"])-1))
+	if bool(storage_system.get("failed",false)): storage_efficiency = 0.1
 	bunker["food"] = maxf(0.0,float(bunker["food"])-delta*0.003/storage_efficiency)
 	var water_efficiency := maxf(0.1,float(water_system["condition"])/100.0)*(1.0+0.2*(int(water_system["level"])-1))
+	if bool(water_system.get("failed",false)): water_efficiency = 0.1
 	bunker["water"] = maxf(0.0,float(bunker["water"])-delta*0.004/water_efficiency+delta*0.0015*water_efficiency)
 	var air_efficiency := maxf(0.1,float(air_system["condition"])/100.0)*(1.0+0.2*(int(air_system["level"])-1))
-	var air_loss := 0.001/air_efficiency if float(bunker["power"]) > 0.0 else 0.018
+	var air_loss := 0.025 if bool(air_system.get("failed",false)) else (0.001/air_efficiency if float(bunker["power"]) > 0.0 else 0.018)
 	bunker["air"] = maxf(0.0,float(bunker["air"])-delta*air_loss)
 	var sanitation_efficiency := maxf(0.1,float(sanitation_system["condition"])/100.0)*(1.0+0.2*(int(sanitation_system["level"])-1))
+	if bool(sanitation_system.get("failed",false)): sanitation_efficiency = 0.1
 	bunker["sanitation"] = maxf(0.0,float(bunker["sanitation"])-delta*0.002/sanitation_efficiency)
 	if float(bunker["power"]) <= 0.0:
 		bunker["temperature"] = maxf(5.0,float(bunker["temperature"])-delta*0.01)
 	else:
 		bunker["temperature"] = move_toward(float(bunker["temperature"]),19.0,delta*0.003)
-	if float(sanitation_system["condition"]) < 40.0 or float(bunker["sanitation"]) <= 10.0:
+	if bool(sanitation_system.get("failed",false)) or float(sanitation_system["condition"]) < 40.0 or float(bunker["sanitation"]) <= 10.0:
 		bunker["integrity"] = maxf(0.0,float(bunker["integrity"])-delta*0.008)
 	if float(bunker["food"]) <= 0.0 or float(bunker["water"]) <= 0.0 or float(bunker["air"]) <= 10.0 or float(bunker["temperature"]) < 8.0:
 		bunker["integrity"] = maxf(0.0,float(bunker["integrity"])-delta*0.025)
@@ -925,8 +930,9 @@ func _advance_bunker_time(delta: float) -> void:
 		var wear := delta*0.0007
 		if key == "power" and float(bunker["power"]) <= 10.0: wear *= 1.5
 		system["condition"] = maxf(0.0,float(system["condition"])-wear)
-		if float(system["condition"]) <= 20.0 and rng.randf() < delta*0.00003:
-			message = str(system["name"])+" meghibasodott! Javitas szukseges."
+		if float(system["condition"]) <= 20.0 and not bool(system.get("failed",false)) and rng.randf() < delta*0.00005:
+			system["failed"] = true
+			message = str(system["name"])+" meghibasodott! A rendszer teljesitmenye csokkent, javitas szukseges."
 		bunker_systems[key] = system
 
 func _repair_selected_system() -> void:
@@ -935,11 +941,12 @@ func _repair_selected_system() -> void:
 	if int(inventory["scrap"]) < 1:
 		message = "Javitashoz 1 alkatresz kell."
 		return
-	if float(system["condition"]) >= 100.0:
+	if float(system["condition"]) >= 100.0 and not bool(system.get("failed",false)):
 		message = "Ez a rendszer mar teljes allapotu."
 		return
 	inventory["scrap"] -= 1
 	system["condition"] = minf(100.0,float(system["condition"])+35.0)
+	system["failed"] = false
 	bunker_systems[key] = system
 	message = str(system["name"])+" megjavitva."
 	queue_redraw()
@@ -1017,7 +1024,7 @@ func _set_zoom(next_zoom: float, pointer: Vector2) -> void:
 	queue_redraw()
 
 func _save_game() -> void:
-	var data := {"save_version":4,"player":[player.x,player.y],"bunker_player":[bunker_player.x,bunker_player.y],"tiles":tiles,"zombies":[],"zombie_hp":zombie_hp,"zombie_kind":zombie_kind,"mission_loot_count":mission_loot_count,"mission_target_item":mission_target_item,"mission_start_amount":mission_start_amount,"noise_level":noise_level,"is_crouching":is_crouching,"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
+	var data := {"save_version":5,"player":[player.x,player.y],"bunker_player":[bunker_player.x,bunker_player.y],"tiles":tiles,"zombies":[],"zombie_hp":zombie_hp,"zombie_kind":zombie_kind,"mission_loot_count":mission_loot_count,"mission_target_item":mission_target_item,"mission_start_amount":mission_start_amount,"noise_level":noise_level,"is_crouching":is_crouching,"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
 	for z in zombies: data["zombies"].append([z.x,z.y])
 	var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
 	if file:
@@ -1058,6 +1065,8 @@ func _load_game() -> void:
 		for key in bunker_systems.keys():
 			if data["bunker_systems"].has(key) and data["bunker_systems"][key] is Dictionary:
 				bunker_systems[key] = data["bunker_systems"][key]
+				if not bunker_systems[key].has("failed"):
+					bunker_systems[key]["failed"] = false
 	selected_bunker_room = clampi(int(data.get("selected_bunker_room",selected_bunker_room)),0,BUNKER_ROOM_KEYS.size()-1)
 	health = int(data.get("health",health))
 	ap = int(data.get("ap",ap))
