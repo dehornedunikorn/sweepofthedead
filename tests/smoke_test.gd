@@ -20,6 +20,7 @@ func _run_smoke_tests() -> void:
 	game.call("_start_expedition")
 	assert(int(game.get("mode")) == 1, "Starting a mission should enter expedition mode")
 	assert(game.get("zombies").size() >= 2, "Mission should spawn zombies")
+	assert(game.get("loot").size() >= 4, "Mission should contain objective, ammo and two randomized supply caches")
 
 	print("SMOKE: objective gate")
 	game.call("_extract_expedition")
