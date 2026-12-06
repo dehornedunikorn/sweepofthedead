@@ -704,14 +704,19 @@ func _attack_target(target: Vector2i) -> void:
 	if ap <= 0:
 		message = "Nincs eleg akciopont."
 		return
-	if inventory["ammo"] <= 0:
-		message = "Nincs loszered."
+	var adjacent_target := _adjacent(player,target)
+	var melee_attack := int(inventory["ammo"]) <= 0
+	if melee_attack and not adjacent_target:
+		message = "Nincs loszered; kozelharc csak szomszedos zombival lehetseges."
 		return
-	if not _can_target_zombie(player,target):
+	if not melee_attack and not _can_target_zombie(player,target):
 		message = "A celpontot fal takarja vagy tul messze van."
 		return
-	inventory["ammo"] -= 1
-	noise_level += 6.0
+	if not melee_attack:
+		inventory["ammo"] -= 1
+		noise_level += 6.0
+	else:
+		noise_level += 2.0
 	var remaining_hp := int(zombie_hp.get(_key(target),1))-1
 	if remaining_hp <= 0:
 		var defeated_kind := int(zombie_kind.get(_key(target),0))
@@ -727,7 +732,7 @@ func _attack_target(target: Vector2i) -> void:
 	else:
 		zombie_hp[_key(target)] = remaining_hp
 		message = "A pancelos zombi megsebesult, de meg mozog!"
-	message += " Loszer: "+str(inventory["ammo"])
+	message += (" Kozeharci tamadas." if melee_attack else " Loszer: "+str(inventory["ammo"]))
 	ap -= 1
 	if ap <= 0: _zombie_phase()
 	queue_redraw()

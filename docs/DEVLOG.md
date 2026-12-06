@@ -115,3 +115,10 @@
 - If health reaches zero during bunker simulation, the game enters its game-over state and records a clear failure message.
 - Added a smoke test proving combined critical bunker conditions reduce survivor health.
 - Validation is pending for this commit.
+
+
+## 2026-12-06 — Ammunition-independent melee fallback
+- When the survivor has no ammunition, an adjacent zombie can now be attacked in melee instead of making the player completely helpless.
+- Melee requires adjacency, consumes an action point, deals the normal basic hit and creates less noise than a firearm shot. Ranged attacks retain their ammunition and noise costs.
+- Added smoke coverage for melee damage and confirming that no ammunition is consumed.
+- Validation is pending for this commit.

@@ -70,3 +70,6 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 
 
 - Survivor condition: starvation, dehydration, low air and severe cold now cause health loss during bunker time; health reaching zero triggers game over.
+
+
+- Combat fallback: when ammunition is exhausted, the survivor can make a lower-noise melee attack against an adjacent zombie. Ranged attacks still require ammunition and line of sight.

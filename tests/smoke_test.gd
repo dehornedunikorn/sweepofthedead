@@ -42,6 +42,21 @@ func _run_smoke_tests() -> void:
 	assert(game.get("zombies").size() >= 2, "Mission should spawn zombies")
 	assert(game.get("loot").size() >= 4, "Mission should contain objective, ammo and two randomized supply caches")
 
+	print("SMOKE: melee fallback")
+	var melee_target := Vector2i(3,8)
+	game.set("zombies",[melee_target])
+	var melee_hp: Dictionary = game.get("zombie_hp")
+	var melee_kind: Dictionary = game.get("zombie_kind")
+	var melee_key: String = str(game.call("_key",melee_target))
+	melee_hp[melee_key] = 2
+	melee_kind[melee_key] = 0
+	var melee_inventory: Dictionary = game.get("inventory")
+	melee_inventory["ammo"] = 0
+	game.set("ap",2)
+	game.call("_attack_target",melee_target)
+	assert(int(melee_inventory["ammo"]) == 0, "Melee fallback must not consume ammunition")
+	assert(int(melee_hp[melee_key]) == 1, "Melee fallback must damage an adjacent zombie")
+
 	print("SMOKE: objective gate")
 	game.call("_extract_expedition")
 	assert(int(game.get("mode")) == 1, "Extraction must be blocked before the location objective")

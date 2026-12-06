@@ -95,3 +95,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Additional gameplay iteration: defeated zombies can now leave recoverable ammunition, scrap or medicine, with drop chances differentiated by zombie archetype. Added smoke coverage for the drop table.
 
 - Added a direct survival consequence to bunker management: food/water depletion, unsafe air and severe cold now drain survivor health, and zero health triggers game over. Added a smoke test for critical bunker conditions.
+
+- Added a melee fallback for adjacent zombies when ammunition is exhausted. It consumes an action point, deals damage without ammunition and creates less noise than firing. Added a smoke test.
