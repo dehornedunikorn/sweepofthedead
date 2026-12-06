@@ -74,3 +74,12 @@ This file records project-relevant user decisions and assistant commitments so f
 - Added smoke-test coverage for these maintenance actions; Godot 4.3 CI passed the current test suite.
 - Desktop export artifact is available from workflow run 47621736994. Android export has not yet succeeded; current CI attempts are being corrected, and no APK/device test is claimed.
 - The atlas is original raster pixel art; nearest-neighbor filtering, ambient light, shadows, loot glow, directory icons and toolbar icons are integrated. It remains a first production-art pass, not finished animation.
+
+
+## 2026-12-06 — User requested continuation after progress review
+- Rechecked the latest repository state and Actions results before continuing.
+- Confirmed Godot 4.3 headless import, script parsing, gameplay smoke tests and brief main-scene launch succeeded on commit 4e529d871a4c7be035dc51dbd78b1f51855b0f7e.
+- Confirmed Windows/Linux export artifact exists from run 47621736994; confirmed Android export was still failing at the export step.
+- Added persistent machine failure states with real gameplay consequences, repair recovery, visual status labels, and responsive bunker action buttons.
+- Extended smoke tests for failed power generation and machine repair. Latest validation result pending.
+- Corrected Android workflow's editor settings filename; export result pending.
