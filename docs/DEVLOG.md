@@ -213,3 +213,9 @@
 - New Game clears the terminal state, while save schema 7 persists it and older saves default to an active game.
 - Added smoke assertions for game-over persistence and reset behavior.
 - Validation is pending for this commit.
+
+
+## 2026-12-06 — Game-over input hardening
+- Restricted all keyboard and pointer input while the bunker failure screen is active; only Enter or the restart button can begin a new run.
+- Made the failure panel and restart button responsive to narrow phone widths instead of assuming a desktop-sized viewport.
+- Validation is pending for this commit.

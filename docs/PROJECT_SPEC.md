@@ -112,3 +112,5 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 
 
 - Failure flow: critical bunker conditions can trigger a dedicated game-over screen. Simulation pauses at failure; restart is available by touch or keyboard. Save schema 7 preserves the terminal state.
+
+- The terminal failure screen blocks gameplay input and scales its panel/button to narrow phone viewports.

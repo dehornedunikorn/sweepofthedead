@@ -123,3 +123,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Visual pass: replaced flat polygon bunker floor tiles with the existing raster floor artwork from the atlas and added visible room labels beneath machine stations. No new custom art assets were created.
 
 - Fixed the bunker failure lifecycle: game over now displays a restart screen, pauses further simulation, supports touch/keyboard restart and persists in save schema 7. Smoke coverage verifies save/load and new-game reset.
+
+- Hardened the game-over state: gameplay inputs are blocked until restart, and the failure panel/button adapt to narrow mobile viewports.

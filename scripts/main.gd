@@ -177,12 +177,15 @@ func _draw() -> void:
 
 func _draw_game_over() -> void:
 	var size := get_viewport_rect().size
+	var panel_width := minf(380.0,size.x-24.0)
+	var panel := Rect2((size.x-panel_width)*0.5,size.y*0.5-105.0,panel_width,210.0)
 	draw_rect(Rect2(Vector2.ZERO,size),Color("#101513"))
-	draw_rect(Rect2(size*0.5-Vector2(190,105),Vector2(380,210)),Color("#29332d"))
-	draw_rect(Rect2(size*0.5-Vector2(184,99),Vector2(368,198)),Color("#b9a982"),false,2.0)
+	draw_rect(panel,Color("#29332d"))
+	draw_rect(panel.grow(-6.0),Color("#b9a982"),false,2.0)
 	draw_string(ThemeDB.fallback_font,Vector2(0,size.y*0.5-45),"A MENEDÉK ELVESZETT",HORIZONTAL_ALIGNMENT_CENTER,size.x,clampf(size.x*0.065,22.0,34.0),Color("#d28b72"))
-	draw_string(ThemeDB.fallback_font,Vector2(0,size.y*0.5-12),"A túlélő nem élte túl a bunker összeomlását.",HORIZONTAL_ALIGNMENT_CENTER,size.x,14,Color("#e1d7b8"))
-	var button := Rect2(size.x*0.5-115,size.y*0.5+28,230,44)
+	draw_string(ThemeDB.fallback_font,Vector2(0,size.y*0.5-12),"A túlélő nem élte túl a bunker összeomlását.",HORIZONTAL_ALIGNMENT_CENTER,size.x,clampf(panel_width*0.036,10.0,14.0),Color("#e1d7b8"))
+	var button_width := minf(230.0,panel_width-48.0)
+	var button := Rect2((size.x-button_width)*0.5,size.y*0.5+28.0,button_width,44.0)
 	draw_rect(button,Color("#53664f"))
 	draw_rect(button,Color("#d4c49a"),false,2.0)
 	draw_string(ThemeDB.fallback_font,Vector2(button.position.x,button.position.y+28),"ÚJ JÁTÉK",HORIZONTAL_ALIGNMENT_CENTER,button.size.x,17,Color.WHITE)
@@ -480,6 +483,15 @@ func _blocked(cell: Vector2i) -> bool:
 	return not _inside(cell) or int(tiles[cell.y][cell.x]) == Tile.WALL or int(tiles[cell.y][cell.x]) == Tile.RUBBLE or zombies.has(cell)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if game_over:
+		if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER):
+			_new_game()
+		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			_handle_tap(event.position)
+		elif event is InputEventScreenTouch and event.pressed:
+			_handle_tap(event.position)
+		queue_redraw()
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_1:
