@@ -307,16 +307,22 @@ func _draw_bunker() -> void:
 	draw_string(ThemeDB.fallback_font,Vector2(48,123),"BUNKER  /  Kattints a gepekre vagy a padlora a mozgasahoz",HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("#eee5ce"))
 	var selected_key: String = BUNKER_ROOM_KEYS[selected_bunker_room]
 	var selected: Dictionary = bunker_systems[selected_key]
-	var panel_y := size.y-178
-	draw_rect(Rect2(26,panel_y,size.x-52,104),Color("#202724"))
-	draw_string(ThemeDB.fallback_font,Vector2(46,panel_y+25),str(selected["name"])+"  |  Allapot: "+str(int(selected["condition"]))+"%  |  Szint: "+str(selected["level"])+"/3",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#f0e8ce"))
-	draw_string(ThemeDB.fallback_font,Vector2(46,panel_y+47),str(selected.get("description",""))+"  |  Javitas: 1 alkatresz; fejlesztes: 4 alkatresz",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("#c4c9b8"))
-	var action_x := [46.0,184.0,322.0,460.0,598.0,736.0]
+	var panel_y := size.y-192
+	draw_rect(Rect2(26,panel_y,size.x-52,118),Color("#202724"))
+	var status_text := "HIBA" if bool(selected.get("failed",false)) else "UZEMEL"
+	draw_string(ThemeDB.fallback_font,Vector2(40,panel_y+21),str(selected["name"])+" | "+status_text+" | "+str(int(selected["condition"]))+"% | "+str(selected["level"])+"/3",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#f0e8ce"))
+	draw_string(ThemeDB.fallback_font,Vector2(40,panel_y+40),str(selected.get("room",""))+" | Javitas: 1 alkatresz; fejlesztes: 4",HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color("#c4c9b8"))
 	var action_labels := ["JAVITAS","FEJLESZT","LEGSZURO","AKKU","PIHENES","SZERKEZET"]
-	for i in range(action_x.size()):
-		draw_rect(Rect2(action_x[i],panel_y+59,130,32),Color("#53664f") if i < 2 else Color("#665a43"))
-		draw_rect(Rect2(action_x[i],panel_y+59,130,32),Color("#89917c"),false,1.0)
-		draw_string(ThemeDB.fallback_font,Vector2(action_x[i]+12,panel_y+81),action_labels[i],HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color.WHITE)
+	var button_gap := 8.0
+	var button_width := (size.x-52.0-button_gap*2.0)/3.0
+	for i in range(action_labels.size()):
+		var col := i%3
+		var row := int(i/3)
+		var button_x := 26.0+col*(button_width+button_gap)
+		var button_y := panel_y+49.0+row*34.0
+		draw_rect(Rect2(button_x,button_y,button_width,29),Color("#53664f") if i < 2 else Color("#665a43"))
+		draw_rect(Rect2(button_x,button_y,button_width,29),Color("#89917c"),false,1.0)
+		draw_string(ThemeDB.fallback_font,Vector2(button_x+8,button_y+19),action_labels[i],HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color.WHITE)
 
 func _plan_bunker_move(destination: Vector2i) -> void:
 	if not _inside(destination) or int(bunker_tiles[destination.y][destination.x]) == Tile.WALL:
@@ -573,14 +579,20 @@ func _handle_tap(pos: Vector2) -> void:
 		if idx >= 0 and idx < LOCATIONS.size() and abs(pos.y-(row_y+idx*48)) <= 24.0:
 			selected_location = idx
 	elif mode == Mode.BUNKER:
-		var panel_y := get_viewport_rect().size.y-178
-		if pos.y >= panel_y+59 and pos.y <= panel_y+93:
-			if pos.x >= 46 and pos.x <= 176: _repair_selected_system()
-			elif pos.x >= 184 and pos.x <= 314: _upgrade_selected_system()
-			elif pos.x >= 322 and pos.x <= 452: _service_filter()
-			elif pos.x >= 460 and pos.x <= 590: _charge_batteries()
-			elif pos.x >= 598 and pos.x <= 728: _rest_bunker()
-			elif pos.x >= 736 and pos.x <= 866: _repair_bunker()
+		var panel_y := get_viewport_rect().size.y-192
+		var button_gap := 8.0
+		var button_width := (view_size.x-52.0-button_gap*2.0)/3.0
+		if pos.y >= panel_y+49 and pos.y <= panel_y+112 and pos.x >= 26 and pos.x <= view_size.x-26:
+			var col := clampi(int((pos.x-26.0)/(button_width+button_gap)),0,2)
+			var row := clampi(int((pos.y-(panel_y+49.0))/34.0),0,1)
+			var action_index := row*3+col
+			match action_index:
+				0: _repair_selected_system()
+				1: _upgrade_selected_system()
+				2: _service_filter()
+				3: _charge_batteries()
+				4: _rest_bunker()
+				5: _repair_bunker()
 		elif pos.y > 140 and pos.y < panel_y-5:
 			_plan_bunker_move(_screen_to_cell(pos))
 	elif mode == Mode.EXPEDITION and pos.y > 78 and pos.y < get_viewport_rect().size.y-124:
