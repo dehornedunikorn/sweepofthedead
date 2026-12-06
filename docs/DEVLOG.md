@@ -75,3 +75,15 @@
 - Windows and Linux desktop export completed successfully. Artifact is available in GitHub Actions run 47621736994.
 - Android export remains under investigation; earlier attempts exposed SDK/JDK/editor-settings configuration errors. No successful APK or physical-device test is claimed yet.
 - Visuals are an original coherent pixel-art first pass with ambient effects, not final production-quality animation. Character walk cycles, audio, deeper progression, settings/accessibility, balance and device testing remain.
+
+
+## 2026-12-06 — Equipment failures and mobile bunker controls
+- Added persistent failed-state flags to all five bunker subsystems. A failure now changes the subsystem's actual output/efficiency rather than only displaying a warning.
+- Power failure stops solar generation; water, air, sanitation and storage failures reduce their respective system performance. Sanitation failure accelerates structural deterioration.
+- Repairing a failed machine now clears its failure state and restores condition. Older saves migrate with all systems marked operational unless saved otherwise.
+- Added visible operational/failure labels to bunker stations.
+- Reworked bunker action buttons into a responsive 3×2 layout so all six actions fit on narrow phone screens; touch hit-testing uses the same dynamic layout.
+- Expanded smoke tests to cover failed power generation and machine repair. The result is pending the latest CI run.
+- Investigated the Android export failure: the workflow wrote Godot editor settings to `editor_settings-4.3.tres`; corrected it to the Godot 4 settings filename `editor_settings-4.tres`. The next Android export run must confirm whether this resolves the configuration error.
+- The latest confirmed Windows/Linux artifact is from run 47621736994 at commit e872d5fe. The newer commits have not yet produced a confirmed desktop artifact.
+- No successful Android APK or physical-device test is claimed.
