@@ -115,3 +115,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Added the first bunker crafting recipe: two scrap parts become three ammunition at the engineering station. The workbench action is touch-accessible and smoke-tested.
 
 - Expanded the bunker workbench to a touch recipe menu with ammunition and medical-kit crafting. Both recipes enforce engineering-room access and exact material costs; smoke tests cover both.
+
+- Continued toward 50%: fixed the stale-inventory medical-crafting test setup, added a regression check for crafting outside engineering, and implemented a separate bunker telemetry module. Selected machine panels now display system descriptions and live operating rates for all five subsystems.

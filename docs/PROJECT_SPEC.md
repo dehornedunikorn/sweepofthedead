@@ -100,3 +100,6 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 
 
 - Engineering workbench offers two touch-selected recipes: 2 scrap -> 3 ammunition; 3 scrap + 1 electronics -> 1 medical kit. Both are resource-gated and smoke-tested.
+
+
+- Bunker telemetry: selected subsystem panels show live per-minute operating rates for food storage, water, power, air and sanitation, calculated from the same coefficients as the simulation.

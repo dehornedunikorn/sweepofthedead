@@ -182,3 +182,11 @@
 - Added a medical-kit recipe (3 scrap + 1 electronics) alongside ammunition crafting (2 scrap -> 3 rounds).
 - Recipe selection is shown in a centered overlay and both recipes validate room and resource requirements before consuming materials.
 - Smoke tests cover both recipes and their exact material/output changes.
+
+
+## 2026-12-06 — Detailed bunker machine telemetry
+- Added scripts/bunker_systems.gd to calculate live per-minute operating rates for storage, water treatment, power, air filtration and sanitation using the same coefficients as the bunker simulation.
+- The selected machine panel now shows its functional description and current operating rate alongside condition, level and failure state.
+- Expanded the management panel and moved its touch hitboxes to keep the six maintenance actions usable on narrow screens.
+- Corrected the medical-crafting smoke setup: the preceding mission objective had intentionally left one medical item in inventory, which made the old exact-count assertion invalid. Added a check that medical crafting is blocked outside engineering.
+- Validation is pending for this commit.

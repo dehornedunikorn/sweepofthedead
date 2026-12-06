@@ -12,6 +12,7 @@ const LootGenerator = preload("res://scripts/loot_generator.gd")
 const BunkerSimulation = preload("res://scripts/bunker_simulation.gd")
 const ZombieAI = preload("res://scripts/zombie_ai.gd")
 const GameData = preload("res://scripts/game_data.gd")
+const BunkerSystems = preload("res://scripts/bunker_systems.gd")
 const ART_ATLAS: Texture2D = preload("res://assets/bunker_atlas.png")
 
 enum Tile { FLOOR, WALL, RUBBLE, LOOT, EXIT }
@@ -312,8 +313,8 @@ func _draw_bunker() -> void:
 	draw_string(ThemeDB.fallback_font,Vector2(48,123),"BUNKER  /  Kattints a gepekre vagy a padlora a mozgasahoz",HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("#eee5ce"))
 	var selected_key: String = BUNKER_ROOM_KEYS[selected_bunker_room]
 	var selected: Dictionary = bunker_systems[selected_key]
-	var panel_y := size.y-192
-	draw_rect(Rect2(26,panel_y,size.x-52,118),Color("#202724"))
+	var panel_y := size.y-208
+	draw_rect(Rect2(26,panel_y,size.x-52,136),Color("#202724"))
 	var status_text := "HIBA" if bool(selected.get("failed",false)) else "UZEMEL"
 	draw_string(ThemeDB.fallback_font,Vector2(40,panel_y+21),str(selected["name"])+" | "+status_text+" | "+str(int(selected["condition"]))+"% | "+str(selected["level"])+"/3",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#f0e8ce"))
 	var craft_button_x := size.x-126.0
@@ -321,7 +322,8 @@ func _draw_bunker() -> void:
 	draw_rect(Rect2(craft_button_x,panel_y+8.0,100.0,30.0),Color("#89917c"),false,1.0)
 	draw_string(ThemeDB.fallback_font,Vector2(craft_button_x+12.0,panel_y+28.0),"GYARTAS",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#f0e8ce"))
 	if craft_menu_open: _draw_crafting_menu()
-	draw_string(ThemeDB.fallback_font,Vector2(40,panel_y+40),str(selected.get("room",""))+" | Javitas: 1 alkatresz; fejlesztes: 4",HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color("#c4c9b8"))
+	draw_string(ThemeDB.fallback_font,Vector2(40,panel_y+38),str(selected.get("description","")),HORIZONTAL_ALIGNMENT_LEFT,-1,9,Color("#c4c9b8"))
+	draw_string(ThemeDB.fallback_font,Vector2(40,panel_y+51),BunkerSystems.operational_summary(selected_key,bunker,selected),HORIZONTAL_ALIGNMENT_LEFT,-1,9,Color("#d7c58c"))
 	var action_labels := ["JAVITAS","FEJLESZT","LEGSZURO","AKKU","PIHENES","SZERKEZET"]
 	var button_gap := 8.0
 	var button_width := (size.x-52.0-button_gap*2.0)/3.0
@@ -329,7 +331,7 @@ func _draw_bunker() -> void:
 		var col := i%3
 		var row := int(i/3)
 		var button_x := 26.0+col*(button_width+button_gap)
-		var button_y := panel_y+49.0+row*34.0
+		var button_y := panel_y+60.0+row*34.0
 		draw_rect(Rect2(button_x,button_y,button_width,29),Color("#53664f") if i < 2 else Color("#665a43"))
 		draw_rect(Rect2(button_x,button_y,button_width,29),Color("#89917c"),false,1.0)
 		draw_string(ThemeDB.fallback_font,Vector2(button_x+8,button_y+19),action_labels[i],HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color.WHITE)
@@ -420,7 +422,7 @@ func _draw_hud() -> void:
 		else:
 			status += "   Lopakodas: "+("BE" if is_crouching else "KI")+"   Elelem: "+str(inventory["food"])+"   Viz: "+str(inventory["water"])+"   Gyogyszer: "+str(inventory["medicine"])+"   Alkatresz: "+str(inventory["scrap"])+"   Elektronika: "+str(inventory["electronics"])+"   Loszer: "+str(inventory["ammo"])+"   Cel: "+mission_target_item+" "+str(maxi(0,int(inventory.get(mission_target_item,0))-mission_start_amount))+"/"+str(mission_target_amount)
 		draw_string(ThemeDB.fallback_font,Vector2(22,57),status,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#c4c9b8"))
-	var message_y := size.y-190 if mode == Mode.BUNKER else size.y-94
+	var message_y := size.y-220 if mode == Mode.BUNKER else size.y-94
 	draw_string(ThemeDB.fallback_font,Vector2(22,message_y),message,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#e1d7b8"))
 	draw_rect(Rect2(0,size.y-72,size.x,72),Color(0.055,0.07,0.065,0.99))
 	var labels := ["KULVILAG","BUNKER","HELY","LOPAKODAS","TAMADAS","ZSÁKMÁNY","VARAKOZAS","MENTES","BETOLTES","GYOGYITAS"]
@@ -612,15 +614,15 @@ func _handle_tap(pos: Vector2) -> void:
 		if idx >= 0 and idx < LOCATIONS.size() and abs(pos.y-(row_y+idx*48)) <= 24.0:
 			selected_location = idx
 	elif mode == Mode.BUNKER:
-		var panel_y := get_viewport_rect().size.y-192
+		var panel_y := get_viewport_rect().size.y-208
 		var craft_button := Rect2(view_size.x-126.0,panel_y+8.0,100.0,30.0)
 		var button_gap := 8.0
 		var button_width := (view_size.x-52.0-button_gap*2.0)/3.0
 		if craft_button.has_point(pos):
 			craft_menu_open = true
-		elif pos.y >= panel_y+49 and pos.y <= panel_y+112 and pos.x >= 26 and pos.x <= view_size.x-26:
+		elif pos.y >= panel_y+60 and pos.y <= panel_y+125 and pos.x >= 26 and pos.x <= view_size.x-26:
 			var col := clampi(int((pos.x-26.0)/(button_width+button_gap)),0,2)
-			var row := clampi(int((pos.y-(panel_y+49.0))/34.0),0,1)
+			var row := clampi(int((pos.y-(panel_y+60.0))/34.0),0,1)
 			var action_index := row*3+col
 			match action_index:
 				0: _repair_selected_system()
