@@ -87,3 +87,11 @@
 - Investigated the Android export failure: the workflow wrote Godot editor settings to `editor_settings-4.3.tres`; corrected it to the Godot 4 settings filename `editor_settings-4.tres`. The next Android export run must confirm whether this resolves the configuration error.
 - The latest confirmed Windows/Linux artifact is from run 47621736994 at commit e872d5fe. The newer commits have not yet produced a confirmed desktop artifact.
 - No successful Android APK or physical-device test is claimed.
+
+
+## 2026-12-06 — Expanded expedition scavenging
+- Every expedition now generates two additional randomized supply caches in reachable floor cells, in addition to the destination objective cache and ammunition cache.
+- Cache contents vary between scrap, medicine, food/water, ammunition and (at higher-risk destinations) electronics; high-risk locations have a small electronics chance and a danger-scaled scrap yield.
+- Added a smoke-test assertion that a new mission contains all four expected loot containers.
+- This increases the value of exploring the map beyond the mandatory mission objective. It is not yet a full procedural map or loot-table system.
+- Godot validation is required before this change is treated as verified.
