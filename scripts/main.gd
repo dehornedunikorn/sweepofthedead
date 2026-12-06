@@ -401,7 +401,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				is_crouching = not is_crouching
 				message = "Lopakodas bekapcsolva." if is_crouching else "Lopakodas kikapcsolva."
 			KEY_E: _interact()
-		KEY_H: _use_medicine()
+			KEY_H: _use_medicine()
 			KEY_R:
 				if mode == Mode.BUNKER: _repair_selected_system()
 			KEY_F:
