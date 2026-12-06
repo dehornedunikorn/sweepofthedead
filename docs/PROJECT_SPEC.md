@@ -41,7 +41,7 @@ A single-player zombie-apocalypse survival game. Development is handled by the a
 | Loot/inventory | Destination-specific caches, scrap, medicine, food, water, ammunition and electronics |
 | Save/load | JSON save and load in user data |
 | Bunker | Walkable isometric floor plan, five machine/furniture stations with original raster sprites, subsystem condition/levels/descriptions, persistent repairable failure states, responsive 3×2 mobile management controls, repairs/upgrades, structural repair, air-filter/battery service, rest and food/water/sanitation/air/power/temperature simulation |
-| Expedition loop | Main menu/tutorial, seven destinations, distinct layouts/cache positions, destination-specific resource objectives, extraction and failure recovery |
+| Expedition loop | Main menu/tutorial, seven destinations, distinct layouts, destination objectives, objective/ammunition caches plus two randomized supplemental caches, extraction and failure recovery |
 | Release | Windows and Linux exports completed successfully; Android APK workflow is being validated; no physical device test, Steam release or Play Store release yet |
 
 ## Remaining work
@@ -55,3 +55,8 @@ A single-player zombie-apocalypse survival game. Development is handled by the a
 
 ## Acceptance standard
 A milestone is not complete merely because code exists. It must be reviewed and, where possible, run in Godot and tested on target hardware. Never invent test results or completion percentages.
+
+
+## 2026-12-06 — Expedition scavenging expansion
+- Each mission now includes two extra randomized supply caches in walkable map cells. Cache contents are rolled from resource categories and scaled modestly by destination danger.
+- The mandatory objective cache and ammunition cache remain separate, so optional scavenging does not replace the core mission objective.
