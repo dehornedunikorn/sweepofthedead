@@ -211,11 +211,41 @@ func _run_smoke_tests() -> void:
 	assert(int(game.get("survivor_level")) == 2 and int(game.get("max_health")) == 105 and int(game.get("survivor_xp")) == 40, "Save/load must preserve survivor progression")
 	var level_up: bool = game.call("_gain_experience",160)
 	assert(level_up and int(game.get("survivor_level")) == 3 and int(game.get("max_health")) == 110, "Experience threshold must level up and increase maximum health")
+	assert(int(game.get("pending_perk_points")) == 1, "Each survivor level-up must award one perk point")
+	game.call("_choose_perk",2)
+	var selected_perks: Dictionary = game.get("survivor_perks")
+	assert(int(selected_perks["medic"]) == 1 and int(game.get("pending_perk_points")) == 0, "Choosing the medic perk must consume the pending point")
+	game.set("game_over",false)
+	game.set("mode",1)
+	game.set("health",50)
+	inventory["medicine"] = 1
+	game.set("ap",2)
+	game.call("_use_medicine")
+	assert(int(game.get("health")) == 95, "Medic perk must increase first-aid healing by ten")
+	selected_perks["scavenger"] = 1
+	var perk_tiles: Array = game.get("tiles")
+	perk_tiles[8][4] = 3
+	var perk_loot: Dictionary = game.get("loot")
+	perk_loot["4,8"] = {"scrap":2}
+	game.set("tiles",perk_tiles)
+	game.set("loot",perk_loot)
+	game.set("player",Vector2i(3,8))
+	inventory["scrap"] = 0
+	game.set("ap",2)
+	game.call("_interact")
+	assert(int(inventory["scrap"]) == 3, "Scavenger perk must add one scrap to a scrap cache")
+	game.set("mode",2)
+	game.set("game_over",true)
+	game.call("_save_game")
+	selected_perks["medic"] = 0
+	game.call("_load_game")
+	assert(int(game.get("survivor_perks")["medic"]) == 1 and int(game.get("survivor_perks")["scavenger"]) == 1, "Save/load must preserve selected survivor perks")
 	var loaded_systems: Dictionary = game.get("bunker_systems")
 	assert(bool(loaded_systems["power"]["failed"]), "Save/load must preserve a machine failure state")
 	assert(bool(game.get("game_over")), "Save/load must preserve bunker game-over state")
 	game.call("_new_game")
 	assert(not bool(game.get("game_over")), "Starting a new game must clear the game-over state")
+	assert(int(game.get("survivor_perks")["medic"]) == 0 and int(game.get("pending_perk_points")) == 0, "New Game must reset survivor perks and pending choices")
 	assert(float(game.get("bunker").get("survival_damage",0.0)) == 0.0, "Starting a new game must reset fractional environmental damage")
 
 	print("BUNKER_SURVIVAL_SMOKE_TESTS_PASSED")

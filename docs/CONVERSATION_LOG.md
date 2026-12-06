@@ -145,3 +145,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Fixed two menu draw calls that passed -1 as a font size, producing TextServer errors in headless runs. Added a CI assertion to prevent recurrence.
 
 - Corrected the remaining Continue button font-size call; the prior patch had only changed the first matching menu label. Both title-menu buttons now pass explicit positive sizes.
+
+- Added selectable survivor perks: one point per level-up, with touch and keyboard selection. Scavenger increases scrap from scrap caches, Quiet reduces combat noise, and Medic improves healing. Save schema 9 persists perks and pending points; smoke tests cover selection/effects/save reset.

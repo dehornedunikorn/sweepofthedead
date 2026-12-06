@@ -39,6 +39,8 @@ var health := 100
 var max_health := 100
 var survivor_level := 1
 var survivor_xp := 0
+var survivor_perks := {"scavenger":0,"quiet":0,"medic":0}
+var pending_perk_points := 0
 var selected_location := 0
 var planned_path: Array[Vector2i] = []
 var noise_level := 0.0
@@ -176,6 +178,7 @@ func _draw() -> void:
 	else:
 		_draw_directory()
 	_draw_hud()
+	if pending_perk_points > 0: _draw_perk_menu()
 
 func _draw_game_over() -> void:
 	var size := get_viewport_rect().size
@@ -191,6 +194,49 @@ func _draw_game_over() -> void:
 	draw_rect(button,Color("#53664f"))
 	draw_rect(button,Color("#d4c49a"),false,2.0)
 	draw_string(ThemeDB.fallback_font,Vector2(button.position.x,button.position.y+28),"ÚJ JÁTÉK",HORIZONTAL_ALIGNMENT_CENTER,button.size.x,17,Color.WHITE)
+
+func _perk_menu_rect() -> Rect2:
+	var size := get_viewport_rect().size
+	var width := minf(420.0,size.x-24.0)
+	var height := 238.0
+	return Rect2((size.x-width)*0.5,(size.y-height)*0.5,width,height)
+
+func _perk_button_rect(index: int) -> Rect2:
+	var panel := _perk_menu_rect()
+	return Rect2(panel.position+Vector2(16.0,58.0+float(index)*54.0),Vector2(panel.size.x-32.0,46.0))
+
+func _draw_perk_menu() -> void:
+	var size := get_viewport_rect().size
+	var panel := _perk_menu_rect()
+	draw_rect(Rect2(Vector2.ZERO,size),Color(0.0,0.0,0.0,0.68))
+	draw_rect(panel,Color("#d6c9a6"))
+	draw_rect(panel.grow(-6.0),Color("#29332d"))
+	draw_string(ThemeDB.fallback_font,panel.position+Vector2(18,30),"TULELOI KEPESSEG VALASZTASA",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#eee5ce"))
+	draw_string(ThemeDB.fallback_font,panel.position+Vector2(18,47),"Fennmarado pontok: "+str(pending_perk_points),HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color("#c4c9b8"))
+	var labels := ["GYUJTOGETO  /  +1 ALKATRESZ ZSAKMANYKOR", "CSENDES  /  CSOKKENTI A LOVESZAJT", "MENTO  /  +10 ELET A GYOGYITASHOZ"]
+	var colors := [Color("#53664f"),Color("#496477"),Color("#665a43")]
+	for i in range(3):
+		var button := _perk_button_rect(i)
+		draw_rect(button,colors[i])
+		draw_rect(button,Color("#b9b08f"),false,1.0)
+		draw_string(ThemeDB.fallback_font,button.position+Vector2(10,28),labels[i],HORIZONTAL_ALIGNMENT_LEFT,-1,clampf(button.size.x*0.034,9.0,13.0),Color.WHITE)
+
+func _choose_perk(index: int) -> void:
+	if pending_perk_points <= 0: return
+	match index:
+		0:
+			survivor_perks["scavenger"] = int(survivor_perks.get("scavenger",0))+1
+			message = "Gyujtogeto kepesseg erosodott: extra alkatresz minden megfelelo zsakmanynal."
+		1:
+			survivor_perks["quiet"] = int(survivor_perks.get("quiet",0))+1
+			message = "Csendes kepesseg erosodott: a lovesek kisebb zajt keltenek."
+		2:
+			survivor_perks["medic"] = int(survivor_perks.get("medic",0))+1
+			message = "Mento kepesseg erosodott: az elsosegely hatasosabb."
+		_:
+			return
+	pending_perk_points -= 1
+	queue_redraw()
 
 func _draw_menu() -> void:
 	var size := get_viewport_rect().size
@@ -232,6 +278,8 @@ func _new_game() -> void:
 	max_health = 100
 	survivor_level = 1
 	survivor_xp = 0
+	survivor_perks = {"scavenger":0,"quiet":0,"medic":0}
+	pending_perk_points = 0
 	ap = 2
 	turn_number = 1
 	selected_location = 0
@@ -495,6 +543,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		queue_redraw()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if pending_perk_points > 0 and event.keycode in [KEY_1,KEY_2,KEY_3]:
+			match event.keycode:
+				KEY_1: _choose_perk(0)
+				KEY_2: _choose_perk(1)
+				KEY_3: _choose_perk(2)
+			queue_redraw()
+			return
 		match event.keycode:
 			KEY_1:
 				if mode == Mode.BUNKER: mode = Mode.DIRECTORY
@@ -588,6 +643,12 @@ func _handle_tap(pos: Vector2) -> void:
 		var restart_button := Rect2(view_size.x*0.5-115,view_size.y*0.5+28,230,44)
 		if restart_button.has_point(pos): _new_game()
 		queue_redraw()
+		return
+	if pending_perk_points > 0:
+		for perk_index in range(3):
+			if _perk_button_rect(perk_index).has_point(pos):
+				_choose_perk(perk_index)
+				return
 		return
 	if mode == Mode.BUNKER and craft_menu_open:
 		var craft_panel := _crafting_menu_rect()
@@ -793,6 +854,7 @@ func _gain_experience(amount: int) -> bool:
 		survivor_level += 1
 		max_health += 5
 		health = mini(max_health,health+10)
+	pending_perk_points += survivor_level-previous_level
 	return survivor_level > previous_level
 
 func _attack_target(target: Vector2i) -> void:
@@ -809,9 +871,9 @@ func _attack_target(target: Vector2i) -> void:
 		return
 	if not melee_attack:
 		inventory["ammo"] -= 1
-		noise_level += 6.0
+		noise_level += maxf(1.0,6.0-float(survivor_perks.get("quiet",0))*1.5)
 	else:
-		noise_level += 2.0
+		noise_level += maxf(0.5,2.0-float(survivor_perks.get("quiet",0))*0.4)
 	var target_kind := int(zombie_kind.get(_key(target),0))
 	var accuracy := CombatRules.shot_accuracy(abs(player.x-target.x)+abs(player.y-target.y),target_kind,_has_rubble_cover(player,target))
 	var missed := not melee_attack and rng.randf() > accuracy
@@ -851,9 +913,10 @@ func _use_medicine() -> void:
 		message = "Az eleterod mar teljes."
 		return
 	inventory["medicine"] -= 1
-	health = mini(max_health,health+35)
+	var heal_amount := 35+10*int(survivor_perks.get("medic",0))
+	health = mini(max_health,health+heal_amount)
 	ap -= 1
-	message = "Elsosegely: +35 eletero. Jelenlegi eletero: "+str(health)
+	message = "Elsosegely: +"+str(heal_amount)+" eletero. Jelenlegi eletero: "+str(health)
 	if ap <= 0: _zombie_phase()
 	queue_redraw()
 
@@ -932,6 +995,8 @@ func _interact() -> void:
 				var contents: Dictionary = loot[_key(cell)]
 				for item in contents:
 					inventory[item] = int(inventory.get(item,0))+int(contents[item])
+				var scavenger_bonus := int(survivor_perks.get("scavenger",0)) if contents.has("scrap") else 0
+				if scavenger_bonus > 0: inventory["scrap"] = int(inventory.get("scrap",0))+scavenger_bonus
 				mission_loot_count += 1
 				var gained_level := _gain_experience(5)
 				loot.erase(_key(cell))
@@ -1206,7 +1271,7 @@ func _set_zoom(next_zoom: float, pointer: Vector2) -> void:
 	queue_redraw()
 
 func _save_game() -> void:
-	var data := {"save_version":8,"game_over":game_over,"player":[player.x,player.y],"bunker_player":[bunker_player.x,bunker_player.y],"tiles":tiles,"zombies":[],"zombie_hp":zombie_hp,"zombie_kind":zombie_kind,"mission_loot_count":mission_loot_count,"mission_target_item":mission_target_item,"mission_start_amount":mission_start_amount,"mission_target_amount":mission_target_amount,"noise_level":noise_level,"is_crouching":is_crouching,"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"max_health":max_health,"survivor_level":survivor_level,"survivor_xp":survivor_xp,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
+	var data := {"save_version":9,"game_over":game_over,"survivor_perks":survivor_perks,"pending_perk_points":pending_perk_points,"player":[player.x,player.y],"bunker_player":[bunker_player.x,bunker_player.y],"tiles":tiles,"zombies":[],"zombie_hp":zombie_hp,"zombie_kind":zombie_kind,"mission_loot_count":mission_loot_count,"mission_target_item":mission_target_item,"mission_start_amount":mission_start_amount,"mission_target_amount":mission_target_amount,"noise_level":noise_level,"is_crouching":is_crouching,"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"max_health":max_health,"survivor_level":survivor_level,"survivor_xp":survivor_xp,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
 	for z in zombies: data["zombies"].append([z.x,z.y])
 	var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
 	if file:
@@ -1255,6 +1320,10 @@ func _load_game() -> void:
 	max_health = maxi(100,int(data.get("max_health",100)))
 	survivor_level = maxi(1,int(data.get("survivor_level",1)))
 	survivor_xp = maxi(0,int(data.get("survivor_xp",0)))
+	if data.get("survivor_perks",{}) is Dictionary:
+		var saved_perks: Dictionary = data["survivor_perks"]
+		for perk_key in survivor_perks.keys(): survivor_perks[perk_key] = maxi(0,int(saved_perks.get(perk_key,0)))
+	pending_perk_points = maxi(0,int(data.get("pending_perk_points",0)))
 	health = clampi(int(data.get("health",health)),0,max_health)
 	ap = int(data.get("ap",ap))
 	turn_number = int(data.get("turn",turn_number))

@@ -265,3 +265,12 @@
 - Validation is pending for this commit.
 
 - Follow-up rendering fix: the initial font-size edit corrected the New Game label but left the Continue label unchanged because the text replacement only affected the first match. Corrected the remaining call; the CI guard now checks both.
+
+
+## 2026-12-06 — Selectable survivor perks
+- Every level-up now awards a perk point and pauses normal input until the player chooses one of three touch/keyboard-selectable traits.
+- Scavenger adds scrap when looting scrap caches; Quiet reduces firearm/melee noise; Medic increases first-aid healing by 10 per rank.
+- Added a responsive perk-selection overlay and 1/2/3 keyboard shortcuts. Multiple level-ups queue multiple choices.
+- Save schema 9 stores selected perks and pending perk points; old saves initialize all perks at zero.
+- Smoke tests cover perk-point award, selection, medic healing, scavenger loot bonus, save/load and new-game reset.
+- Validation is pending for this commit.
