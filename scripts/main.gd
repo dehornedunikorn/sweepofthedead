@@ -8,6 +8,7 @@ const MAP_H := 12
 const TILE_W := 64.0
 const TILE_H := 32.0
 const SAVE_PATH := "user://bunker_survival_save.json"
+const ART_ATLAS: Texture2D = preload("res://assets/bunker_atlas.png")
 
 enum Tile { FLOOR, WALL, RUBBLE, LOOT, EXIT }
 enum Mode { EXPEDITION, BUNKER, DIRECTORY }
@@ -35,6 +36,10 @@ var pointer_last := Vector2.ZERO
 var moved_pointer := false
 var rng := RandomNumberGenerator.new()
 var selected_bunker_room := 0
+var bunker_player := Vector2i(3,8)
+var bunker_tiles: Array = []
+const BUNKER_ROOM_POSITIONS := [Vector2i(4,3),Vector2i(8,3),Vector2i(12,3),Vector2i(5,8),Vector2i(11,8)]
+var game_over := false
 var bunker_systems := {
 	"power": {"name":"Energiarendszer", "condition":82.0, "level":1, "room":"Gepeszet"},
 	"water": {"name":"Vizkezeles", "condition":76.0, "level":1, "room":"Vizmu"},
@@ -58,6 +63,7 @@ func _ready() -> void:
 	rng.randomize()
 	camera_offset = Vector2(get_viewport_rect().size.x * 0.5 - 190.0, 105.0)
 	_build_map()
+	_build_bunker_map()
 	queue_redraw()
 
 func _build_map() -> void:
@@ -79,6 +85,18 @@ func _build_map() -> void:
 	tiles[10][13] = Tile.EXIT
 	loot = {"6,8":{"scrap":2}, "12,2":{"ammo":3}}
 	zombies = [Vector2i(10, 2), Vector2i(12, 9), Vector2i(3, 3)]
+
+func _build_bunker_map() -> void:
+	bunker_tiles.clear()
+	for y in range(MAP_H):
+		var row: Array = []
+		for x in range(MAP_W):
+			var wall := x < 1 or y < 1 or x >= MAP_W-1 or y >= MAP_H-1
+			if x == 7 and y >= 2 and y <= 5 and y != 4: wall = true
+			if x == 9 and y >= 6 and y <= 9 and y != 8: wall = true
+			row.append(Tile.WALL if wall else Tile.FLOOR)
+		bunker_tiles.append(row)
+	bunker_player = Vector2i(3,8)
 
 func _apply_location_layout(location_index: int) -> void:
 	for y in range(MAP_H):
@@ -160,7 +178,7 @@ func _draw_expedition() -> void:
 			elif tile_type == Tile.RUBBLE:
 				draw_circle(center, 5*zoom_level, Color("9a8668"))
 			elif tile_type == Tile.LOOT and loot.has(_key(cell)):
-				draw_rect(Rect2(center + Vector2(-6,-9)*zoom_level, Vector2(12,9)*zoom_level), Color("c49a52"))
+				draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-18,-31)*zoom_level,Vector2(36,36)*zoom_level),Rect2(256,0,128,128))
 			elif tile_type == Tile.EXIT:
 				draw_circle(center, 6*zoom_level, Color("8ac49b"))
 	for z in zombies:
@@ -169,41 +187,82 @@ func _draw_expedition() -> void:
 
 func _draw_actor(cell: Vector2i, color: Color, mark: String) -> void:
 	var p := _cell_to_screen(cell)
-	draw_circle(p + Vector2(0, -5*zoom_level), 9*zoom_level, color)
-	draw_circle(p + Vector2(0, -5*zoom_level), 3*zoom_level, Color("211f1b"))
-	draw_string(ThemeDB.fallback_font, p + Vector2(-4, -19*zoom_level), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.WHITE)
+	var source := Rect2(0,0,128,128) if mark == "P" else Rect2(128,0,128,128)
+	draw_texture_rect_region(ART_ATLAS,Rect2(p+Vector2(-29,-57)*zoom_level,Vector2(58,66)*zoom_level),source)
 
 func _draw_bunker() -> void:
 	var size := get_viewport_rect().size
-	draw_rect(Rect2(24, 94, size.x-48, size.y-174), Color("252e2b"))
-	draw_rect(Rect2(38, 108, size.x-76, size.y-202), Color("38423a"))
-	draw_string(ThemeDB.fallback_font, Vector2(58,137), "MENEDZSELT BUNKER  |  valassz helyiseget", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("eee5ce"))
-	var centers := [
-		Vector2(300,230), Vector2(600,230), Vector2(900,230),
-		Vector2(450,375), Vector2(750,375)
-	]
-	var room_names := ["Raktar", "Vizmu", "Gepeszet", "Lakoter", "Legtechnika"]
-	for i in range(centers.size()):
-		var c: Vector2 = centers[i]
-		var poly := PackedVector2Array([c+Vector2(0,-62),c+Vector2(82,0),c+Vector2(0,62),c+Vector2(-82,0)])
-		var active := i == selected_bunker_room
-		draw_colored_polygon(poly, Color("8a805d") if active else Color("59675a"))
-		draw_polyline(PackedVector2Array([poly[0],poly[1],poly[2],poly[3],poly[0]]), Color("e4d39c") if active else Color("a4aa91"), 3 if active else 2)
+	draw_rect(Rect2(0,78,size.x,size.y-142),Color("#202a27"))
+	for y in range(MAP_H):
+		for x in range(MAP_W):
+			if int(bunker_tiles[y][x]) == Tile.WALL: continue
+			var center := _cell_to_screen(Vector2i(x,y))
+			var poly := PackedVector2Array([center+Vector2(0,-16),center+Vector2(32,0),center+Vector2(0,16),center+Vector2(-32,0)])
+			draw_colored_polygon(poly,Color("#59665a") if (x+y)%2==0 else Color("#4b594f"))
+			draw_polyline(PackedVector2Array([poly[0],poly[1],poly[2],poly[3],poly[0]]),Color("#778273"),1.0)
+	for y in range(MAP_H):
+		for x in range(MAP_W):
+			if int(bunker_tiles[y][x]) != Tile.WALL: continue
+			var center := _cell_to_screen(Vector2i(x,y))
+			var poly := PackedVector2Array([center+Vector2(0,-17),center+Vector2(32,0),center+Vector2(0,17),center+Vector2(-32,0)])
+			draw_colored_polygon(poly,Color("#343f3b"))
+			draw_polyline(PackedVector2Array([poly[0],poly[1],poly[2],poly[3],poly[0]]),Color("#758074"),1.2)
+	for i in range(BUNKER_ROOM_POSITIONS.size()):
+		var cell: Vector2i = BUNKER_ROOM_POSITIONS[i]
+		var center := _cell_to_screen(cell)
+		var src := Rect2(384,128,128,128)
+		match i:
+			1: src = Rect2(256,128,128,128)
+			2: src = Rect2(128,128,128,128)
+			3: src = Rect2(256,256,128,128)
+			4: src = Rect2(128,256,128,128)
+		draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-42,-60),Vector2(84,84)),src)
 		var system: Dictionary = bunker_systems[BUNKER_ROOM_KEYS[i]]
-		draw_string(ThemeDB.fallback_font, c+Vector2(-42,5), room_names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("f0e9d4"))
-		draw_string(ThemeDB.fallback_font, c+Vector2(-28,25), str(int(system["condition"]))+"%  L"+str(system["level"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("d6d0b8"))
+		var bar_color := Color("#91b47c") if float(system["condition"]) > 60.0 else (Color("#d4a34d") if float(system["condition"]) > 30.0 else Color("#b95b4d"))
+		draw_rect(Rect2(center.x-30,center.y+22,60,6),Color("#202724"))
+		draw_rect(Rect2(center.x-30,center.y+22,60*float(system["condition"])/100.0,6),bar_color)
+		if i == selected_bunker_room:
+			draw_arc(center,49,0,TAU,48,Color("#e5d59b"),2.0)
+	_draw_actor(bunker_player,Color("#d2c28b"),"P")
+	draw_rect(Rect2(26,94,size.x-52,44),Color("#202724"))
+	draw_string(ThemeDB.fallback_font,Vector2(48,123),"BUNKER  /  Kattints a gepekre vagy a padlora a mozgasahoz",HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("#eee5ce"))
 	var selected_key: String = BUNKER_ROOM_KEYS[selected_bunker_room]
 	var selected: Dictionary = bunker_systems[selected_key]
-	var panel_y := size.y-270
-	draw_rect(Rect2(52,panel_y,size.x-104,116),Color("202724"))
-	draw_string(ThemeDB.fallback_font,Vector2(70,panel_y+25),str(selected["name"])+"  |  allapot: "+str(int(selected["condition"]))+"%  |  fejlesztes: "+str(selected["level"])+"/3",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("f0e8ce"))
-	draw_string(ThemeDB.fallback_font,Vector2(70,panel_y+49),"Javitas: 1 alkatresz, +35% allapot     Fejlesztes: 4 alkatresz, magasabb hatekonysag",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("c4c9b8"))
-	draw_rect(Rect2(70,panel_y+65,190,34),Color("53664f"))
-	draw_rect(Rect2(278,panel_y+65,190,34),Color("76613f"))
-	draw_string(ThemeDB.fallback_font,Vector2(105,panel_y+88),"JAVITAS  [R]",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color.WHITE)
-	draw_string(ThemeDB.fallback_font,Vector2(310,panel_y+88),"FEJLESZTES  [U]",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color.WHITE)
+	var panel_y := size.y-178
+	draw_rect(Rect2(26,panel_y,size.x-52,104),Color("#202724"))
+	draw_string(ThemeDB.fallback_font,Vector2(46,panel_y+25),str(selected["name"])+"  |  Allapot: "+str(int(selected["condition"]))+"%  |  Szint: "+str(selected["level"])+"/3",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#f0e8ce"))
+	draw_string(ThemeDB.fallback_font,Vector2(46,panel_y+47),"Javitas: 1 alkatresz / +35%     Fejlesztes: 4 alkatresz / jobb hatekonysag",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#c4c9b8"))
+	draw_rect(Rect2(46,panel_y+59,180,32),Color("#53664f"))
+	draw_rect(Rect2(238,panel_y+59,180,32),Color("#76613f"))
+	draw_string(ThemeDB.fallback_font,Vector2(82,panel_y+81),"JAVITAS  [R]",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color.WHITE)
+	draw_string(ThemeDB.fallback_font,Vector2(264,panel_y+81),"FEJLESZTES  [U]",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color.WHITE)
 	var stats := "Elelem %.1f  Viz %.1f  Szaniter %.1f  Energia %.1f  Levego %.1f  Homerseklet %.1f C  Szerkezet %.0f%%  Alkatresz %d" % [bunker["food"],bunker["water"],bunker["sanitation"],bunker["power"],bunker["air"],bunker["temperature"],bunker["integrity"],inventory["scrap"]]
-	draw_string(ThemeDB.fallback_font,Vector2(58,size.y-125),stats,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("f0e8ce"))
+	draw_string(ThemeDB.fallback_font,Vector2(46,size.y-67),stats,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#eee5ce"))
+
+func _plan_bunker_move(destination: Vector2i) -> void:
+	if not _inside(destination) or int(bunker_tiles[destination.y][destination.x]) == Tile.WALL:
+		return
+	var queue: Array[Vector2i] = [bunker_player]
+	var previous: Dictionary = {bunker_player:Vector2i(-1,-1)}
+	var directions := [Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]
+	while not queue.is_empty():
+		var current: Vector2i = queue.pop_front()
+		if current == destination: break
+		for direction in directions:
+			var next: Vector2i = current+direction
+			if _inside(next) and int(bunker_tiles[next.y][next.x]) != Tile.WALL and not previous.has(next):
+				previous[next] = current
+				queue.append(next)
+	if not previous.has(destination) and destination != bunker_player:
+		message = "A helyiseg nem erheto el."
+		return
+	bunker_player = destination
+	for i in range(BUNKER_ROOM_POSITIONS.size()):
+		if abs(destination.x-BUNKER_ROOM_POSITIONS[i].x)+abs(destination.y-BUNKER_ROOM_POSITIONS[i].y) <= 1:
+			selected_bunker_room = i
+			message = str(bunker_systems[BUNKER_ROOM_KEYS[i]]["name"])+" kivalasztva."
+			break
+	queue_redraw()
 
 func _draw_directory() -> void:
 	draw_rect(Rect2(70,90,850,520), Color("d6c9a6"))
@@ -369,17 +428,12 @@ func _handle_tap(pos: Vector2) -> void:
 		if idx >= 0 and idx < LOCATIONS.size(): selected_location = idx
 		elif pos.y > 500: _start_expedition()
 	elif mode == Mode.BUNKER:
-		var centers := [Vector2(300,230),Vector2(600,230),Vector2(900,230),Vector2(450,375),Vector2(750,375)]
-		for i in range(centers.size()):
-			if pos.distance_to(centers[i]) < 88:
-				selected_bunker_room = i
-				message = str(bunker_systems[BUNKER_ROOM_KEYS[i]]["name"])+" kivalasztva."
-				queue_redraw()
-				return
-		var panel_y := get_viewport_rect().size.y-270
-		if pos.y >= panel_y+65 and pos.y <= panel_y+99:
-			if pos.x >= 70 and pos.x <= 260: _repair_selected_system()
-			elif pos.x >= 278 and pos.x <= 468: _upgrade_selected_system()
+		var panel_y := get_viewport_rect().size.y-178
+		if pos.y >= panel_y+59 and pos.y <= panel_y+93:
+			if pos.x >= 46 and pos.x <= 226: _repair_selected_system()
+			elif pos.x >= 238 and pos.x <= 418: _upgrade_selected_system()
+		elif pos.y > 140 and pos.y < panel_y-5:
+			_plan_bunker_move(_screen_to_cell(pos))
 	elif mode == Mode.EXPEDITION and pos.y > 78 and pos.y < get_viewport_rect().size.y-124:
 		var target := _screen_to_cell(pos)
 		if zombies.has(target) and _adjacent(player,target): _attack_target(target)
@@ -696,7 +750,7 @@ func _set_zoom(next_zoom: float, pointer: Vector2) -> void:
 	queue_redraw()
 
 func _save_game() -> void:
-	var data := {"player":[player.x,player.y],"zombies":[],"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
+	var data := {"player":[player.x,player.y],"bunker_player":[bunker_player.x,bunker_player.y],"zombies":[],"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
 	for z in zombies: data["zombies"].append([z.x,z.y])
 	var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
 	if file:
@@ -720,6 +774,8 @@ func _load_game() -> void:
 	var data: Dictionary = parsed
 	if data.has("player") and data["player"] is Array and data["player"].size() == 2:
 		player = Vector2i(int(data["player"][0]),int(data["player"][1]))
+	if data.has("bunker_player") and data["bunker_player"] is Array and data["bunker_player"].size() == 2:
+		bunker_player = Vector2i(int(data["bunker_player"][0]),int(data["bunker_player"][1]))
 	if data.has("zombies") and data["zombies"] is Array:
 		zombies.clear()
 		for z in data["zombies"]:
