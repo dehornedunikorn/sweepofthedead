@@ -31,29 +31,27 @@ A single-player zombie-apocalypse survival game. Development is handled by the a
 ## Current prototype coverage
 | System | Prototype implementation |
 |---|---|
-| Isometric rendering/camera | Basic tile rendering, pan and zoom |
-| Map and objects | Static tile map, walls, rubble, loot and exit |
+| Isometric rendering/camera | Textured isometric floor/wall tiles, sprite atlas, pan and zoom |
+| Map and objects | Seven destination layouts, textured walls/rubble/loot/exit, location-specific caches |
 | Movement | Keyboard movement and BFS click-to-move |
 | Controls | Keyboard, mouse and touch toolbar for navigation, stealth, combat, loot, end-turn and save/load |
-| Zombie AI | Basic detection, pursuit and attack |
+| Zombie AI | Three threat archetypes with distinct detection, health and damage; basic pursuit and attack |
 | Stealth | Crouch and noise-based detection threshold |
-| Combat | Action points and one-shot ammo-based attacks |
+| Combat | Action points, line-of-sight ranged attacks, ammo, armored targets and first aid |
 | Loot/inventory | Destination-specific caches, scrap, medicine, food, water, ammunition and electronics |
 | Save/load | JSON save and load in user data |
-| Bunker | Selectable isometric room zones, system condition/levels, repair and upgrade actions, resource simulation with distinct storage, water, sanitation, air and power efficiency |
-| Expedition loop | Seven destination types, distinct obstacle layouts/cache positions, touch-accessible directory launch and extraction |
-| Release | Not started; no exports or device tests |
+| Bunker | Walkable isometric floor plan, five machine/furniture stations with original raster sprites, room selection, subsystem condition/levels, repair and upgrade actions, food/water/sanitation/air/power/temperature simulation |
+| Expedition loop | Main menu, tutorial entry, seven destinations, distinct obstacle layouts/cache positions, one-cache mission objective, extraction and failure recovery |
+| Release | Windows/Linux/Android export presets and desktop CI pipeline added; no confirmed packaged release or device tests yet |
 
 ## Remaining work
-- Validate and fix the project in a real Godot 4 runtime.
-- Replace temporary geometry with approved, licensed raster art.
-- Improve animation, collision, path preview and tactical map readability.
-- Add line-of-sight, cover, varied zombie types, combat feedback and balancing.
-- Convert selectable bunker room zones into genuinely walkable isometric rooms with clickable machines and detailed per-machine interfaces.
+- Complete visual pass: coherent lighting, animation, impact feedback, additional environment/character sprites and UI polish.
+- Improve collision/path preview, cover and zombie navigation; add more tactical encounter variety.
+- Expand machine-specific bunker interfaces, construction and more detailed repair/failure events.
 - Add working water/sanitation, temperature, equipment failures, upgrades and room construction.
 - Add more location-specific layouts, deeper loot tables, mission objectives and progression.
 - Build robust UI for phone and desktop, accessibility and settings.
-- Implement Android and PC export presets, test builds and device testing.
+- Finish and verify Windows/Linux exports; configure Android SDK/JDK/signing and produce an APK; run target-device testing.
 
 ## Acceptance standard
 A milestone is not complete merely because code exists. It must be reviewed and, where possible, run in Godot and tested on target hardware. Never invent test results or completion percentages.
