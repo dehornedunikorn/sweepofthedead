@@ -1010,7 +1010,8 @@ func _interact() -> void:
 				tiles[y][x] = Tile.FLOOR
 				message = "Zsakmany felveve. Kuldetescél: "+mission_target_item+" "+str(maxi(0,int(inventory.get(mission_target_item,0))-mission_start_amount))+"/"+str(mission_target_amount)+"."
 				message += " +5 TP."
-				if gained_level: message += " Szintlepes! Max eletero: "+str(max_health)+"."				noise_level += 0.5
+				if gained_level: message += " Szintlepes! Max eletero: "+str(max_health)+"."
+				noise_level += 0.5
 				ap -= 1
 				if ap <= 0: _zombie_phase()
 				queue_redraw()
