@@ -226,9 +226,13 @@ func _draw_expedition() -> void:
 			elif tile_type == Tile.RUBBLE:
 				draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-26,-42)*zoom_level,Vector2(52,52)*zoom_level),Rect2(64,192,64,64))
 			elif tile_type == Tile.LOOT and loot.has(_key(cell)):
+				draw_circle(center+Vector2(0,-8)*zoom_level,24*zoom_level,Color(0.95,0.72,0.34,0.12))
 				draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-22,-42)*zoom_level,Vector2(44,44)*zoom_level),Rect2(128,0,64,64))
 			elif tile_type == Tile.EXIT:
 				draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-28,-48)*zoom_level,Vector2(56,56)*zoom_level),Rect2(192,192,64,64))
+	var light_center := _cell_to_screen(player)+Vector2(0,-12)*zoom_level
+	draw_circle(light_center,150*zoom_level,Color(0.93,0.82,0.58,0.035))
+	draw_circle(light_center,82*zoom_level,Color(0.93,0.82,0.58,0.045))
 	for z in zombies:
 		_draw_actor(z,Color("#a64e43"),"Z")
 	_draw_actor(player,Color("#d2c28b"),"P")
@@ -242,7 +246,12 @@ func _draw_actor(cell: Vector2i, color: Color, mark: String) -> void:
 	var source := Rect2(0,0,64,64) if mark == "P" else Rect2(64,0,64,64)
 	var kind := int(zombie_kind.get(_key(cell),0))
 	var tint := Color.WHITE if mark == "P" else (Color("#bd7650") if kind == 2 else (Color("#a8b88b") if kind == 1 else Color("#87977e")))
-	draw_texture_rect_region(ART_ATLAS,Rect2(p+Vector2(-29,-57)*zoom_level,Vector2(58,66)*zoom_level),source,tint)
+	var bob := sin(float(Time.get_ticks_msec())*0.004+float(cell.x))*1.3
+	draw_ellipse_placeholder(p+Vector2(0,2),Vector2(13,5),Color(0.0,0.0,0.0,0.30))
+	draw_texture_rect_region(ART_ATLAS,Rect2(p+Vector2(-29,-57+bob)*zoom_level,Vector2(58,66)*zoom_level),source,tint)
+	if mark == "Z" and kind == 2:
+		draw_rect(Rect2(p.x-16,p.y-63,32,4),Color("#252a25"))
+		draw_rect(Rect2(p.x-16,p.y-63,32.0*float(zombie_hp.get(_key(cell),1))/3.0,4),Color("#c46b50"))
 
 func _draw_bunker() -> void:
 	var size := get_viewport_rect().size
@@ -268,6 +277,7 @@ func _draw_bunker() -> void:
 			2: src = Rect2(64,64,64,64)
 			3: src = Rect2(128,128,64,64)
 			4: src = Rect2(64,128,64,64)
+		draw_circle(center+Vector2(0,-4),48,Color(0.83,0.76,0.55,0.055))
 		draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-42,-60),Vector2(84,84)),src)
 		var system: Dictionary = bunker_systems[BUNKER_ROOM_KEYS[i]]
 		var bar_color := Color("#91b47c") if float(system["condition"]) > 60.0 else (Color("#d4a34d") if float(system["condition"]) > 30.0 else Color("#b95b4d"))
@@ -818,7 +828,7 @@ func _extract_expedition() -> void:
 func _process(delta: float) -> void:
 	if mode == Mode.BUNKER:
 		_advance_bunker_time(delta)
-		queue_redraw()
+	queue_redraw()
 
 func _advance_bunker_time(delta: float) -> void:
 	var power_system: Dictionary = bunker_systems["power"]
