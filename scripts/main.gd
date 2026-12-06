@@ -738,6 +738,27 @@ func _end_turn() -> void:
 	_zombie_phase()
 	queue_redraw()
 
+func _next_zombie_step(start: Vector2i) -> Vector2i:
+	var queue: Array[Vector2i] = [start]
+	var previous: Dictionary = {start:Vector2i(-1,-1)}
+	var goal := Vector2i(-1,-1)
+	var directions: Array[Vector2i] = [Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]
+	while not queue.is_empty():
+		var current: Vector2i = queue.pop_front()
+		if _adjacent(current,player):
+			goal = current
+			break
+		for direction in directions:
+			var next: Vector2i = current+direction
+			if _inside(next) and next != player and int(tiles[next.y][next.x]) == Tile.FLOOR and not zombies.has(next) and not previous.has(next):
+				previous[next] = current
+				queue.append(next)
+	if goal == Vector2i(-1,-1) or goal == start: return start
+	var cursor: Vector2i = goal
+	while previous[cursor] != start:
+		cursor = previous[cursor]
+	return cursor
+
 func _zombie_phase() -> void:
 	turn_number += 1
 	_advance_bunker_time(60.0)
@@ -753,20 +774,17 @@ func _zombie_phase() -> void:
 			health -= damage
 			message = "A zombi megutott! -"+str(damage)+" eletero. Maradek: "+str(health)
 			continue
-		var dx := signi(player.x-z.x)
-		var dy := signi(player.y-z.y)
-		var options := [Vector2i(dx,0),Vector2i(0,dy)]
-		options.shuffle()
-		for step in options:
-			if step == Vector2i.ZERO: continue
-			var next: Vector2i = z+step
-			if _inside(next) and int(tiles[next.y][next.x]) == Tile.FLOOR and not zombies.has(next) and next != player:
-				zombie_hp[_key(next)] = int(zombie_hp.get(_key(z),1))
-				zombie_kind[_key(next)] = kind
-				zombie_hp.erase(_key(z))
-				zombie_kind.erase(_key(z))
-				zombies[i] = next
-				break
+		var move_count := 2 if kind == 1 else 1
+		for move_index in range(move_count):
+			var current: Vector2i = zombies[i]
+			if _adjacent(current,player): break
+			var next: Vector2i = _next_zombie_step(current)
+			if next == current: break
+			zombie_hp[_key(next)] = int(zombie_hp.get(_key(current),1))
+			zombie_kind[_key(next)] = int(zombie_kind.get(_key(current),0))
+			zombie_hp.erase(_key(current))
+			zombie_kind.erase(_key(current))
+			zombies[i] = next
 		var moved_kind := int(zombie_kind.get(_key(zombies[i]),0))
 		if _adjacent(zombies[i],player):
 			var damage := 14 if moved_kind == 2 else (6 if moved_kind == 1 else 8)
