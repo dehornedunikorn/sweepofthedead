@@ -589,10 +589,12 @@ func _handle_tap(pos: Vector2) -> void:
 		return
 	if mode == Mode.BUNKER and craft_menu_open:
 		var craft_panel := _crafting_menu_rect()
-		var ammo_button := Rect2(craft_panel.position+Vector2(16,50),Vector2(craft_panel.size.x-32,48))
-		var medicine_button := Rect2(craft_panel.position+Vector2(16,106),Vector2(craft_panel.size.x-32,48))
+		var ammo_button := Rect2(craft_panel.position+Vector2(16,48),Vector2(craft_panel.size.x-32,42))
+		var medicine_button := Rect2(craft_panel.position+Vector2(16,96),Vector2(craft_panel.size.x-32,42))
+		var water_button := Rect2(craft_panel.position+Vector2(16,144),Vector2(craft_panel.size.x-32,42))
 		if ammo_button.has_point(pos): _craft_ammunition()
 		elif medicine_button.has_point(pos): _craft_medicine()
+		elif water_button.has_point(pos): _craft_water_filter()
 		craft_menu_open = false
 		queue_redraw()
 		return
@@ -1047,7 +1049,7 @@ func _advance_bunker_time(delta: float) -> void:
 func _crafting_menu_rect() -> Rect2:
 	var size := get_viewport_rect().size
 	var width := minf(340.0,size.x-32.0)
-	var height := 190.0
+	var height := 244.0
 	return Rect2((size.x-width)*0.5,(size.y-height)*0.5,width,height)
 
 func _draw_crafting_menu() -> void:
@@ -1057,12 +1059,15 @@ func _draw_crafting_menu() -> void:
 	draw_rect(panel,Color("#d6c9a6"))
 	draw_rect(Rect2(panel.position+Vector2(8,8),panel.size-Vector2(16,16)),Color("#eee5cb"))
 	draw_string(ThemeDB.fallback_font,panel.position+Vector2(22,34),"GEPESZET / GYARTAS",HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("#493d2d"))
-	var ammo_button := Rect2(panel.position+Vector2(16,50),Vector2(panel.size.x-32,48))
-	var medicine_button := Rect2(panel.position+Vector2(16,106),Vector2(panel.size.x-32,48))
+	var ammo_button := Rect2(panel.position+Vector2(16,48),Vector2(panel.size.x-32,42))
+	var medicine_button := Rect2(panel.position+Vector2(16,96),Vector2(panel.size.x-32,42))
+	var water_button := Rect2(panel.position+Vector2(16,144),Vector2(panel.size.x-32,42))
 	draw_rect(ammo_button,Color("#53664f"))
 	draw_rect(medicine_button,Color("#665a43"))
-	draw_string(ThemeDB.fallback_font,ammo_button.position+Vector2(12,30),"3 LOSZER  /  2 ALKATRESZ",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color.WHITE)
-	draw_string(ThemeDB.fallback_font,medicine_button.position+Vector2(12,30),"1 GYOGYSZER  /  3 ALK + 1 ELEKTRONIKA",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color.WHITE)
+	draw_rect(water_button,Color("#496477"))
+	draw_string(ThemeDB.fallback_font,ammo_button.position+Vector2(12,27),"3 LOSZER  /  2 ALKATRESZ  [GEPESZET]",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color.WHITE)
+	draw_string(ThemeDB.fallback_font,medicine_button.position+Vector2(12,27),"1 GYOGYSZER  /  3 ALK + 1 ELEKTRONIKA",HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color.WHITE)
+	draw_string(ThemeDB.fallback_font,water_button.position+Vector2(12,27),"VIZSZURO  /  2 ALK + 1 ELEKTRONIKA [VIZMU]",HORIZONTAL_ALIGNMENT_LEFT,-1,9,Color.WHITE)
 
 func _craft_medicine() -> void:
 	if mode != Mode.BUNKER: return
@@ -1076,6 +1081,24 @@ func _craft_medicine() -> void:
 	inventory["electronics"] -= 1
 	inventory["medicine"] = int(inventory.get("medicine",0))+1
 	message = "1 elsosegelycsomag elkeszult a gepeszetben."
+	queue_redraw()
+
+func _craft_water_filter() -> void:
+	if mode != Mode.BUNKER: return
+	if selected_bunker_room != 1:
+		message = "Vizszuro csak a vizmu helyisegben szerelheto ossze."
+		return
+	if int(inventory["scrap"]) < 2 or int(inventory["electronics"]) < 1:
+		message = "Vizhazhoz 2 alkatresz es 1 elektronika szukseges."
+		return
+	inventory["scrap"] -= 2
+	inventory["electronics"] -= 1
+	bunker["water"] = minf(100.0,float(bunker["water"])+20.0)
+	var water_system: Dictionary = bunker_systems["water"]
+	water_system["condition"] = minf(100.0,float(water_system["condition"])+15.0)
+	water_system["failed"] = false
+	bunker_systems["water"] = water_system
+	message = "Vizszuro modul beepitve. +20 viz, a vizkezeles allapota javult."
 	queue_redraw()
 
 func _craft_ammunition() -> void:

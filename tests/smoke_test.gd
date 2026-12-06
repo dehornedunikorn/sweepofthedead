@@ -120,6 +120,24 @@ func _run_smoke_tests() -> void:
 	game.call("_craft_medicine")
 	assert(int(craft_inventory["scrap"]) == 3 and int(craft_inventory["electronics"]) == 1, "Medical crafting must be blocked outside the engineering room")
 
+	print("SMOKE: water filter crafting")
+	game.set("selected_bunker_room",1)
+	craft_inventory["scrap"] = 2
+	craft_inventory["electronics"] = 1
+	bunker_state = game.get("bunker")
+	bunker_state["water"] = 40.0
+	var water_systems: Dictionary = game.get("bunker_systems")
+	water_systems["water"]["condition"] = 50.0
+	water_systems["water"]["failed"] = true
+	game.call("_craft_water_filter")
+	assert(int(craft_inventory["scrap"]) == 0 and int(craft_inventory["electronics"]) == 0, "Water filter crafting must consume the required parts")
+	assert(int(bunker_state["water"]) == 60 and int(water_systems["water"]["condition"]) == 65 and not bool(water_systems["water"]["failed"]), "Water filter crafting must restore water and repair the treatment system")
+	craft_inventory["scrap"] = 2
+	craft_inventory["electronics"] = 1
+	game.set("selected_bunker_room",0)
+	game.call("_craft_water_filter")
+	assert(int(craft_inventory["scrap"]) == 2 and int(craft_inventory["electronics"]) == 1, "Water filter crafting must be blocked outside the water room")
+
 	print("SMOKE: upgrade and save")
 	var inventory: Dictionary = game.get("inventory")
 	inventory["scrap"] = 10

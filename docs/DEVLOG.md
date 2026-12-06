@@ -219,3 +219,10 @@
 - Restricted all keyboard and pointer input while the bunker failure screen is active; only Enter or the restart button can begin a new run.
 - Made the failure panel and restart button responsive to narrow phone widths instead of assuming a desktop-sized viewport.
 - Validation is pending for this commit.
+
+
+## 2026-12-06 — Water-treatment crafting recipe
+- Expanded the bunker workbench menu with a water-filter module recipe available at the water-treatment station.
+- The recipe consumes 2 scrap and 1 electronics, restores 20 bunker water, repairs water-treatment condition by 15 points and clears a failed state.
+- Added smoke coverage for exact resource consumption, water/system recovery and blocking the recipe outside the water room.
+- Validation is pending for this commit.

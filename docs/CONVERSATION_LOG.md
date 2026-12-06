@@ -125,3 +125,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Fixed the bunker failure lifecycle: game over now displays a restart screen, pauses further simulation, supports touch/keyboard restart and persists in save schema 7. Smoke coverage verifies save/load and new-game reset.
 
 - Hardened the game-over state: gameplay inputs are blocked until restart, and the failure panel/button adapt to narrow mobile viewports.
+
+- Added a third bunker workbench recipe: a water-filter module built at the water-treatment station for 2 scrap + 1 electronics. It restores 20 water, repairs 15 condition and clears a failed water system; smoke tests cover costs and room restrictions.

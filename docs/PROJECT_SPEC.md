@@ -114,3 +114,5 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 - Failure flow: critical bunker conditions can trigger a dedicated game-over screen. Simulation pauses at failure; restart is available by touch or keyboard. Save schema 7 preserves the terminal state.
 
 - The terminal failure screen blocks gameplay input and scales its panel/button to narrow phone viewports.
+
+- Water treatment crafting: a filter module can be assembled in the water room for 2 scrap and 1 electronics, restoring 20 water and 15 subsystem condition while clearing a failure state.
