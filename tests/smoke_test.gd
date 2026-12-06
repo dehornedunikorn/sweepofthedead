@@ -23,7 +23,9 @@ func _run_smoke_tests() -> void:
 
 	print("SMOKE: objective gate")
 	game.call("_extract_expedition")
-	assert(int(game.get("mode")) == 1, "Extraction must be blocked before the loot objective")
+	assert(int(game.get("mode")) == 1, "Extraction must be blocked before the location objective")
+	var mission_inventory: Dictionary = game.get("inventory")
+	mission_inventory["medicine"] = 1
 	game.set("mission_loot_count", 1)
 	game.call("_extract_expedition")
 	assert(int(game.get("mode")) == 2, "Extraction should return to bunker after objective completion")
