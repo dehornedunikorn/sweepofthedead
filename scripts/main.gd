@@ -798,7 +798,7 @@ func _plan_move(destination: Vector2i) -> void:
 			break
 		player = next_cell
 		ap -= 1
-		noise_level += 0.2 if is_crouching else 1.0
+		noise_level += (0.2 if is_crouching else 1.0)*CombatRules.noise_multiplier(int(survivor_perks.get("quiet",0)))
 		steps_taken += 1
 	if int(tiles[player.y][player.x]) == Tile.LOOT:
 		message = "Zsakmany a kozelben. Nyomj E-t."

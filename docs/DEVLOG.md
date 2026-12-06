@@ -283,3 +283,5 @@
 - Centralized the rank-to-noise multiplier in CombatRules with a 35% minimum noise floor to avoid making the survivor completely silent at high ranks.
 - Added deterministic smoke coverage for scaling and the minimum floor.
 - Validation and fresh desktop/Android exports are pending for this code update.
+
+- Follow-up: applied the Quiet multiplier to the direct one-step movement path as well as the multi-tile pathfinding movement, keeping both control methods consistent.
