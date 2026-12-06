@@ -183,7 +183,8 @@ func _draw_expedition() -> void:
 func _draw_actor(cell: Vector2i, color: Color, mark: String) -> void:
 	var p := _cell_to_screen(cell)
 	var source := Rect2(0,0,128,128) if mark == "P" else Rect2(128,0,128,128)
-	draw_texture_rect_region(ART_ATLAS,Rect2(p+Vector2(-29,-57)*zoom_level,Vector2(58,66)*zoom_level),source)
+	var tint := Color.WHITE if mark == "P" else (Color("#bd7650") if int(zombie_hp.get(_key(cell),1)) > 1 else Color("#a2b18c"))
+	draw_texture_rect_region(ART_ATLAS,Rect2(p+Vector2(-29,-57)*zoom_level,Vector2(58,66)*zoom_level),source,tint)
 
 func _draw_bunker() -> void:
 	var size := get_viewport_rect().size
@@ -199,9 +200,7 @@ func _draw_bunker() -> void:
 		for x in range(MAP_W):
 			if int(bunker_tiles[y][x]) != Tile.WALL: continue
 			var center := _cell_to_screen(Vector2i(x,y))
-			var poly := PackedVector2Array([center+Vector2(0,-17),center+Vector2(32,0),center+Vector2(0,17),center+Vector2(-32,0)])
-			draw_colored_polygon(poly,Color("#343f3b"))
-			draw_polyline(PackedVector2Array([poly[0],poly[1],poly[2],poly[3],poly[0]]),Color("#758074"),1.2)
+			draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-32,-52),Vector2(64,64)),Rect2(0,128,128,128))
 	for i in range(BUNKER_ROOM_POSITIONS.size()):
 		var cell: Vector2i = BUNKER_ROOM_POSITIONS[i]
 		var center := _cell_to_screen(cell)
@@ -231,8 +230,6 @@ func _draw_bunker() -> void:
 	draw_rect(Rect2(238,panel_y+59,180,32),Color("#76613f"))
 	draw_string(ThemeDB.fallback_font,Vector2(82,panel_y+81),"JAVITAS  [R]",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color.WHITE)
 	draw_string(ThemeDB.fallback_font,Vector2(264,panel_y+81),"FEJLESZTES  [U]",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color.WHITE)
-	var stats := "Elelem %.1f  Viz %.1f  Szaniter %.1f  Energia %.1f  Levego %.1f  Homerseklet %.1f C  Szerkezet %.0f%%  Alkatresz %d" % [bunker["food"],bunker["water"],bunker["sanitation"],bunker["power"],bunker["air"],bunker["temperature"],bunker["integrity"],inventory["scrap"]]
-	draw_string(ThemeDB.fallback_font,Vector2(46,size.y-67),stats,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#eee5ce"))
 
 func _plan_bunker_move(destination: Vector2i) -> void:
 	if not _inside(destination) or int(bunker_tiles[destination.y][destination.x]) == Tile.WALL:
@@ -286,9 +283,10 @@ func _draw_hud() -> void:
 	if mode == Mode.BUNKER:
 		status += "   Elelem: "+str(snappedf(bunker["food"],0.1))+"   Viz: "+str(snappedf(bunker["water"],0.1))+"   Energia: "+str(snappedf(bunker["power"],0.1))+"   Levego: "+str(snappedf(bunker["air"],0.1))
 	else:
-		status += "   Lopakodas: "+("BE" if is_crouching else "KI")+"   Elelem: "+str(inventory["food"])+"   Viz: "+str(inventory["water"])+"   Alkatresz: "+str(inventory["scrap"])+"   Elektronika: "+str(inventory["electronics"])+"   Loszer: "+str(inventory["ammo"])
+		status += "   Lopakodas: "+("BE" if is_crouching else "KI")+"   Elelem: "+str(inventory["food"])+"   Viz: "+str(inventory["water"])+"   Gyogyszer: "+str(inventory["medicine"])+"   Alkatresz: "+str(inventory["scrap"])+"   Elektronika: "+str(inventory["electronics"])+"   Loszer: "+str(inventory["ammo"])+"   Zsakmany: "+str(mission_loot_count)+"/"+str(MISSION_LOOT_TARGET)
 	draw_string(ThemeDB.fallback_font,Vector2(22,57),status,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#c4c9b8"))
-	draw_string(ThemeDB.fallback_font,Vector2(22,size.y-94),message,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#e1d7b8"))
+	var message_y := size.y-190 if mode == Mode.BUNKER else size.y-94
+	draw_string(ThemeDB.fallback_font,Vector2(22,message_y),message,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#e1d7b8"))
 	draw_rect(Rect2(0,size.y-72,size.x,72),Color(0.055,0.07,0.065,0.99))
 	var labels := ["KULVILAG","BUNKER","HELY","LOPAKODAS","TAMADAS","ZSÁKMÁNY","VARAKOZAS","MENTES","BETOLTES","GYOGYITAS"]
 	var total_width := minf(size.x-20,800.0)
@@ -670,6 +668,7 @@ func _interact() -> void:
 	message = "Nincs felveheto zsakmany a kozelben."
 
 func _start_expedition() -> void:
+	selected_location = clampi(selected_location,0,LOCATIONS.size()-1)
 	var loc: Dictionary = LOCATIONS[selected_location]
 	_build_map()
 	_apply_location_layout(selected_location)
@@ -700,6 +699,9 @@ func _start_expedition() -> void:
 	queue_redraw()
 
 func _extract_expedition() -> void:
+	if mission_loot_count < MISSION_LOOT_TARGET:
+		message = "A kuldetes celja meg nincs teljesitve: szerezz legalabb 1 zsakmanycsomagot!"
+		return
 	mode = Mode.BUNKER
 	planned_path.clear()
 	bunker["food"] = minf(100.0,float(bunker["food"])+float(inventory["food"])*2.0)
