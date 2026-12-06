@@ -67,14 +67,12 @@ jobs:
           mkdir -p /tmp/godot_export_templates
           unzip -q /tmp/godot_export_templates.tpz -d /tmp/godot_export_templates
           cp /tmp/godot_export_templates/templates/* "$HOME/.local/share/godot/export_templates/4.3.stable/"
-      - name: Import project and install Android build template
-        run: |
-          godot --headless --editor --path . --quit
-          godot --headless --editor --path . --install-android-build-template --quit
+      - name: Import project
+        run: godot --headless --editor --path . --quit
       - name: Export Android APK
         run: |
           mkdir -p build/android
-          godot --headless --path . --export-debug "Android" build/android/BunkerSurvival.apk
+          godot --headless --path . --install-android-build-template --export-debug "Android" build/android/BunkerSurvival.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Bunker-Survival-Android-APK
