@@ -189,6 +189,7 @@ func _draw_menu() -> void:
 	draw_rect(Rect2(button_x,continue_y,button_width,48),Color("#9aa58f"),false,2.0)
 	draw_string(ThemeDB.fallback_font,Vector2(button_x,continue_y+31),"FOLYTATAS",HORIZONTAL_ALIGNMENT_CENTER,button_width,-1,Color.WHITE)
 	draw_string(ThemeDB.fallback_font,Vector2(0,size.y-20),"IZOMETRIKUS TULELOJATEK  |  EGYEDUL A VILAG ELLEN",HORIZONTAL_ALIGNMENT_CENTER,size.x,11,Color("#8d998d"))
+	draw_string(ThemeDB.fallback_font,Vector2(0,size.y-4),message,HORIZONTAL_ALIGNMENT_CENTER,size.x,10,Color("#c1b18d"))
 
 func _new_game() -> void:
 	inventory = {"food":2,"water":2,"scrap":0,"medicine":0,"electronics":0,"ammo":5}
@@ -453,7 +454,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_ENTER, KEY_KP_ENTER:
 				if mode == Mode.MENU: _new_game()
 				elif mode == Mode.DIRECTORY: _start_expedition()
-			KEY_ESCAPE: mode = Mode.EXPEDITION
+			KEY_ESCAPE:
+				if mode == Mode.DIRECTORY: mode = Mode.BUNKER
+				elif mode == Mode.BUNKER: mode = Mode.MENU
+				else: message = "A kuldetes megszakitasahoz hasznald a kijaratot."
 			KEY_F5: _save_game()
 			KEY_F9: _load_game()
 		queue_redraw()
