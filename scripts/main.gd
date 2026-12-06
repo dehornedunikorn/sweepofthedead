@@ -315,7 +315,7 @@ func _plan_bunker_move(destination: Vector2i) -> void:
 		var current: Vector2i = queue.pop_front()
 		if current == destination: break
 		for direction in directions:
-			var next := current+direction
+			var next: Vector2i = current+direction
 			if _inside(next) and int(bunker_tiles[next.y][next.x]) != Tile.WALL and not previous.has(next):
 				previous[next] = current
 				queue.append(next)
