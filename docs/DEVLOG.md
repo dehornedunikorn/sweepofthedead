@@ -198,3 +198,10 @@
 - Zombie detection range, attack damage and runner movement now use the shared rules module rather than inline nested expressions.
 - Added deterministic smoke checks for range falloff, rubble cover and archetype behavior.
 - Validation is pending for this commit.
+
+
+## 2026-12-06 — Bunker floor art pass
+- Replaced the bunker room's flat polygon floor diamonds with the existing raster floor tile from the sprite atlas, retaining alternating tint for depth and readability.
+- Added room labels under each machine station so the walkable bunker map communicates the purpose of each location without opening its detail panel.
+- No new custom assets were introduced; existing raster atlas art is reused.
+- Validation is pending for this commit.

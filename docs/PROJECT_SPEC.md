@@ -106,3 +106,6 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 
 
 - Tactical combat: ranged accuracy falls with distance, is modified by infected type and decreases when rubble provides partial cover. Missed shots consume ammunition and an action point. Zombie behavior values are centralized in a testable combat-rules module.
+
+
+- Bunker presentation: the walkable floor now uses the existing raster atlas floor tile with subtle alternating tint, and machine stations display their room labels on the map.

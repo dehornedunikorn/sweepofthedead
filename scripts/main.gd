@@ -282,9 +282,8 @@ func _draw_bunker() -> void:
 		for x in range(MAP_W):
 			if int(bunker_tiles[y][x]) == Tile.WALL: continue
 			var center := _cell_to_screen(Vector2i(x,y))
-			var poly := PackedVector2Array([center+Vector2(0,-16),center+Vector2(32,0),center+Vector2(0,16),center+Vector2(-32,0)])
-			draw_colored_polygon(poly,Color("#59665a") if (x+y)%2==0 else Color("#4b594f"))
-			draw_polyline(PackedVector2Array([poly[0],poly[1],poly[2],poly[3],poly[0]]),Color("#778273"),1.0)
+			var floor_tint := Color("#d0d0bd") if (x+y)%2==0 else Color("#aeb9a7")
+			draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-32,-16),Vector2(64,32)),Rect2(192,0,64,64),floor_tint)
 	for y in range(MAP_H):
 		for x in range(MAP_W):
 			if int(bunker_tiles[y][x]) != Tile.WALL: continue
@@ -307,6 +306,7 @@ func _draw_bunker() -> void:
 		draw_rect(Rect2(center.x-30,center.y+22,60*float(system["condition"])/100.0,6),bar_color)
 		var system_status := "HIBA" if bool(system.get("failed",false)) else "UZEMEL"
 		draw_string(ThemeDB.fallback_font,center+Vector2(-28,39),system_status,HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color("#df806c") if bool(system.get("failed",false)) else Color("#b7c8a4"))
+		draw_string(ThemeDB.fallback_font,center+Vector2(-34,53),str(system.get("room","")),HORIZONTAL_ALIGNMENT_LEFT,-1,9,Color("#e2d7b8"))
 		if i == selected_bunker_room:
 			draw_arc(center,49,0,TAU,48,Color("#e5d59b"),2.0)
 	_draw_actor(bunker_player,Color("#d2c28b"),"P")
