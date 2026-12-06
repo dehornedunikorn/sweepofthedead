@@ -40,7 +40,7 @@ A single-player zombie-apocalypse survival game. Development is handled by the a
 | Combat | Action points, line-of-sight ranged attacks, ammo, armored targets, stealth/noise and first aid |
 | Loot/inventory | Destination-specific caches, scrap, medicine, food, water, ammunition and electronics |
 | Save/load | JSON save and load in user data |
-| Bunker | Walkable isometric floor plan, five machine/furniture stations with original raster sprites, subsystem condition/levels/descriptions, repairs/upgrades, structural repair, air-filter/battery service, rest and food/water/sanitation/air/power/temperature simulation |
+| Bunker | Walkable isometric floor plan, five machine/furniture stations with original raster sprites, subsystem condition/levels/descriptions, persistent repairable failure states, responsive 3×2 mobile management controls, repairs/upgrades, structural repair, air-filter/battery service, rest and food/water/sanitation/air/power/temperature simulation |
 | Expedition loop | Main menu/tutorial, seven destinations, distinct layouts/cache positions, destination-specific resource objectives, extraction and failure recovery |
 | Release | Windows and Linux exports completed successfully; Android APK workflow is being validated; no physical device test, Steam release or Play Store release yet |
 
@@ -48,7 +48,7 @@ A single-player zombie-apocalypse survival game. Development is handled by the a
 - Complete visual pass: add character walk-cycle animations, more environmental/character sprites, combat impact feedback and final UI polish.
 - Improve tactical cover and combat feedback; add more encounter variety and mission types.
 - Expand machine-specific management panels, room construction and more detailed breakdown/failure events.
-- Add working water/sanitation, temperature, equipment failures, upgrades and room construction.
+- Expand machine-specific management panels, room construction and more detailed breakdown/failure events.
 - Add more location-specific layouts, deeper loot tables, mission objectives and progression.
 - Finish robust UI for phone and desktop, accessibility, settings and balance.
 - Complete Android APK export and test on a physical device; smoke-test desktop exports on target hardware; prepare a Steam upload package.
