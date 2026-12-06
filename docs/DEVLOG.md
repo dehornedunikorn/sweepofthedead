@@ -108,3 +108,10 @@
 - Corpse drops use the same loot module as supplemental supply caches and can be collected through the existing interaction action.
 - Added deterministic smoke coverage over all three zombie archetypes, validating every generated item against the supported inventory.
 - Validation is pending for the newest commit.
+
+
+## 2026-12-06 — Survivor condition linked to bunker failures
+- Critical bunker conditions now affect the survivor directly: empty food, empty water, dangerously low air and severe cold each add health loss over elapsed bunker time.
+- If health reaches zero during bunker simulation, the game enters its game-over state and records a clear failure message.
+- Added a smoke test proving combined critical bunker conditions reduce survivor health.
+- Validation is pending for this commit.

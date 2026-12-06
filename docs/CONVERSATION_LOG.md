@@ -93,3 +93,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Follow-up implementation: added two randomized optional supply caches to every expedition, then extracted the drop table into a dedicated script and added deterministic loot-table smoke coverage. These changes are committed for CI verification.
 
 - Additional gameplay iteration: defeated zombies can now leave recoverable ammunition, scrap or medicine, with drop chances differentiated by zombie archetype. Added smoke coverage for the drop table.
+
+- Added a direct survival consequence to bunker management: food/water depletion, unsafe air and severe cold now drain survivor health, and zero health triggers game over. Added a smoke test for critical bunker conditions.

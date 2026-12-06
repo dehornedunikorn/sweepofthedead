@@ -74,6 +74,21 @@ func _run_smoke_tests() -> void:
 	assert(int(bunker_state["power"]) == 75, "Battery service should restore power reserve")
 	assert(int(systems["power"]["condition"]) == 50, "Battery service should repair power system condition")
 
+	print("SMOKE: bunker survival stress")
+	var saved_health := int(game.get("health"))
+	game.set("health",100)
+	bunker_state["food"] = 0.0
+	bunker_state["water"] = 0.0
+	bunker_state["air"] = 10.0
+	bunker_state["temperature"] = 5.0
+	game.call("_advance_bunker_time",60.0)
+	assert(int(game.get("health")) < 100, "Critical bunker conditions must damage survivor health")
+	game.set("health",saved_health)
+	bunker_state["food"] = 24.0
+	bunker_state["water"] = 30.0
+	bunker_state["air"] = 95.0
+	bunker_state["temperature"] = 19.0
+
 	print("SMOKE: machine failure and repair")
 	var power_state: Dictionary = systems["power"]
 	power_state["failed"] = true

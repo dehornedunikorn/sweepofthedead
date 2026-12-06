@@ -67,3 +67,6 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 
 
 - Combat scavenging: defeated zombies may leave ammunition, scrap or medicine at the death location; the drop table varies by zombie archetype and uses the shared loot generator.
+
+
+- Survivor condition: starvation, dehydration, low air and severe cold now cause health loss during bunker time; health reaching zero triggers game over.

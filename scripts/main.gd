@@ -967,6 +967,16 @@ func _advance_bunker_time(delta: float) -> void:
 		bunker["integrity"] = maxf(0.0,float(bunker["integrity"])-delta*0.008)
 	if float(bunker["food"]) <= 0.0 or float(bunker["water"]) <= 0.0 or float(bunker["air"]) <= 10.0 or float(bunker["temperature"]) < 8.0:
 		bunker["integrity"] = maxf(0.0,float(bunker["integrity"])-delta*0.025)
+	var survival_stress := 0.0
+	if float(bunker["food"]) <= 0.0: survival_stress += 0.012
+	if float(bunker["water"]) <= 0.0: survival_stress += 0.025
+	if float(bunker["air"]) <= 10.0: survival_stress += 0.018
+	if float(bunker["temperature"]) < 8.0: survival_stress += 0.012
+	if survival_stress > 0.0 and health > 0:
+		health = maxi(0,health-int(ceil(delta*survival_stress)))
+		if health <= 0:
+			game_over = true
+			message = "A tulero korulmenyek miatt a tulelo eletveszelybe kerult."
 	for key in bunker_systems.keys():
 		var system: Dictionary = bunker_systems[key]
 		var wear := delta*0.0007
