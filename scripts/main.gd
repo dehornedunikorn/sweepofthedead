@@ -1,7 +1,7 @@
 extends Node2D
 
-# BUNKER SURVIVAL — playable systems prototype.
-# Placeholder geometry is deliberately temporary; no final art assets are included.
+# BUNKER SURVIVAL — isometric survival game prototype.
+# Original raster sprite atlas is stored in assets/bunker_atlas.png.
 
 const MAP_W := 16
 const MAP_H := 12
@@ -955,7 +955,7 @@ func _set_zoom(next_zoom: float, pointer: Vector2) -> void:
 	queue_redraw()
 
 func _save_game() -> void:
-	var data := {"save_version":2,"player":[player.x,player.y],"bunker_player":[bunker_player.x,bunker_player.y],"zombies":[],"zombie_hp":zombie_hp,"zombie_kind":zombie_kind,"mission_loot_count":mission_loot_count,"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
+	var data := {"save_version":3,"player":[player.x,player.y],"bunker_player":[bunker_player.x,bunker_player.y],"tiles":tiles,"zombies":[],"zombie_hp":zombie_hp,"zombie_kind":zombie_kind,"mission_loot_count":mission_loot_count,"noise_level":noise_level,"is_crouching":is_crouching,"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
 	for z in zombies: data["zombies"].append([z.x,z.y])
 	var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
 	if file:
@@ -1001,11 +1001,18 @@ func _load_game() -> void:
 	health = int(data.get("health",health))
 	ap = int(data.get("ap",ap))
 	turn_number = int(data.get("turn",turn_number))
-	selected_location = int(data.get("selected_location",selected_location))
+	selected_location = clampi(int(data.get("selected_location",selected_location)),0,LOCATIONS.size()-1)
 	var saved_mode := int(data.get("mode",Mode.BUNKER))
 	if int(data.get("save_version",1)) < 2: saved_mode += 1
 	mode = clampi(saved_mode,Mode.MENU,Mode.DIRECTORY)
+	if data.has("tiles") and data["tiles"] is Array and data["tiles"].size() == MAP_H:
+		tiles = data["tiles"]
+	else:
+		_build_map()
+		if mode == Mode.EXPEDITION: _apply_location_layout(selected_location)
 	loot = data.get("loot",loot)
+	noise_level = float(data.get("noise_level",noise_level))
+	is_crouching = bool(data.get("is_crouching",is_crouching))
 	planned_path.clear()
 	message = "Mentes betoltve."
 	queue_redraw()
