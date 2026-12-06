@@ -52,6 +52,9 @@ jobs:
           JAVA_HOME="/usr/lib/jvm/java-17-openjdk-amd64"
           echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
           echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
           cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
 
@@ -73,7 +76,7 @@ jobs:
       - name: Export Android APK
         run: |
           mkdir -p build/android
-          godot --headless --path . --install-android-build-template --export-debug "Android" build/android/BunkerSurvival.apk
+          godot --headless --path . --verbose --export-debug "Android" build/android/BunkerSurvival.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Bunker-Survival-Android-APK
