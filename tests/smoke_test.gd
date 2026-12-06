@@ -124,7 +124,7 @@ func _run_smoke_tests() -> void:
 	game.set("selected_bunker_room",1)
 	craft_inventory["scrap"] = 2
 	craft_inventory["electronics"] = 1
-	bunker_state = game.get("bunker")
+	var bunker_state: Dictionary = game.get("bunker")
 	bunker_state["water"] = 40.0
 	var water_systems: Dictionary = game.get("bunker_systems")
 	water_systems["water"]["condition"] = 50.0

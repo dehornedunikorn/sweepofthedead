@@ -129,3 +129,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Added a third bunker workbench recipe: a water-filter module built at the water-treatment station for 2 scrap + 1 electronics. It restores 20 water, repairs 15 condition and clears a failed water system; smoke tests cover costs and room restrictions.
 
 - Adjusted the smoke-test fixture scope after adding the water-filter recipe; the same bunker-state dictionary is reused for subsequent maintenance and survival assertions.
+
+- Finalized the water-filter smoke fixture declaration so the shared bunker-state dictionary is declared at first use and remains available to later assertions.

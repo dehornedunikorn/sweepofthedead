@@ -228,3 +228,5 @@
 - Validation is pending for this commit.
 
 - Follow-up smoke-test cleanup: declared the bunker state dictionary before the new water-filter recipe test so the shared fixture remains in scope for the later repair/survival tests.
+
+- Corrected the water-filter smoke fixture declaration after the first scope edit did not match the file's indentation; the dictionary is now declared at the recipe test and reused later.
