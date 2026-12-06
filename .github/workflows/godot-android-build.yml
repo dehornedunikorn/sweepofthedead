@@ -18,23 +18,30 @@ concurrency:
 
 jobs:
   android:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     container:
       image: barichello/godot-ci:4.3
     steps:
       - uses: actions/checkout@v4
-      - name: Verify Android toolchain
+      - name: Configure container Godot settings
         run: |
-          test -x /usr/lib/jvm/java-17-openjdk-amd64/bin/java
-          test -x /usr/lib/android-sdk/platform-tools/adb
+          mkdir -p "$HOME/.config" "$HOME/.local/share/godot/export_templates"
+          if [ -d /root/.config/godot ] && [ ! -d "$HOME/.config/godot" ]; then
+            cp -a /root/.config/godot "$HOME/.config/godot"
+          fi
+          if [ -d /root/.local/share/godot/export_templates/4.3.stable ]; then
+            mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+            cp -a /root/.local/share/godot/export_templates/4.3.stable/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          fi
+          test -f "$HOME/.config/godot/editor_settings-4.3.tres"
           test -f /root/debug.keystore
-          test -f /root/.config/godot/editor_settings-4.3.tres
+          test -x /usr/lib/android-sdk/platform-tools/adb
       - name: Import project
         run: godot --headless --editor --path . --quit
       - name: Export Android APK
         run: |
           mkdir -p build/android
-          godot --headless --path . --verbose --export-debug "Android" build/android/BunkerSurvival.apk
+          godot --headless --verbose --export-debug "Android" build/android/BunkerSurvival.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Bunker-Survival-Android-APK
