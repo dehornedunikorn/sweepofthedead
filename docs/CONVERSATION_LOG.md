@@ -170,3 +170,6 @@ This file records project-relevant user decisions and assistant commitments so f
 - Automated smoke tests cover destination requirements and extraction gating; validation pending.
 
 - Follow-up CI fix: corrected a malformed GDScript message line and renamed a duplicate local variable in the smoke test. The original feature commit failed parsing; this correction is being revalidated.
+
+
+- 2026-12-06 follow-up: CI isolated a remaining malformed string at `scripts/main.gd:1013`; corrected it and restarted validation. The Android and desktop export workflows for the same commit had succeeded, but the smoke-test validation had not.

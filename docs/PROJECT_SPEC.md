@@ -48,7 +48,6 @@ A single-player zombie-apocalypse survival game. Development is handled by the a
 - Complete visual pass: add character walk-cycle animations, more environmental/character sprites, combat impact feedback and final UI polish.
 - Expand mission variety with location-specific combat-clear requirements; add more encounter variety and mission types.
 - Expand machine-specific management panels, room construction and more detailed breakdown/failure events.
-- Expand machine-specific management panels, room construction and more detailed breakdown/failure events.
 - Add more location-specific layouts, deeper loot tables, mission objectives and progression.
 - Finish robust UI for phone and desktop, accessibility, settings and balance.
 - Complete Android APK export and test on a physical device; smoke-test desktop exports on target hardware; prepare a Steam upload package.

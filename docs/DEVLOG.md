@@ -304,3 +304,6 @@
 - Godot validation and fresh exports are pending.
 
 - CI caught two implementation typos in the first mission-objective commit (a malformed message string and a duplicate smoke-test variable). Both have been corrected before considering the feature validated.
+
+
+- Validation follow-up: the prior correction left a literal line break inside a GDScript string at `scripts/main.gd:1013`. Replaced it with a valid single-line message; rerunning parse, smoke tests and exports.
