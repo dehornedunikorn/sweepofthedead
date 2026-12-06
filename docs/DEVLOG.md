@@ -51,7 +51,7 @@
 
  
 ## 2026-12-06 — Main menu, original art and expanded gameplay
-- Added a compact original 512×512 transparent PNG atlas (16 hand-drawn pixel-art cells) and integrated it into the title screen, expedition actors, loot, tiles and bunker equipment.
+- Added a compact original 256×256 transparent PNG atlas (16 hand-drawn pixel-art cells) and integrated it into the title screen, expedition actors, loot, tiles and bunker equipment.
 - Replaced the selectable bunker-room diagram with an isometric walkable floor plan, room partitions, five placed machine/furniture sprites, player movement and room selection; added bunker-player position to save data.
 - Replaced expedition placeholder actor/loot marks with sprite art and updated tile rendering; changed the touch toolbar to a responsive two-row layout.
 - Added a title menu, new-game initialization and tutorial prompt.
