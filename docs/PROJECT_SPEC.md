@@ -122,3 +122,5 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 - Android export prerequisite: ETC2/ASTC texture import is explicitly enabled in project settings and checked by the Android build workflow.
 
 - Environmental health damage uses a persisted fractional accumulator to avoid frame-rate-dependent rounding; save schema 8 initializes this field safely for older saves.
+
+- Rendering validation rejects the known invalid TextServer font-size error in the headless smoke log; menu button labels use explicit positive font sizes.

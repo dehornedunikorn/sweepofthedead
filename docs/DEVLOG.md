@@ -257,3 +257,9 @@
 
 - Test robustness: bunker connectivity checks now reset the typed movement path through the map builder rather than assigning an untyped array to a typed GDScript property.
 - Telemetry consistency: water-balance figures now apply the simulation's minimum efficiency floor to both filtration loss and water recovery.
+
+
+## 2026-12-06 — Removed invalid menu font sizes
+- Smoke logs exposed two menu button draw calls passing -1 as the font size, which produced Godot TextServer errors despite the gameplay assertions passing.
+- Set both menu button labels to an explicit 18 px font size and added a CI guard to fail if the invalid-size TextServer error reappears.
+- Validation is pending for this commit.

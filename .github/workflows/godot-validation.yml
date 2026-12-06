@@ -25,5 +25,6 @@ jobs:
           godot --headless --path . --script tests/smoke_test.gd --quit-after 10 > /tmp/smoke.log 2>&1 || { cat /tmp/smoke.log; exit 1; }
           cat /tmp/smoke.log
           grep -q BUNKER_SURVIVAL_SMOKE_TESTS_PASSED /tmp/smoke.log
+          ! grep -q 'ERROR: Condition "p_size <= 0"' /tmp/smoke.log
       - name: Run main scene briefly
         run: godot --headless --path . --quit-after 3

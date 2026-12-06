@@ -210,7 +210,7 @@ func _draw_menu() -> void:
 	var continue_y := size.y*0.75
 	draw_rect(Rect2(button_x,new_y,button_width,48),Color("#53664f"))
 	draw_rect(Rect2(button_x,new_y,button_width,48),Color("#c7c29c"),false,2.0)
-	draw_string(ThemeDB.fallback_font,Vector2(button_x,new_y+31),"UJ JATEK",HORIZONTAL_ALIGNMENT_CENTER,button_width,-1,Color.WHITE)
+	draw_string(ThemeDB.fallback_font,Vector2(button_x,new_y+31),"UJ JATEK",HORIZONTAL_ALIGNMENT_CENTER,button_width,18,Color.WHITE)
 	draw_rect(Rect2(button_x,continue_y,button_width,48),Color("#4c5750"))
 	draw_rect(Rect2(button_x,continue_y,button_width,48),Color("#9aa58f"),false,2.0)
 	draw_string(ThemeDB.fallback_font,Vector2(button_x,continue_y+31),"FOLYTATAS",HORIZONTAL_ALIGNMENT_CENTER,button_width,-1,Color.WHITE)

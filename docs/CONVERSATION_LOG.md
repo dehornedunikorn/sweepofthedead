@@ -141,3 +141,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Completed the fractional-damage save-state migration by initializing the accumulator in the default bunker dictionary and adding a smoke assertion that New Game resets it.
 
 - Hardened bunker connectivity smoke setup to reset typed paths through the bunker map builder, and aligned the water telemetry's minimum efficiency floor with the actual simulation.
+
+- Fixed two menu draw calls that passed -1 as a font size, producing TextServer errors in headless runs. Added a CI assertion to prevent recurrence.
