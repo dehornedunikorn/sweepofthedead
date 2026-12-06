@@ -137,3 +137,9 @@
 - Maximum health, level and remaining XP persist in save files; older saves default safely to level 1 and 100 maximum health.
 - Added smoke assertions for progression persistence and level-up thresholds.
 - This is a progression foundation; skill/perk selection and long-term balancing remain future work.
+
+
+## 2026-12-06 — Danger-scaled expedition objectives
+- Higher-danger destinations now require two units of their primary objective when the destination's main cache can supply them; lower-risk locations and low-stock caches retain a one-unit objective.
+- Objective quantities are displayed in the mission HUD, enforced at extraction and persisted in saves. Older saves default to one unit.
+- Added a smoke assertion for the higher-danger electronics-shop objective.

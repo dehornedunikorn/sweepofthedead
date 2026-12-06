@@ -79,3 +79,6 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 
 
 - Progression foundation: XP from looting, combat and extraction; level-ups increase maximum health and restore health. Level and XP persist in saves. Perks/skill choices remain to be implemented.
+
+
+- Expedition objective quantities scale with destination danger and available primary-cache stock (one or two units), are enforced before extraction and persist in saves.

@@ -101,3 +101,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Added a responsive compact HUD for narrow phone screens, separating core status from bunker resources or expedition inventory/objectives. Desktop status layout remains denser.
 
 - Added the first survivor progression layer: XP from loot, kills and extraction; level-ups increase maximum health and restore health. Progression persists in saves and has smoke coverage.
+
+- Added danger-scaled mission objective quantities: selected higher-risk locations require two units where their main cache supports it; objective count is displayed, enforced and saved. Added smoke coverage.

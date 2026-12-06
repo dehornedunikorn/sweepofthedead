@@ -36,6 +36,12 @@ func _run_smoke_tests() -> void:
 	assert(int(game.get("mode")) == 2, "New game should enter bunker mode")
 	assert(game.get("zombies").is_empty(), "Bunker should not contain active expedition zombies")
 
+	print("SMOKE: danger-scaled mission objective")
+	game.set("selected_location",6)
+	game.call("_start_expedition")
+	assert(int(game.get("mission_target_amount")) == 2, "Higher-danger electronics mission should require a larger objective")
+	game.call("_new_game")
+
 	print("SMOKE: expedition")
 	game.call("_start_expedition")
 	assert(int(game.get("mode")) == 1, "Starting a mission should enter expedition mode")
