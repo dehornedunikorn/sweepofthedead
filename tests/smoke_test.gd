@@ -66,10 +66,13 @@ func _run_smoke_tests() -> void:
 	assert(not bool(systems["power"]["failed"]), "Repair must clear the failed state")
 	assert(float(systems["power"]["condition"]) > 0.0, "Repair must restore condition")
 
+	power_state["failed"] = true
 	game.call("_save_game")
 	game.set("health", 1)
 	game.call("_load_game")
 	assert(int(game.get("health")) == 100, "Save/load should restore player health")
+	var loaded_systems: Dictionary = game.get("bunker_systems")
+	assert(bool(loaded_systems["power"]["failed"]), "Save/load must preserve a machine failure state")
 
 	print("BUNKER_SURVIVAL_SMOKE_TESTS_PASSED")
 	quit(0)
