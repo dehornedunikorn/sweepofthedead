@@ -1,6 +1,7 @@
 extends SceneTree
 
 const LootGenerator = preload("res://scripts/loot_generator.gd")
+const ZombieAI = preload("res://scripts/zombie_ai.gd")
 
 func _initialize() -> void:
 	call_deferred("_run_smoke_tests")
@@ -23,6 +24,17 @@ func _run_smoke_tests() -> void:
 			var drop: Dictionary = LootGenerator.roll_zombie_drop(drop_rng,zombie_kind)
 			for item in drop.keys():
 				assert(["ammo","scrap","medicine"].has(item), "Zombie drops must use supported inventory items")
+
+	print("SMOKE: zombie pathfinding")
+	var path_tiles: Array = []
+	for y in range(5):
+		var path_row: Array = []
+		for x in range(5): path_row.append(0)
+		path_tiles.append(path_row)
+	path_tiles[2][2] = 1
+	var no_zombies: Array[Vector2i] = []
+	var path_step: Vector2i = ZombieAI.next_step(path_tiles,Vector2i(1,2),Vector2i(3,2),no_zombies,5,5,0)
+	assert(path_step != Vector2i(1,2) and int(path_tiles[path_step.y][path_step.x]) == 0, "Zombie BFS must find a walkable route around a wall")
 
 	print("SMOKE: scene")
 	var packed := load("res://scenes/main.tscn") as PackedScene

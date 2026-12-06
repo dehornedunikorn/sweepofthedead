@@ -155,3 +155,9 @@
 - Moved resource consumption/production, temperature, structural deterioration, subsystem wear/failure and survivor environmental stress into `scripts/bunker_simulation.gd`.
 - The main scene now delegates bunker time advancement to this isolated simulation module, keeping presentation/input logic separate from economy rules.
 - Existing smoke tests continue to exercise the simulation through the scene wrapper; validation is pending.
+
+
+## 2026-12-06 — Zombie navigation module
+- Extracted grid-based BFS pursuit into `scripts/zombie_ai.gd`; the scene now delegates path selection while retaining zombie detection, archetype behavior and combat resolution.
+- Added a deterministic pathfinding smoke case with a blocked direct route to verify the AI chooses a walkable alternative.
+- Validation is pending for this revision.

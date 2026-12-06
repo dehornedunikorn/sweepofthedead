@@ -88,3 +88,6 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 
 
 - Code structure: bunker economy, subsystem wear/failure and environmental survival stress are isolated in `scripts/bunker_simulation.gd`.
+
+
+- Code structure: zombie BFS pursuit is isolated in `scripts/zombie_ai.gd`; detection, archetype behavior and combat remain in the scene controller.

@@ -107,3 +107,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - CI exposed an unterminated string in the new level-up messages. Corrected the affected messages and advanced the save schema to version 6 with backward-compatible defaults; rerunning validation.
 
 - Modularized bunker simulation into a dedicated script, separating resource economy, system degradation/failures and environmental health effects from scene/input code.
+
+- Extracted zombie grid navigation into a dedicated module and added a smoke test for pathfinding around an obstacle.

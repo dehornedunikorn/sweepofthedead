@@ -10,6 +10,7 @@ const TILE_H := 32.0
 const SAVE_PATH := "user://bunker_survival_save.json"
 const LootGenerator = preload("res://scripts/loot_generator.gd")
 const BunkerSimulation = preload("res://scripts/bunker_simulation.gd")
+const ZombieAI = preload("res://scripts/zombie_ai.gd")
 const ART_ATLAS: Texture2D = preload("res://assets/bunker_atlas.png")
 
 enum Tile { FLOOR, WALL, RUBBLE, LOOT, EXIT }
@@ -814,25 +815,8 @@ func _end_turn() -> void:
 	queue_redraw()
 
 func _next_zombie_step(start: Vector2i) -> Vector2i:
-	var queue: Array[Vector2i] = [start]
-	var previous: Dictionary = {start:Vector2i(-1,-1)}
-	var goal := Vector2i(-1,-1)
-	var directions: Array[Vector2i] = [Vector2i(1,0),Vector2i(-1,0),Vector2i(0,1),Vector2i(0,-1)]
-	while not queue.is_empty():
-		var current: Vector2i = queue.pop_front()
-		if _adjacent(current,player):
-			goal = current
-			break
-		for direction in directions:
-			var next: Vector2i = current+direction
-			if _inside(next) and next != player and int(tiles[next.y][next.x]) == Tile.FLOOR and not zombies.has(next) and not previous.has(next):
-				previous[next] = current
-				queue.append(next)
-	if goal == Vector2i(-1,-1) or goal == start: return start
-	var cursor: Vector2i = goal
-	while previous[cursor] != start:
-		cursor = previous[cursor]
-	return cursor
+	return ZombieAI.next_step(tiles,start,player,zombies,MAP_W,MAP_H,Tile.FLOOR)
+
 
 func _zombie_phase() -> void:
 	turn_number += 1
