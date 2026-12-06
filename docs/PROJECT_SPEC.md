@@ -103,3 +103,6 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 
 
 - Bunker telemetry: selected subsystem panels show live per-minute operating rates for food storage, water, power, air and sanitation, calculated from the same coefficients as the simulation.
+
+
+- Tactical combat: ranged accuracy falls with distance, is modified by infected type and decreases when rubble provides partial cover. Missed shots consume ammunition and an action point. Zombie behavior values are centralized in a testable combat-rules module.

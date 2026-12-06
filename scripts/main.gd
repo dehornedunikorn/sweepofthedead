@@ -13,6 +13,7 @@ const BunkerSimulation = preload("res://scripts/bunker_simulation.gd")
 const ZombieAI = preload("res://scripts/zombie_ai.gd")
 const GameData = preload("res://scripts/game_data.gd")
 const BunkerSystems = preload("res://scripts/bunker_systems.gd")
+const CombatRules = preload("res://scripts/combat_rules.gd")
 const ART_ATLAS: Texture2D = preload("res://assets/bunker_atlas.png")
 
 enum Tile { FLOOR, WALL, RUBBLE, LOOT, EXIT }
@@ -720,6 +721,15 @@ func _has_line_of_sight(origin: Vector2i, target: Vector2i) -> bool:
 		if _inside(sample) and int(tiles[sample.y][sample.x]) == Tile.WALL: return false
 	return true
 
+func _has_rubble_cover(origin: Vector2i, target: Vector2i) -> bool:
+	var steps := maxi(abs(target.x-origin.x),abs(target.y-origin.y))
+	for i in range(1,steps):
+		var t := float(i)/float(steps)
+		var sample := Vector2i(roundi(lerpf(origin.x,target.x,t)),roundi(lerpf(origin.y,target.y,t)))
+		if _inside(sample) and int(tiles[sample.y][sample.x]) == Tile.RUBBLE:
+			return true
+	return false
+
 func _can_target_zombie(origin: Vector2i, target: Vector2i) -> bool:
 	var distance: int = abs(origin.x-target.x)+abs(origin.y-target.y)
 	return distance <= 5 and _has_line_of_sight(origin,target)
@@ -764,23 +774,28 @@ func _attack_target(target: Vector2i) -> void:
 		noise_level += 6.0
 	else:
 		noise_level += 2.0
-	var remaining_hp := int(zombie_hp.get(_key(target),1))-1
-	if remaining_hp <= 0:
-		var defeated_kind := int(zombie_kind.get(_key(target),0))
-		zombies.erase(target)
-		zombie_hp.erase(_key(target))
-		zombie_kind.erase(_key(target))
-		message = "Talalat. A zombi elesett. +20 TP."
-		var gained_level := _gain_experience(20)
-		if gained_level: message += " Szintlepes! Max eletero: "+str(max_health)+"."
-		var corpse_drop: Dictionary = LootGenerator.roll_zombie_drop(rng,defeated_kind)
-		if not corpse_drop.is_empty():
-			loot[_key(target)] = corpse_drop
-			tiles[target.y][target.x] = Tile.LOOT
-			message += " A testnel hasznosithato felszereles maradt."
+	var target_kind := int(zombie_kind.get(_key(target),0))
+	var accuracy := CombatRules.shot_accuracy(abs(player.x-target.x)+abs(player.y-target.y),target_kind,_has_rubble_cover(player,target))
+	var missed := not melee_attack and rng.randf() > accuracy
+	if missed:
+		message = "A loves melle ment. Pontossag: "+str(int(accuracy*100.0))+"%."
 	else:
-		zombie_hp[_key(target)] = remaining_hp
-		message = "A pancelos zombi megsebesult, de meg mozog!"
+		var remaining_hp := int(zombie_hp.get(_key(target),1))-1
+		if remaining_hp <= 0:
+			zombies.erase(target)
+			zombie_hp.erase(_key(target))
+			zombie_kind.erase(_key(target))
+			message = "Talalat. A zombi elesett. +20 TP."
+			var gained_level := _gain_experience(20)
+			if gained_level: message += " Szintlepes! Max eletero: "+str(max_health)+"."
+			var corpse_drop: Dictionary = LootGenerator.roll_zombie_drop(rng,target_kind)
+			if not corpse_drop.is_empty():
+				loot[_key(target)] = corpse_drop
+				tiles[target.y][target.x] = Tile.LOOT
+				message += " A testnel hasznosithato felszereles maradt."
+		else:
+			zombie_hp[_key(target)] = remaining_hp
+			message = "A pancelos zombi megsebesult, de meg mozog!"
 	message += (" Kozelharci tamadas." if melee_attack else " Loszer: "+str(inventory["ammo"]))
 	ap -= 1
 	if ap <= 0: _zombie_phase()
@@ -837,16 +852,16 @@ func _zombie_phase() -> void:
 	for i in range(zombies.size()):
 		var z: Vector2i = zombies[i]
 		var kind := int(zombie_kind.get(_key(z),0))
-		var detection_range: int = 2 if is_crouching else (4 if kind == 2 else (7 if kind == 1 else 5))
+		var detection_range: int = CombatRules.detection_range(kind,is_crouching)
 		var distance: int = abs(player.x-z.x)+abs(player.y-z.y)
 		if (distance > detection_range or not _has_line_of_sight(z,player)) and noise_level < 3.0:
 			continue
 		if _adjacent(z,player):
-			var damage := 14 if kind == 2 else (6 if kind == 1 else 8)
+			var damage: int = CombatRules.zombie_damage(kind)
 			health -= damage
 			message = "A zombi megutott! -"+str(damage)+" eletero. Maradek: "+str(health)
 			continue
-		var move_count := 2 if kind == 1 else 1
+		var move_count: int = CombatRules.zombie_move_count(kind)
 		for move_index in range(move_count):
 			var current: Vector2i = zombies[i]
 			if _adjacent(current,player): break
@@ -859,7 +874,7 @@ func _zombie_phase() -> void:
 			zombies[i] = next
 		var moved_kind := int(zombie_kind.get(_key(zombies[i]),0))
 		if _adjacent(zombies[i],player):
-			var damage := 14 if moved_kind == 2 else (6 if moved_kind == 1 else 8)
+			var damage: int = CombatRules.zombie_damage(moved_kind)
 			health -= damage
 			message = "A zombi megutott! -"+str(damage)+" eletero. Maradek: "+str(health)
 	noise_level = maxf(0.0,noise_level-1.0)

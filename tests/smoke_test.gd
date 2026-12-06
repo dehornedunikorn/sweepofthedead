@@ -4,6 +4,7 @@ const LootGenerator = preload("res://scripts/loot_generator.gd")
 const ZombieAI = preload("res://scripts/zombie_ai.gd")
 const GameData = preload("res://scripts/game_data.gd")
 const BunkerSystems = preload("res://scripts/bunker_systems.gd")
+const CombatRules = preload("res://scripts/combat_rules.gd")
 
 func _initialize() -> void:
 	call_deferred("_run_smoke_tests")
@@ -15,6 +16,15 @@ func _run_smoke_tests() -> void:
 	var sample_system := {"condition":80.0,"level":1,"failed":false}
 	for system_key in ["storage","water","power","air","sanitation"]:
 		assert(not BunkerSystems.operational_summary(system_key,sample_bunker,sample_system).is_empty(), "Every bunker subsystem must expose an operational rate summary")
+
+	print("SMOKE: combat rules")
+	var close_accuracy := CombatRules.shot_accuracy(1,0,false)
+	var long_accuracy := CombatRules.shot_accuracy(5,0,false)
+	var covered_accuracy := CombatRules.shot_accuracy(3,0,true)
+	assert(close_accuracy > long_accuracy, "Ranged accuracy must decrease with distance")
+	assert(covered_accuracy < CombatRules.shot_accuracy(3,0,false), "Rubble cover must reduce ranged accuracy")
+	assert(CombatRules.detection_range(1,false) > CombatRules.detection_range(2,false), "Fast infected should detect from farther away than armored infected")
+	assert(CombatRules.zombie_move_count(1) == 2 and CombatRules.zombie_move_count(0) == 1, "Runner infected should move twice per turn")
 
 	print("SMOKE: loot table")
 	var loot_rng := RandomNumberGenerator.new()

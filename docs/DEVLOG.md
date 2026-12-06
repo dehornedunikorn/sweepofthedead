@@ -190,3 +190,11 @@
 - Expanded the management panel and moved its touch hitboxes to keep the six maintenance actions usable on narrow screens.
 - Corrected the medical-crafting smoke setup: the preceding mission objective had intentionally left one medical item in inventory, which made the old exact-count assertion invalid. Added a check that medical crafting is blocked outside engineering.
 - Validation is pending for this commit.
+
+
+## 2026-12-06 — Tactical accuracy and cover
+- Added a dedicated combat-rules module for ranged accuracy, zombie detection, damage and movement values.
+- Firearm accuracy now falls with distance, varies by infected archetype and is reduced by rubble between shooter and target. Missed shots still consume ammunition, an action point and create noise.
+- Zombie detection range, attack damage and runner movement now use the shared rules module rather than inline nested expressions.
+- Added deterministic smoke checks for range falloff, rubble cover and archetype behavior.
+- Validation is pending for this commit.
