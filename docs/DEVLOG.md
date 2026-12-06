@@ -168,3 +168,10 @@
 - The main scene now reads shared immutable content data instead of embedding destination catalogues and room-position tables in the scene controller.
 - Added a smoke assertion for the expected seven destinations and five bunker systems.
 - Validation is pending for this revision.
+
+
+## 2026-12-06 — Engineering workbench crafting
+- Added a touch-accessible crafting action to the bunker machine panel.
+- At the engineering/power station, two scrap parts can now be converted into three ammunition; crafting is blocked in other rooms or without sufficient materials.
+- Added a smoke test for material consumption and ammunition output.
+- This is the first crafting recipe; additional recipes and a fuller workbench interface remain future work.

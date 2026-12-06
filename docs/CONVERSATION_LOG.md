@@ -111,3 +111,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Extracted zombie grid navigation into a dedicated module and added a smoke test for pathfinding around an obstacle.
 
 - Extracted the seven destination definitions and five bunker room keys/positions into a shared game-data module, with a smoke assertion for the catalogue size.
+
+- Added the first bunker crafting recipe: two scrap parts become three ammunition at the engineering station. The workbench action is touch-accessible and smoke-tested.

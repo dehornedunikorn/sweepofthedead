@@ -86,6 +86,14 @@ func _run_smoke_tests() -> void:
 	game.call("_extract_expedition")
 	assert(int(game.get("mode")) == 2, "Extraction should return to bunker after objective completion")
 
+	print("SMOKE: bunker ammunition crafting")
+	game.set("selected_bunker_room",2)
+	var craft_inventory: Dictionary = game.get("inventory")
+	craft_inventory["scrap"] = 2
+	craft_inventory["ammo"] = 0
+	game.call("_craft_ammunition")
+	assert(int(craft_inventory["scrap"]) == 0 and int(craft_inventory["ammo"]) == 3, "Engineering room should convert two scrap into three ammunition")
+
 	print("SMOKE: upgrade and save")
 	var inventory: Dictionary = game.get("inventory")
 	inventory["scrap"] = 10

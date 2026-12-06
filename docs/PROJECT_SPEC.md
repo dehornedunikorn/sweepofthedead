@@ -94,3 +94,6 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 
 
 - Shared content catalogue and bunker room-position data are centralized in `scripts/game_data.gd`.
+
+
+- Bunker crafting foundation: at the engineering station, two scrap parts produce three ammunition through a touch-accessible workbench action.

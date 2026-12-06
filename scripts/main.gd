@@ -315,6 +315,10 @@ func _draw_bunker() -> void:
 	draw_rect(Rect2(26,panel_y,size.x-52,118),Color("#202724"))
 	var status_text := "HIBA" if bool(selected.get("failed",false)) else "UZEMEL"
 	draw_string(ThemeDB.fallback_font,Vector2(40,panel_y+21),str(selected["name"])+" | "+status_text+" | "+str(int(selected["condition"]))+"% | "+str(selected["level"])+"/3",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#f0e8ce"))
+	var craft_button_x := size.x-126.0
+	draw_rect(Rect2(craft_button_x,panel_y+8.0,100.0,30.0),Color("#53664f"))
+	draw_rect(Rect2(craft_button_x,panel_y+8.0,100.0,30.0),Color("#89917c"),false,1.0)
+	draw_string(ThemeDB.fallback_font,Vector2(craft_button_x+12.0,panel_y+28.0),"GYARTAS",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#f0e8ce"))
 	draw_string(ThemeDB.fallback_font,Vector2(40,panel_y+40),str(selected.get("room",""))+" | Javitas: 1 alkatresz; fejlesztes: 4",HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color("#c4c9b8"))
 	var action_labels := ["JAVITAS","FEJLESZT","LEGSZURO","AKKU","PIHENES","SZERKEZET"]
 	var button_gap := 8.0
@@ -598,9 +602,12 @@ func _handle_tap(pos: Vector2) -> void:
 			selected_location = idx
 	elif mode == Mode.BUNKER:
 		var panel_y := get_viewport_rect().size.y-192
+		var craft_button := Rect2(view_size.x-126.0,panel_y+8.0,100.0,30.0)
 		var button_gap := 8.0
 		var button_width := (view_size.x-52.0-button_gap*2.0)/3.0
-		if pos.y >= panel_y+49 and pos.y <= panel_y+112 and pos.x >= 26 and pos.x <= view_size.x-26:
+		if craft_button.has_point(pos):
+			_craft_ammunition()
+		elif pos.y >= panel_y+49 and pos.y <= panel_y+112 and pos.x >= 26 and pos.x <= view_size.x-26:
 			var col := clampi(int((pos.x-26.0)/(button_width+button_gap)),0,2)
 			var row := clampi(int((pos.y-(panel_y+49.0))/34.0),0,1)
 			var action_index := row*3+col
@@ -971,6 +978,20 @@ func _advance_bunker_time(delta: float) -> void:
 	if not str(result["message"]).is_empty():
 		message = str(result["message"])
 
+
+func _craft_ammunition() -> void:
+	if mode != Mode.BUNKER:
+		return
+	if selected_bunker_room != 2:
+		message = "Loszergyartas csak a gepeszeti helyisegben lehetseges."
+		return
+	if int(inventory["scrap"]) < 2:
+		message = "3 loszer gyartasahoz 2 alkatresz kell."
+		return
+	inventory["scrap"] -= 2
+	inventory["ammo"] = int(inventory.get("ammo",0))+3
+	message = "A gepeszetben 3 loszer elkeszult. Felhasznalt alkatresz: 2."
+	queue_redraw()
 
 func _repair_selected_system() -> void:
 	var key: String = BUNKER_ROOM_KEYS[selected_bunker_room]
