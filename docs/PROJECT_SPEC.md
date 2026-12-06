@@ -97,3 +97,6 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 
 
 - Bunker crafting foundation: at the engineering station, two scrap parts produce three ammunition through a touch-accessible workbench action.
+
+
+- Engineering workbench offers two touch-selected recipes: 2 scrap -> 3 ammunition; 3 scrap + 1 electronics -> 1 medical kit. Both are resource-gated and smoke-tested.

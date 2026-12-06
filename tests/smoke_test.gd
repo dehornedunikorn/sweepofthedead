@@ -89,10 +89,13 @@ func _run_smoke_tests() -> void:
 	print("SMOKE: bunker ammunition crafting")
 	game.set("selected_bunker_room",2)
 	var craft_inventory: Dictionary = game.get("inventory")
-	craft_inventory["scrap"] = 2
+	craft_inventory["scrap"] = 5
+	craft_inventory["electronics"] = 1
 	craft_inventory["ammo"] = 0
 	game.call("_craft_ammunition")
-	assert(int(craft_inventory["scrap"]) == 0 and int(craft_inventory["ammo"]) == 3, "Engineering room should convert two scrap into three ammunition")
+	assert(int(craft_inventory["scrap"]) == 3 and int(craft_inventory["ammo"]) == 3, "Engineering room should convert two scrap into three ammunition")
+	game.call("_craft_medicine")
+	assert(int(craft_inventory["scrap"]) == 0 and int(craft_inventory["electronics"]) == 0 and int(craft_inventory["medicine"]) == 1, "Engineering room should convert scrap and electronics into a medical kit")
 
 	print("SMOKE: upgrade and save")
 	var inventory: Dictionary = game.get("inventory")

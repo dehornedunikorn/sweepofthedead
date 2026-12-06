@@ -113,3 +113,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Extracted the seven destination definitions and five bunker room keys/positions into a shared game-data module, with a smoke assertion for the catalogue size.
 
 - Added the first bunker crafting recipe: two scrap parts become three ammunition at the engineering station. The workbench action is touch-accessible and smoke-tested.
+
+- Expanded the bunker workbench to a touch recipe menu with ammunition and medical-kit crafting. Both recipes enforce engineering-room access and exact material costs; smoke tests cover both.

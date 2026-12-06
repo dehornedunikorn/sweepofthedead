@@ -175,3 +175,10 @@
 - At the engineering/power station, two scrap parts can now be converted into three ammunition; crafting is blocked in other rooms or without sufficient materials.
 - Added a smoke test for material consumption and ammunition output.
 - This is the first crafting recipe; additional recipes and a fuller workbench interface remain future work.
+
+
+## 2026-12-06 — Two-recipe touch crafting menu
+- Expanded the engineering workbench into a touch-accessible recipe menu.
+- Added a medical-kit recipe (3 scrap + 1 electronics) alongside ammunition crafting (2 scrap -> 3 rounds).
+- Recipe selection is shown in a centered overlay and both recipes validate room and resource requirements before consuming materials.
+- Smoke tests cover both recipes and their exact material/output changes.

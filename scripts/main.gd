@@ -50,6 +50,7 @@ var pointer_last := Vector2.ZERO
 var moved_pointer := false
 var rng := RandomNumberGenerator.new()
 var selected_bunker_room := 0
+var craft_menu_open := false
 var bunker_player := Vector2i(3,8)
 var bunker_tiles: Array = []
 var bunker_move_path: Array[Vector2i] = []
@@ -319,6 +320,7 @@ func _draw_bunker() -> void:
 	draw_rect(Rect2(craft_button_x,panel_y+8.0,100.0,30.0),Color("#53664f"))
 	draw_rect(Rect2(craft_button_x,panel_y+8.0,100.0,30.0),Color("#89917c"),false,1.0)
 	draw_string(ThemeDB.fallback_font,Vector2(craft_button_x+12.0,panel_y+28.0),"GYARTAS",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#f0e8ce"))
+	if craft_menu_open: _draw_crafting_menu()
 	draw_string(ThemeDB.fallback_font,Vector2(40,panel_y+40),str(selected.get("room",""))+" | Javitas: 1 alkatresz; fejlesztes: 4",HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color("#c4c9b8"))
 	var action_labels := ["JAVITAS","FEJLESZT","LEGSZURO","AKKU","PIHENES","SZERKEZET"]
 	var button_gap := 8.0
@@ -548,6 +550,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _handle_tap(pos: Vector2) -> void:
 	var view_size := get_viewport_rect().size
+	if mode == Mode.BUNKER and craft_menu_open:
+		var craft_panel := _crafting_menu_rect()
+		var ammo_button := Rect2(craft_panel.position+Vector2(16,50),Vector2(craft_panel.size.x-32,48))
+		var medicine_button := Rect2(craft_panel.position+Vector2(16,106),Vector2(craft_panel.size.x-32,48))
+		if ammo_button.has_point(pos): _craft_ammunition()
+		elif medicine_button.has_point(pos): _craft_medicine()
+		craft_menu_open = false
+		queue_redraw()
+		return
 	if mode == Mode.MENU:
 		var button_width := minf(300.0,view_size.x-40.0)
 		var button_x := (view_size.x-button_width)*0.5
@@ -606,7 +617,7 @@ func _handle_tap(pos: Vector2) -> void:
 		var button_gap := 8.0
 		var button_width := (view_size.x-52.0-button_gap*2.0)/3.0
 		if craft_button.has_point(pos):
-			_craft_ammunition()
+			craft_menu_open = true
 		elif pos.y >= panel_y+49 and pos.y <= panel_y+112 and pos.x >= 26 and pos.x <= view_size.x-26:
 			var col := clampi(int((pos.x-26.0)/(button_width+button_gap)),0,2)
 			var row := clampi(int((pos.y-(panel_y+49.0))/34.0),0,1)
@@ -978,6 +989,40 @@ func _advance_bunker_time(delta: float) -> void:
 	if not str(result["message"]).is_empty():
 		message = str(result["message"])
 
+
+func _crafting_menu_rect() -> Rect2:
+	var size := get_viewport_rect().size
+	var width := minf(340.0,size.x-32.0)
+	var height := 190.0
+	return Rect2((size.x-width)*0.5,(size.y-height)*0.5,width,height)
+
+func _draw_crafting_menu() -> void:
+	var panel := _crafting_menu_rect()
+	var size := get_viewport_rect().size
+	draw_rect(Rect2(Vector2.ZERO,size),Color(0.0,0.0,0.0,0.62))
+	draw_rect(panel,Color("#d6c9a6"))
+	draw_rect(Rect2(panel.position+Vector2(8,8),panel.size-Vector2(16,16)),Color("#eee5cb"))
+	draw_string(ThemeDB.fallback_font,panel.position+Vector2(22,34),"GEPESZET / GYARTAS",HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("#493d2d"))
+	var ammo_button := Rect2(panel.position+Vector2(16,50),Vector2(panel.size.x-32,48))
+	var medicine_button := Rect2(panel.position+Vector2(16,106),Vector2(panel.size.x-32,48))
+	draw_rect(ammo_button,Color("#53664f"))
+	draw_rect(medicine_button,Color("#665a43"))
+	draw_string(ThemeDB.fallback_font,ammo_button.position+Vector2(12,30),"3 LOSZER  /  2 ALKATRESZ",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color.WHITE)
+	draw_string(ThemeDB.fallback_font,medicine_button.position+Vector2(12,30),"1 GYOGYSZER  /  3 ALK + 1 ELEKTRONIKA",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color.WHITE)
+
+func _craft_medicine() -> void:
+	if mode != Mode.BUNKER: return
+	if selected_bunker_room != 2:
+		message = "Gyogyszer csak a gepeszeti helyisegben gyarthato."
+		return
+	if int(inventory["scrap"]) < 3 or int(inventory["electronics"]) < 1:
+		message = "Gyogyszerhez 3 alkatresz es 1 elektronika kell."
+		return
+	inventory["scrap"] -= 3
+	inventory["electronics"] -= 1
+	inventory["medicine"] = int(inventory.get("medicine",0))+1
+	message = "1 elsosegelycsomag elkeszult a gepeszetben."
+	queue_redraw()
 
 func _craft_ammunition() -> void:
 	if mode != Mode.BUNKER:
