@@ -315,22 +315,31 @@ func _plan_bunker_move(destination: Vector2i) -> void:
 	queue_redraw()
 
 func _draw_directory() -> void:
-	draw_rect(Rect2(70,90,850,520), Color("d6c9a6"))
-	draw_rect(Rect2(88,108,814,484), Color("eee5cb"))
-	draw_string(ThemeDB.fallback_font, Vector2(125,150), "ARANY OLDALAK  |  KULSŐ HELYSZINEK", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("493d2d"))
+	var size := get_viewport_rect().size
+	var panel_width := minf(size.x-40.0,1140.0)
+	var panel_x := (size.x-panel_width)*0.5
+	var panel_y := 86.0
+	var panel_height := size.y-190.0
+	draw_rect(Rect2(panel_x,panel_y,panel_width,panel_height),Color("#d6c9a6"))
+	draw_rect(Rect2(panel_x+16,panel_y+16,panel_width-32,panel_height-32),Color("#eee5cb"))
+	draw_string(ThemeDB.fallback_font,Vector2(panel_x+54,panel_y+58),"ARANY OLDALAK  |  KULSŐ HELYSZINEK",HORIZONTAL_ALIGNMENT_LEFT,-1,22,Color("#493d2d"))
+	var icon_regions := [Rect2(0,192,64,64),Rect2(192,64,64,64),Rect2(64,64,64,64),Rect2(128,64,64,64),Rect2(192,192,64,64),Rect2(128,0,64,64),Rect2(192,128,64,64)]
 	for i in range(LOCATIONS.size()):
-		var y := 195 + i * 58
+		var y := panel_y+104+i*48
 		var loc: Dictionary = LOCATIONS[i]
 		var chosen := i == selected_location
 		if chosen:
-			draw_rect(Rect2(110,y-27,760,48), Color("c6b58c"))
-		draw_string(ThemeDB.fallback_font, Vector2(130,y), str(i+1)+".  "+loc["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("3c352b"))
-		draw_string(ThemeDB.fallback_font, Vector2(590,y), "Veszely: "+str(loc["danger"])+"/5", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("70463c"))
-		draw_string(ThemeDB.fallback_font, Vector2(740,y), "Zsakmany: "+loc["loot"], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("3c5a43"))
-	draw_string(ThemeDB.fallback_font, Vector2(130,555), "Fel/le: valasztas  |  ENTER: expedicio inditasa  |  ESC: vissza", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("493d2d"))
-	draw_rect(Rect2(960,520,250,58),Color("53664f"))
-	draw_rect(Rect2(960,520,250,58),Color("b5b995"),false,2.0)
-	draw_string(ThemeDB.fallback_font,Vector2(985,555),"EXPEDICIO INDÍTÁSA",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("f7f0dc"))
+			draw_rect(Rect2(panel_x+34,y-30,panel_width-68,44),Color("#c6b58c"))
+		draw_texture_rect_region(ART_ATLAS,Rect2(panel_x+42,y-27,40,40),icon_regions[i%icon_regions.size()])
+		draw_string(ThemeDB.fallback_font,Vector2(panel_x+100,y),str(i+1)+".  "+loc["name"],HORIZONTAL_ALIGNMENT_LEFT,-1,17,Color("#3c352b"))
+		draw_string(ThemeDB.fallback_font,Vector2(panel_x+panel_width*0.52,y),"Veszely: "+str(loc["danger"])+"/5",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#70463c"))
+		draw_string(ThemeDB.fallback_font,Vector2(panel_x+panel_width*0.70,y),"Zsakmany: "+loc["loot"],HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#3c5a43"))
+	draw_string(ThemeDB.fallback_font,Vector2(panel_x+50,panel_y+panel_height-34),"Fel/le: valasztas  |  ENTER: expedicio inditasa  |  ESC: bunker",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#493d2d"))
+	var button_x := panel_x+panel_width-245
+	var button_y := panel_y+panel_height-66
+	draw_rect(Rect2(button_x,button_y,210,48),Color("#53664f"))
+	draw_rect(Rect2(button_x,button_y,210,48),Color("#b5b995"),false,2.0)
+	draw_string(ThemeDB.fallback_font,Vector2(button_x+14,button_y+30),"EXPEDICIO INDÍTÁSA",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("#f7f0dc"))
 
 func _draw_hud() -> void:
 	var size := get_viewport_rect().size
@@ -505,12 +514,19 @@ func _handle_tap(pos: Vector2) -> void:
 			queue_redraw()
 			return
 	if mode == Mode.DIRECTORY:
-		if pos.x >= 950 and pos.y >= 500:
+		var panel_width := minf(view_size.x-40.0,1140.0)
+		var panel_x := (view_size.x-panel_width)*0.5
+		var panel_y := 86.0
+		var panel_height := view_size.y-190.0
+		var button_x := panel_x+panel_width-245
+		var button_y := panel_y+panel_height-66
+		if pos.x >= button_x and pos.x <= button_x+210 and pos.y >= button_y and pos.y <= button_y+48:
 			_start_expedition()
 			return
-		var idx := int((pos.y-168)/58)
-		if idx >= 0 and idx < LOCATIONS.size(): selected_location = idx
-		elif pos.y > 500: _start_expedition()
+		var row_y := panel_y+104
+		var idx := int(round((pos.y-row_y)/48.0))
+		if idx >= 0 and idx < LOCATIONS.size() and abs(pos.y-(row_y+idx*48)) <= 24.0:
+			selected_location = idx
 	elif mode == Mode.BUNKER:
 		var panel_y := get_viewport_rect().size.y-178
 		if pos.y >= panel_y+59 and pos.y <= panel_y+93:
