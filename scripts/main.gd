@@ -383,6 +383,7 @@ func _draw_hud() -> void:
 	draw_string(ThemeDB.fallback_font,Vector2(22,message_y),message,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#e1d7b8"))
 	draw_rect(Rect2(0,size.y-72,size.x,72),Color(0.055,0.07,0.065,0.99))
 	var labels := ["KULVILAG","BUNKER","HELY","LOPAKODAS","TAMADAS","ZSÁKMÁNY","VARAKOZAS","MENTES","BETOLTES","GYOGYITAS"]
+	var toolbar_icons := [Rect2(192,192,64,64),Rect2(192,64,64,64),Rect2(0,192,64,64),Rect2(0,0,64,64),Rect2(64,0,64,64),Rect2(128,0,64,64),Rect2(192,128,64,64),Rect2(128,0,64,64),Rect2(192,192,64,64),Rect2(0,192,64,64)]
 	var total_width := minf(size.x-20,800.0)
 	var gap := 6.0
 	var button_width := (total_width-gap*4)/5.0
@@ -395,7 +396,8 @@ func _draw_hud() -> void:
 		var active := (i == 0 and mode == Mode.EXPEDITION) or (i == 1 and mode == Mode.BUNKER) or (i == 2 and mode == Mode.DIRECTORY)
 		draw_rect(Rect2(x,y,button_width,27),Color("#53664f") if active else Color("#5b5140"))
 		draw_rect(Rect2(x,y,button_width,27),Color("#89917c"),false,1.0)
-		draw_string(ThemeDB.fallback_font,Vector2(x+5,y+18),labels[i],HORIZONTAL_ALIGNMENT_LEFT,-1,clampf(button_width*0.095,8.0,13.0),Color("#f0e8ce"))
+		draw_texture_rect_region(ART_ATLAS,Rect2(x+4,y+5,17,17),toolbar_icons[i])
+		draw_string(ThemeDB.fallback_font,Vector2(x+24,y+18),labels[i],HORIZONTAL_ALIGNMENT_LEFT,-1,clampf(button_width*0.095,8.0,13.0),Color("#f0e8ce"))
 
 func _cell_to_screen(cell: Vector2i) -> Vector2:
 	var origin := Vector2((MAP_H - 1) * TILE_W * 0.5, 0)
