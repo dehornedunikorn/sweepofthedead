@@ -217,6 +217,7 @@ func _run_smoke_tests() -> void:
 	assert(bool(game.get("game_over")), "Save/load must preserve bunker game-over state")
 	game.call("_new_game")
 	assert(not bool(game.get("game_over")), "Starting a new game must clear the game-over state")
+	assert(float(game.get("bunker").get("survival_damage",0.0)) == 0.0, "Starting a new game must reset fractional environmental damage")
 
 	print("BUNKER_SURVIVAL_SMOKE_TESTS_PASSED")
 	quit(0)

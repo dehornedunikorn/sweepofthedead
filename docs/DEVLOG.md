@@ -252,3 +252,5 @@
 - Added the accumulator to new-game defaults and save schema 8; older saves receive a zero default.
 - Strengthened the smoke test to simulate 60 one-second updates and assert that damage remains proportional instead of losing one health point per update.
 - Validation is pending for this commit.
+
+- Follow-up save-state correction: initialized the fractional environmental damage accumulator in the controller's default bunker dictionary as well as the New Game reset dictionary, ensuring older saves and fresh sessions both start from zero.
