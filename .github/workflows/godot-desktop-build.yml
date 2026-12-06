@@ -20,6 +20,13 @@ jobs:
       image: barichello/godot-ci:4.3
     steps:
       - uses: actions/checkout@v4
+      - name: Install Godot export templates
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+          curl -L --retry 3 https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -o /tmp/godot_export_templates.tpz
+          mkdir -p /tmp/godot_export_templates
+          unzip -q /tmp/godot_export_templates.tpz -d /tmp/godot_export_templates
+          cp /tmp/godot_export_templates/templates/* "$HOME/.local/share/godot/export_templates/4.3.stable/"
       - name: Import project
         run: godot --headless --editor --path . --quit
       - name: Export Windows build
