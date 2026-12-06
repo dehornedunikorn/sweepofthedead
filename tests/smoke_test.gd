@@ -2,11 +2,13 @@ extends SceneTree
 
 const LootGenerator = preload("res://scripts/loot_generator.gd")
 const ZombieAI = preload("res://scripts/zombie_ai.gd")
+const GameData = preload("res://scripts/game_data.gd")
 
 func _initialize() -> void:
 	call_deferred("_run_smoke_tests")
 
 func _run_smoke_tests() -> void:
+	assert(GameData.LOCATIONS.size() == 7 and GameData.BUNKER_ROOM_KEYS.size() == 5, "Shared content data must define seven destinations and five bunker systems")
 	print("SMOKE: loot table")
 	var loot_rng := RandomNumberGenerator.new()
 	loot_rng.seed = 81273

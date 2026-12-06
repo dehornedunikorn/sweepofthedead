@@ -91,3 +91,6 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 
 
 - Code structure: zombie BFS pursuit is isolated in `scripts/zombie_ai.gd`; detection, archetype behavior and combat remain in the scene controller.
+
+
+- Shared content catalogue and bunker room-position data are centralized in `scripts/game_data.gd`.

@@ -11,6 +11,7 @@ const SAVE_PATH := "user://bunker_survival_save.json"
 const LootGenerator = preload("res://scripts/loot_generator.gd")
 const BunkerSimulation = preload("res://scripts/bunker_simulation.gd")
 const ZombieAI = preload("res://scripts/zombie_ai.gd")
+const GameData = preload("res://scripts/game_data.gd")
 const ART_ATLAS: Texture2D = preload("res://assets/bunker_atlas.png")
 
 enum Tile { FLOOR, WALL, RUBBLE, LOOT, EXIT }
@@ -53,7 +54,7 @@ var bunker_player := Vector2i(3,8)
 var bunker_tiles: Array = []
 var bunker_move_path: Array[Vector2i] = []
 var bunker_move_timer := 0.0
-const BUNKER_ROOM_POSITIONS := [Vector2i(4,3),Vector2i(8,3),Vector2i(12,3),Vector2i(5,8),Vector2i(11,8)]
+const BUNKER_ROOM_POSITIONS := GameData.BUNKER_ROOM_POSITIONS
 var game_over := false
 var bunker_systems := {
 	"power": {"name":"Energiarendszer", "condition":82.0, "failed":false, "level":1, "room":"Gepeszet", "description":"Napelemek es akkumulatortelep; az aramellatas alapja."},
@@ -62,17 +63,9 @@ var bunker_systems := {
 	"sanitation": {"name":"Szaniter rendszer", "condition":91.0, "failed":false, "level":1, "room":"Lakoter", "description":"Higienia es szennyviz; rossz allapotban a bunker serul."},
 	"storage": {"name":"Raktar", "condition":100.0, "failed":false, "level":1, "room":"Raktar", "description":"Elelmiszer tarolasa; jobb allapotban lassabban fogynak a keszletek."}
 }
-const BUNKER_ROOM_KEYS := ["storage", "water", "power", "sanitation", "air"]
+const BUNKER_ROOM_KEYS := GameData.BUNKER_ROOM_KEYS
 
-const LOCATIONS := [
-	{"name":"Varosi gyogyszertar", "danger":1, "loot":"Gyogyszer", "objective":"medicine", "medicine":3, "scrap":0, "food":0, "water":0},
-	{"name":"Barkacsaruhaz", "danger":2, "loot":"Alkatresz", "objective":"scrap", "medicine":0, "scrap":5, "food":0, "water":0},
-	{"name":"Elelmiszerbolt", "danger":2, "loot":"Elelem", "objective":"food", "medicine":0, "scrap":0, "food":5, "water":2},
-	{"name":"Autoszerelo muhely", "danger":3, "loot":"Alkatresz", "objective":"scrap", "medicine":0, "scrap":7, "food":0, "water":0},
-	{"name":"Vizmu telep", "danger":4, "loot":"Viz", "objective":"water", "medicine":0, "scrap":2, "food":0, "water":6},
-	{"name":"Benzinkut", "danger":4, "loot":"Vegyes", "objective":"water", "medicine":0, "scrap":3, "food":2, "water":1},
-	{"name":"Elektronikai bolt", "danger":3, "loot":"Elektronika", "objective":"electronics", "medicine":0, "scrap":2, "electronics":4, "food":0, "water":0}
-]
+const LOCATIONS := GameData.LOCATIONS
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

@@ -161,3 +161,10 @@
 - Extracted grid-based BFS pursuit into `scripts/zombie_ai.gd`; the scene now delegates path selection while retaining zombie detection, archetype behavior and combat resolution.
 - Added a deterministic pathfinding smoke case with a blocked direct route to verify the AI chooses a walkable alternative.
 - Validation is pending for this revision.
+
+
+## 2026-12-06 — Shared game data module
+- Moved destination definitions, bunker room keys and machine station coordinates into `scripts/game_data.gd`.
+- The main scene now reads shared immutable content data instead of embedding destination catalogues and room-position tables in the scene controller.
+- Added a smoke assertion for the expected seven destinations and five bunker systems.
+- Validation is pending for this revision.

@@ -109,3 +109,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Modularized bunker simulation into a dedicated script, separating resource economy, system degradation/failures and environmental health effects from scene/input code.
 
 - Extracted zombie grid navigation into a dedicated module and added a smoke test for pathfinding around an obstacle.
+
+- Extracted the seven destination definitions and five bunker room keys/positions into a shared game-data module, with a smoke assertion for the catalogue size.
