@@ -19,71 +19,18 @@ concurrency:
 jobs:
   android:
     runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
     steps:
       - uses: actions/checkout@v4
-      - name: Install build dependencies
+      - name: Verify Android toolchain
         run: |
-          sudo apt-get update
-          sudo apt-get install -y curl unzip zip openjdk-17-jdk
-      - name: Install Godot 4.3
-        run: |
-          curl -L --retry 3 https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -o /tmp/godot.zip
-          unzip -q /tmp/godot.zip -d /tmp/godot-bin
-          sudo install /tmp/godot-bin/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
-          sudo chmod +x /usr/local/bin/godot
-      - name: Install Android SDK
-        run: |
-          mkdir -p "$HOME/android-sdk/cmdline-tools"
-          curl -L --retry 3 https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/android-cmdline-tools.zip
-          mkdir -p /tmp/android-cmdline-tools
-          unzip -q /tmp/android-cmdline-tools.zip -d /tmp/android-cmdline-tools
-          mv /tmp/android-cmdline-tools/cmdline-tools "$HOME/android-sdk/cmdline-tools/latest"
-          export ANDROID_HOME="$HOME/android-sdk"
-          export ANDROID_SDK_ROOT="$HOME/android-sdk"
-          echo "ANDROID_HOME=$HOME/android-sdk" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$HOME/android-sdk" >> "$GITHUB_ENV"
-          yes | "$HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$HOME/android-sdk" --licenses
-          "$HOME/android-sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$HOME/android-sdk" "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
-          mkdir -p "$HOME/.android"
-          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
-      - name: Configure Godot Android paths
-        run: |
-          mkdir -p "$HOME/.config/godot" "$HOME/.local/share/godot/export_templates/4.3.stable"
-          JAVA_HOME="/usr/lib/jvm/java-17-openjdk-amd64"
-          echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
-          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
-          cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF
-          [gd_resource type="EditorSettings" format=3]
-
-          [resource]
-          export/android/android_sdk_path = "$HOME/android-sdk"
-          export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/debug_keystore = "$HOME/.android/debug.keystore"
-          export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
-          EOF
-      - name: Install Godot export templates
-        run: |
-          curl -L --retry 3 https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -o /tmp/godot_export_templates.tpz
-          mkdir -p /tmp/godot_export_templates
-          unzip -q /tmp/godot_export_templates.tpz -d /tmp/godot_export_templates
-          cp /tmp/godot_export_templates/templates/* "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          test -x /usr/lib/jvm/java-17-openjdk-amd64/bin/java
+          test -x /usr/lib/android-sdk/platform-tools/adb
+          test -f /root/debug.keystore
+          test -f /root/.config/godot/editor_settings-4.3.tres
       - name: Import project
         run: godot --headless --editor --path . --quit
-      - name: Verify Android toolchain configuration
-        run: |
-          grep -E 'export/android/(android_sdk_path|java_sdk_path|debug_keystore) =' "$HOME/.config/godot/editor_settings-4.3.tres"
-          test -x "$JAVA_HOME/bin/java"
-          test -f "$ANDROID_HOME/platform-tools/adb"
-          test -f "$ANDROID_HOME/build-tools/34.0.0/apksigner"
-          test -f "$ANDROID_HOME/platforms/android-34/android.jar"
-          test -f "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          test -f "$ANDROID_HOME/ndk/23.2.8568313/source.properties"
-          test -x "$ANDROID_HOME/cmake/3.10.2.4988404/bin/cmake"
-          test -f "$HOME/.android/debug.keystore"
       - name: Export Android APK
         run: |
           mkdir -p build/android
