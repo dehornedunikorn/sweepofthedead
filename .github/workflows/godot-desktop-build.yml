@@ -1,0 +1,45 @@
+name: Godot desktop exports
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**.gd"
+      - "**.tscn"
+      - "**.tres"
+      - "**.png"
+      - "project.godot"
+      - "export_presets.cfg"
+      - ".github/workflows/godot-desktop-build.yml"
+  workflow_dispatch:
+
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import project
+        run: godot --headless --editor --path . --quit
+      - name: Export Windows build
+        run: |
+          mkdir -p build/windows
+          godot --headless --path . --export-release "Windows Desktop" build/windows/BunkerSurvival.exe
+      - name: Export Linux build
+        run: |
+          mkdir -p build/linux
+          godot --headless --path . --export-release "Linux" build/linux/BunkerSurvival.x86_64
+      - name: Package exports
+        run: |
+          chmod +x build/linux/BunkerSurvival.x86_64
+          cd build
+          tar -czf BunkerSurvival-desktop-linux.tar.gz linux
+          zip -r BunkerSurvival-desktop-windows.zip windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bunker-Survival-Desktop
+          path: |
+            build/BunkerSurvival-desktop-linux.tar.gz
+            build/BunkerSurvival-desktop-windows.zip
+          retention-days: 14
