@@ -847,6 +847,35 @@ func _interact() -> void:
 				return
 	message = "Nincs felveheto zsakmany a kozelben."
 
+func _find_extra_cache_cell(excluded: Array[Vector2i]) -> Vector2i:
+	var candidates: Array[Vector2i] = []
+	for y in range(1,MAP_H-1):
+		for x in range(1,MAP_W-1):
+			var cell := Vector2i(x,y)
+			if int(tiles[y][x]) == Tile.FLOOR and not excluded.has(cell) and not _blocked(cell):
+				candidates.append(cell)
+	if candidates.is_empty():
+		return Vector2i(-1,-1)
+	return candidates[rng.randi_range(0,candidates.size()-1)]
+
+func _roll_supply_cache(danger: int, cache_index: int) -> Dictionary:
+	var contents := {}
+	var roll := rng.randi_range(0,99)
+	if danger >= 3 and roll < 18:
+		contents["electronics"] = 1
+	elif roll < 48:
+		contents["scrap"] = rng.randi_range(1,2+mini(1,danger/2))
+	elif roll < 68:
+		contents["medicine"] = 1
+	elif roll < 84:
+		contents["food"] = rng.randi_range(1,2)
+		contents["water"] = 1
+	else:
+		contents["ammo"] = rng.randi_range(1,2)
+	if cache_index == 1 and danger >= 4 and rng.randf() < 0.35:
+		contents["scrap"] = int(contents.get("scrap",0))+1
+	return contents
+
 func _start_expedition() -> void:
 	selected_location = clampi(selected_location,0,LOCATIONS.size()-1)
 	var loc: Dictionary = LOCATIONS[selected_location]
@@ -862,6 +891,14 @@ func _start_expedition() -> void:
 	tiles[cache_cell.y][cache_cell.x] = Tile.LOOT
 	tiles[ammo_cell.y][ammo_cell.x] = Tile.LOOT
 	loot = {_key(cache_cell):cache,_key(ammo_cell):{"ammo":2}}
+	var occupied_cells: Array[Vector2i] = [cache_cell,ammo_cell]
+	for cache_index in range(2):
+		var extra_cell := _find_extra_cache_cell(occupied_cells)
+		if extra_cell.x < 0:
+			break
+		occupied_cells.append(extra_cell)
+		tiles[extra_cell.y][extra_cell.x] = Tile.LOOT
+		loot[_key(extra_cell)] = _roll_supply_cache(int(loc["danger"]),cache_index)
 	zombies.clear()
 	zombie_hp.clear()
 	zombie_kind.clear()
