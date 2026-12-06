@@ -84,15 +84,17 @@ jobs:
           from pathlib import Path
           path = Path("export_presets.cfg")
           content = path.read_text()
-          signing = (
-              'package/signed=true\\n'
-              f'keystore/debug="{os.environ["HOME"]}/.android/debug.keystore"\\n'
-              'keystore/debug_user="androiddebugkey"\\n'
+          signing = chr(10).join([
+              'package/signed=true',
+              f'keystore/debug="{os.environ["HOME"]}/.android/debug.keystore"',
+              'keystore/debug_user="androiddebugkey"',
               'keystore/debug_password="android"'
-          )
+          ])
           content = content.replace("package/signed=true", signing)
           path.write_text(content)
           PY
+      - name: Verify Android signing preset
+        run: grep -E 'keystore/debug' export_presets.cfg
       - name: Import project
         run: godot --headless --editor --path . --quit
       - name: Export Android APK
