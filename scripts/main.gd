@@ -982,12 +982,6 @@ func _load_game() -> void:
 		player = Vector2i(int(data["player"][0]),int(data["player"][1]))
 	if data.has("bunker_player") and data["bunker_player"] is Array and data["bunker_player"].size() == 2:
 		bunker_player = Vector2i(int(data["bunker_player"][0]),int(data["bunker_player"][1]))
-	if data.has("zombies") and data["zombies"] is Array:
-		zombies.clear()
-		for z in data["zombies"]:
-			if z is Array and z.size() == 2: zombies.append(Vector2i(int(z[0]),int(z[1])))
-	zombie_hp = data.get("zombie_hp",{})
-	zombie_kind = data.get("zombie_kind",{})
 	mission_loot_count = int(data.get("mission_loot_count",mission_loot_count))
 	for k in ["food","water","scrap","medicine","electronics","ammo"]:
 		if data.get("inventory",{}).has(k): inventory[k] = int(data["inventory"][k])
@@ -1010,6 +1004,12 @@ func _load_game() -> void:
 	else:
 		_build_map()
 		if mode == Mode.EXPEDITION: _apply_location_layout(selected_location)
+	zombies.clear()
+	if data.has("zombies") and data["zombies"] is Array:
+		for z in data["zombies"]:
+			if z is Array and z.size() == 2: zombies.append(Vector2i(int(z[0]),int(z[1])))
+	zombie_hp = data.get("zombie_hp",{})
+	zombie_kind = data.get("zombie_kind",{})
 	loot = data.get("loot",loot)
 	noise_level = float(data.get("noise_level",noise_level))
 	is_crouching = bool(data.get("is_crouching",is_crouching))
