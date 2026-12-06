@@ -16,6 +16,9 @@ enum Mode { EXPEDITION, BUNKER, DIRECTORY }
 var tiles: Array = []
 var player := Vector2i(2, 8)
 var zombies: Array[Vector2i] = []
+var zombie_hp: Dictionary = {}
+var mission_loot_count := 0
+const MISSION_LOOT_TARGET := 1
 var loot: Dictionary = {}
 var inventory := {"food": 2, "water": 2, "scrap": 0, "medicine": 0, "electronics": 0, "ammo": 5}
 var bunker := {"food": 24.0, "water": 30.0, "sanitation": 92.0, "power": 80.0, "air": 95.0, "temperature": 19.0, "integrity": 100.0}
@@ -287,7 +290,7 @@ func _draw_hud() -> void:
 	draw_string(ThemeDB.fallback_font,Vector2(22,57),status,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#c4c9b8"))
 	draw_string(ThemeDB.fallback_font,Vector2(22,size.y-94),message,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#e1d7b8"))
 	draw_rect(Rect2(0,size.y-72,size.x,72),Color(0.055,0.07,0.065,0.99))
-	var labels := ["KULVILAG","BUNKER","HELY","LOPAKODAS","TAMADAS","ZSÁKMÁNY","VARAKOZAS","MENTES","BETOLTES"]
+	var labels := ["KULVILAG","BUNKER","HELY","LOPAKODAS","TAMADAS","ZSÁKMÁNY","VARAKOZAS","MENTES","BETOLTES","GYOGYITAS"]
 	var total_width := minf(size.x-20,800.0)
 	var gap := 6.0
 	var button_width := (total_width-gap*4)/5.0
@@ -345,6 +348,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				is_crouching = not is_crouching
 				message = "Lopakodas bekapcsolva." if is_crouching else "Lopakodas kikapcsolva."
 			KEY_E: _interact()
+		KEY_H: _use_medicine()
 			KEY_R:
 				if mode == Mode.BUNKER: _repair_selected_system()
 			KEY_F:
@@ -410,7 +414,7 @@ func _handle_tap(pos: Vector2) -> void:
 		var row := 0 if pos.y < view_size.y-36 else 1
 		var col := int((pos.x-button_start)/(button_width+gap))
 		var slot := col if row == 0 else col+5
-		if col >= 0 and col < 5 and pos.x >= button_start+col*(button_width+gap) and pos.x <= button_start+col*(button_width+gap)+button_width and slot < 9:
+		if col >= 0 and col < 5 and pos.x >= button_start+col*(button_width+gap) and pos.x <= button_start+col*(button_width+gap)+button_width and slot < 10:
 			match slot:
 				0: mode = Mode.EXPEDITION
 				1: mode = Mode.BUNKER
@@ -423,6 +427,7 @@ func _handle_tap(pos: Vector2) -> void:
 				6: _end_turn()
 				7: _save_game()
 				8: _load_game()
+				9: _use_medicine()
 			queue_redraw()
 			return
 	if mode == Mode.DIRECTORY:
@@ -441,7 +446,7 @@ func _handle_tap(pos: Vector2) -> void:
 			_plan_bunker_move(_screen_to_cell(pos))
 	elif mode == Mode.EXPEDITION and pos.y > 78 and pos.y < get_viewport_rect().size.y-124:
 		var target := _screen_to_cell(pos)
-		if zombies.has(target) and _adjacent(player,target): _attack_target(target)
+		if zombies.has(target) and _can_target_zombie(player,target): _attack_target(target)
 		elif _inside(target) and int(tiles[target.y][target.x]) == Tile.EXIT:
 			if target == player or _adjacent(player,target): _extract_expedition()
 			else: _plan_move(target)
@@ -518,12 +523,28 @@ func _plan_move(destination: Vector2i) -> void:
 func _adjacent(a: Vector2i,b: Vector2i) -> bool:
 	return abs(a.x-b.x)+abs(a.y-b.y) == 1
 
+func _can_target_zombie(origin: Vector2i, target: Vector2i) -> bool:
+	var distance := abs(origin.x-target.x)+abs(origin.y-target.y)
+	if distance > 5: return false
+	var steps := maxi(abs(target.x-origin.x),abs(target.y-origin.y))
+	for i in range(1,steps):
+		var t := float(i)/float(steps)
+		var sample := Vector2i(roundi(lerpf(origin.x,target.x,t)),roundi(lerpf(origin.y,target.y,t)))
+		if _inside(sample) and int(tiles[sample.y][sample.x]) == Tile.WALL: return false
+	return true
+
 func _attack() -> void:
+	var target: Vector2i
+	var best_distance := 999
 	for z in zombies:
-		if _adjacent(player,z):
-			_attack_target(z)
-			return
-	message = "Nincs tamadhato zombi kozvetlen kozelben."
+		var distance := abs(player.x-z.x)+abs(player.y-z.y)
+		if distance < best_distance and _can_target_zombie(player,z):
+			best_distance = distance
+			target = z
+	if best_distance < 999:
+		_attack_target(target)
+	else:
+		message = "Nincs latotavon beluli celpont."
 
 func _attack_target(target: Vector2i) -> void:
 	if ap <= 0:
@@ -532,13 +553,52 @@ func _attack_target(target: Vector2i) -> void:
 	if inventory["ammo"] <= 0:
 		message = "Nincs loszered."
 		return
+	if not _can_target_zombie(player,target):
+		message = "A celpontot fal takarja vagy tul messze van."
+		return
 	inventory["ammo"] -= 1
 	noise_level += 6.0
-	zombies.erase(target)
-	message = "Talalat. A zombi elesett. Loszer maradt: "+str(inventory["ammo"])
+	var remaining_hp := int(zombie_hp.get(_key(target),1))-1
+	if remaining_hp <= 0:
+		zombies.erase(target)
+		zombie_hp.erase(_key(target))
+		message = "Talalat. A zombi elesett."
+	else:
+		zombie_hp[_key(target)] = remaining_hp
+		message = "A pancelos zombi megsebesult, de meg mozog!"
+	message += " Loszer: "+str(inventory["ammo"])
 	ap -= 1
 	if ap <= 0: _zombie_phase()
 	queue_redraw()
+
+func _use_medicine() -> void:
+	if mode != Mode.EXPEDITION: return
+	if ap <= 0:
+		message = "Gyogyitashoz nincs akciopont."
+		return
+	if int(inventory["medicine"]) <= 0:
+		message = "Nincs gyogyszered."
+		return
+	if health >= 100:
+		message = "Az eleterod mar teljes."
+		return
+	inventory["medicine"] -= 1
+	health = mini(100,health+35)
+	ap -= 1
+	message = "Elsosegely: +35 eletero. Jelenlegi eletero: "+str(health)
+	if ap <= 0: _zombie_phase()
+	queue_redraw()
+
+func _fail_expedition() -> void:
+	mode = Mode.BUNKER
+	zombies.clear()
+	zombie_hp.clear()
+	planned_path.clear()
+	health = 35
+	inventory["food"] = 0
+	inventory["water"] = 0
+	message = "Az expedicio kudarcba fulladt. Kimentettek, de a magaddal vitt keszletek elvesztek."
+
 
 func _end_turn() -> void:
 	if mode != Mode.EXPEDITION:
@@ -573,6 +633,8 @@ func _zombie_phase() -> void:
 			if step == Vector2i.ZERO: continue
 			var next := z+step
 			if _inside(next) and int(tiles[next.y][next.x]) == Tile.FLOOR and not zombies.has(next) and next != player:
+				zombie_hp[_key(next)] = int(zombie_hp.get(_key(z),1))
+				zombie_hp.erase(_key(z))
 				zombies[i] = next
 				moved = true
 				break
@@ -582,8 +644,7 @@ func _zombie_phase() -> void:
 	noise_level = maxf(0.0,noise_level-1.0)
 	ap = 2
 	if health <= 0:
-		health = 0
-		message = "Kritikus allapot. A prototipusban a menet veget ert."
+		_fail_expedition()
 
 func _interact() -> void:
 	if mode != Mode.EXPEDITION: return
@@ -597,9 +658,10 @@ func _interact() -> void:
 				var contents: Dictionary = loot[_key(cell)]
 				for item in contents:
 					inventory[item] = int(inventory.get(item,0))+int(contents[item])
+				mission_loot_count += 1
 				loot.erase(_key(cell))
 				tiles[y][x] = Tile.FLOOR
-				message = "Zsakmany felveve."
+				message = "Zsakmany felveve. Cel: "+str(mission_loot_count)+"/"+str(MISSION_LOOT_TARGET)+" csomag."
 				noise_level += 0.5
 				ap -= 1
 				if ap <= 0: _zombie_phase()
@@ -622,16 +684,19 @@ func _start_expedition() -> void:
 	tiles[ammo_cell.y][ammo_cell.x] = Tile.LOOT
 	loot = {_key(cache_cell):cache,_key(ammo_cell):{"ammo":2}}
 	zombies.clear()
+	zombie_hp.clear()
+	mission_loot_count = 0
 	var attempts := 0
 	while zombies.size() < int(loc["danger"])+1 and attempts < 80:
 		attempts += 1
 		var spawn := Vector2i(rng.randi_range(7,14),rng.randi_range(1,10))
 		if not _blocked(spawn) and spawn != player and not zombies.has(spawn) and int(tiles[spawn.y][spawn.x]) == Tile.FLOOR:
 			zombies.append(spawn)
+			zombie_hp[_key(spawn)] = 2 if rng.randf() < 0.25 else 1
 	planned_path.clear()
 	mode = Mode.EXPEDITION
 	ap = 2
-	message = "Expedicio: "+str(loc["name"])+". Veszelyszint: "+str(loc["danger"])+"."
+	message = "Expedicio: "+str(loc["name"])+". Gyujts ossze legalabb 1 csomagot, majd terj vissza!"
 	queue_redraw()
 
 func _extract_expedition() -> void:
@@ -641,7 +706,7 @@ func _extract_expedition() -> void:
 	bunker["water"] = minf(100.0,float(bunker["water"])+float(inventory["water"])*2.0)
 	inventory["food"] = 0
 	inventory["water"] = 0
-	message = "Sikeres visszateres. Az elelem es viz bekerult a bunker keszleteibe."
+	message = "Sikeres visszateres. Zsakmany: "+str(mission_loot_count)+" csomag. Az elelem es viz bekerult a bunkerbe."
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -755,7 +820,7 @@ func _set_zoom(next_zoom: float, pointer: Vector2) -> void:
 	queue_redraw()
 
 func _save_game() -> void:
-	var data := {"player":[player.x,player.y],"bunker_player":[bunker_player.x,bunker_player.y],"zombies":[],"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
+	var data := {"player":[player.x,player.y],"bunker_player":[bunker_player.x,bunker_player.y],"zombies":[],"zombie_hp":zombie_hp,"mission_loot_count":mission_loot_count,"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
 	for z in zombies: data["zombies"].append([z.x,z.y])
 	var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
 	if file:
@@ -785,6 +850,8 @@ func _load_game() -> void:
 		zombies.clear()
 		for z in data["zombies"]:
 			if z is Array and z.size() == 2: zombies.append(Vector2i(int(z[0]),int(z[1])))
+	zombie_hp = data.get("zombie_hp",{})
+	mission_loot_count = int(data.get("mission_loot_count",mission_loot_count))
 	for k in ["food","water","scrap","medicine","electronics","ammo"]:
 		if data.get("inventory",{}).has(k): inventory[k] = int(data["inventory"][k])
 	for k in bunker.keys():
