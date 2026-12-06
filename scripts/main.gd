@@ -154,36 +154,28 @@ func _draw() -> void:
 	_draw_hud()
 
 func _draw_expedition() -> void:
-	var origin := Vector2((MAP_H - 1) * TILE_W * 0.5, 0)
+	draw_rect(Rect2(0,78,get_viewport_rect().size.x,get_viewport_rect().size.y-142),Color("#202a27"))
 	for y in range(MAP_H):
 		for x in range(MAP_W):
-			var cell := Vector2i(x, y)
+			var cell := Vector2i(x,y)
 			var center := _cell_to_screen(cell)
-			var half := Vector2(TILE_W * 0.5, TILE_H * 0.5) * zoom_level
-			var poly := PackedVector2Array([center + Vector2(0,-half.y), center + Vector2(half.x,0), center + Vector2(0,half.y), center + Vector2(-half.x,0)])
 			var tile_type: int = tiles[y][x]
-			var fill := Color("55594c") if (x+y)%2==0 else Color("4b5147")
+			draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-32,-16)*zoom_level,Vector2(64,32)*zoom_level),Rect2(384,0,128,128))
 			if tile_type == Tile.WALL:
-				fill = Color("343a36")
+				draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-32,-54)*zoom_level,Vector2(64,64)*zoom_level),Rect2(0,128,128,128))
 			elif tile_type == Tile.RUBBLE:
-				fill = Color("665d4c")
-			elif tile_type == Tile.LOOT:
-				fill = Color("58634b")
-			elif tile_type == Tile.EXIT:
-				fill = Color("3e6555")
-			draw_colored_polygon(poly, fill)
-			draw_polyline(PackedVector2Array([poly[0],poly[1],poly[2],poly[3],poly[0]]), Color("777b6b"), 1.0)
-			if tile_type == Tile.WALL:
-				draw_rect(Rect2(center + Vector2(-10,-13)*zoom_level, Vector2(20,12)*zoom_level), Color("242b29"))
-			elif tile_type == Tile.RUBBLE:
-				draw_circle(center, 5*zoom_level, Color("9a8668"))
+				draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-26,-42)*zoom_level,Vector2(52,52)*zoom_level),Rect2(128,384,128,128))
 			elif tile_type == Tile.LOOT and loot.has(_key(cell)):
-				draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-18,-31)*zoom_level,Vector2(36,36)*zoom_level),Rect2(256,0,128,128))
+				draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-22,-42)*zoom_level,Vector2(44,44)*zoom_level),Rect2(256,0,128,128))
 			elif tile_type == Tile.EXIT:
-				draw_circle(center, 6*zoom_level, Color("8ac49b"))
+				draw_texture_rect_region(ART_ATLAS,Rect2(center+Vector2(-28,-48)*zoom_level,Vector2(56,56)*zoom_level),Rect2(384,384,128,128))
 	for z in zombies:
-		_draw_actor(z, Color("a64e43"), "Z")
-	_draw_actor(player, Color("d2c28b"), "P")
+		_draw_actor(z,Color("#a64e43"),"Z")
+	_draw_actor(player,Color("#d2c28b"),"P")
+	if not planned_path.is_empty():
+		var points := PackedVector2Array([_cell_to_screen(player)])
+		for cell in planned_path: points.append(_cell_to_screen(cell))
+		if points.size() > 1: draw_polyline(points,Color("#d7c58c"),2.0)
 
 func _draw_actor(cell: Vector2i, color: Color, mark: String) -> void:
 	var p := _cell_to_screen(cell)
@@ -283,23 +275,32 @@ func _draw_directory() -> void:
 	draw_string(ThemeDB.fallback_font,Vector2(985,555),"EXPEDICIO INDÍTÁSA",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("f7f0dc"))
 
 func _draw_hud() -> void:
-	draw_rect(Rect2(0,0, get_viewport_rect().size.x, 78), Color(0.055,0.07,0.065,0.96))
+	var size := get_viewport_rect().size
+	draw_rect(Rect2(0,0,size.x,78),Color(0.055,0.07,0.065,0.98))
 	var mode_name := "KULVILAGI EXPEDICIO" if mode == Mode.EXPEDITION else ("BUNKER" if mode == Mode.BUNKER else "HELYSZINJEGYZEK")
-	draw_string(ThemeDB.fallback_font, Vector2(22,29), "BUNKER SURVIVAL  /  "+mode_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("e4dfc9"))
-	draw_string(ThemeDB.fallback_font, Vector2(22,57), "Elet: "+str(health)+"   AP: "+str(ap)+"   Kor: "+str(turn_number)+"   Zaj: "+str(snappedf(noise_level,0.1))+"   Lopakodas: "+("BE" if is_crouching else "KI")+"   Elelem: "+str(inventory["food"])+"   Viz: "+str(inventory["water"])+"   Alkatresz: "+str(inventory["scrap"])+"   Elektronika: "+str(inventory["electronics"])+"   Loszer: "+str(inventory["ammo"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("c4c9b8"))
-	draw_string(ThemeDB.fallback_font, Vector2(22,get_viewport_rect().size.y-88), message, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("e1d7b8"))
-	draw_rect(Rect2(0,get_viewport_rect().size.y-64,get_viewport_rect().size.x,64), Color(0.055,0.07,0.065,0.98))
-	var button_labels := ["KULVILAG","BUNKER","HELY","LOPAKODAS","TAMADAS","ZSÁKMÁNY","VARAKOZAS","MENTES","BETOLTES"]
-	var total_width := 9*112+8*6
-	var button_start := (get_viewport_rect().size.x-total_width)*0.5
-	for i in range(button_labels.size()):
-		var x := button_start+i*118
-		draw_rect(Rect2(x,get_viewport_rect().size.y-56,112,44),Color("46564a") if i < 3 else Color("5b5140"))
-		draw_rect(Rect2(x,get_viewport_rect().size.y-56,112,44),Color("89917c"),false,1.0)
-		draw_string(ThemeDB.fallback_font,Vector2(x+7,get_viewport_rect().size.y-29),button_labels[i],HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("f0e8ce"))
+	draw_string(ThemeDB.fallback_font,Vector2(22,29),"BUNKER SURVIVAL  /  "+mode_name,HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("#e4dfc9"))
+	var status := "Elet: "+str(health)+"   AP: "+str(ap)+"   Kor: "+str(turn_number)+"   Zaj: "+str(snappedf(noise_level,0.1))
 	if mode == Mode.BUNKER:
-		var stats := "Elelem %.1f  Viz %.1f  Energia %.1f  Levego %.1f  Homerseklet %.1f C  Allapot %.0f%%" % [bunker["food"],bunker["water"],bunker["power"],bunker["air"],bunker["temperature"],bunker["integrity"]]
-		
+		status += "   Elelem: "+str(snappedf(bunker["food"],0.1))+"   Viz: "+str(snappedf(bunker["water"],0.1))+"   Energia: "+str(snappedf(bunker["power"],0.1))+"   Levego: "+str(snappedf(bunker["air"],0.1))
+	else:
+		status += "   Lopakodas: "+("BE" if is_crouching else "KI")+"   Elelem: "+str(inventory["food"])+"   Viz: "+str(inventory["water"])+"   Alkatresz: "+str(inventory["scrap"])+"   Elektronika: "+str(inventory["electronics"])+"   Loszer: "+str(inventory["ammo"])
+	draw_string(ThemeDB.fallback_font,Vector2(22,57),status,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#c4c9b8"))
+	draw_string(ThemeDB.fallback_font,Vector2(22,size.y-94),message,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#e1d7b8"))
+	draw_rect(Rect2(0,size.y-72,size.x,72),Color(0.055,0.07,0.065,0.99))
+	var labels := ["KULVILAG","BUNKER","HELY","LOPAKODAS","TAMADAS","ZSÁKMÁNY","VARAKOZAS","MENTES","BETOLTES"]
+	var total_width := minf(size.x-20,800.0)
+	var gap := 6.0
+	var button_width := (total_width-gap*4)/5.0
+	var button_start := (size.x-total_width)*0.5
+	for i in range(labels.size()):
+		var row := 0 if i < 5 else 1
+		var col := i if i < 5 else i-5
+		var x := button_start+col*(button_width+gap)
+		var y := size.y-67+row*31
+		var active := (i == 0 and mode == Mode.EXPEDITION) or (i == 1 and mode == Mode.BUNKER) or (i == 2 and mode == Mode.DIRECTORY)
+		draw_rect(Rect2(x,y,button_width,27),Color("#53664f") if active else Color("#5b5140"))
+		draw_rect(Rect2(x,y,button_width,27),Color("#89917c"),false,1.0)
+		draw_string(ThemeDB.fallback_font,Vector2(x+5,y+18),labels[i],HORIZONTAL_ALIGNMENT_LEFT,-1,clampf(button_width*0.095,8.0,13.0),Color("#f0e8ce"))
 
 func _cell_to_screen(cell: Vector2i) -> Vector2:
 	var origin := Vector2((MAP_H - 1) * TILE_W * 0.5, 0)
@@ -401,11 +402,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _handle_tap(pos: Vector2) -> void:
 	var view_size := get_viewport_rect().size
-	if pos.y >= view_size.y-64:
-		var total_width := 9*112+8*6
+	if pos.y >= view_size.y-72:
+		var total_width := minf(view_size.x-20,800.0)
+		var gap := 6.0
+		var button_width := (total_width-gap*4)/5.0
 		var button_start := (view_size.x-total_width)*0.5
-		var slot := int((pos.x-button_start)/118)
-		if slot >= 0 and slot < 9 and pos.x >= button_start+slot*118 and pos.x <= button_start+slot*118+112:
+		var row := 0 if pos.y < view_size.y-36 else 1
+		var col := int((pos.x-button_start)/(button_width+gap))
+		var slot := col if row == 0 else col+5
+		if col >= 0 and col < 5 and pos.x >= button_start+col*(button_width+gap) and pos.x <= button_start+col*(button_width+gap)+button_width and slot < 9:
 			match slot:
 				0: mode = Mode.EXPEDITION
 				1: mode = Mode.BUNKER
