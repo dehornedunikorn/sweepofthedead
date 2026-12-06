@@ -69,7 +69,7 @@ jobs:
           EOF
       - name: Verify Android toolchain
         run: |
-          grep -E 'export/android/(android_sdk_path|java_sdk_path|debug_keystore) =' "$HOME/.config/godot/editor_settings-4.3.tres"
+          grep -E 'export/android/(android_sdk_path|java_sdk_path|debug_keystore) =' "$HOME/.config/godot/editor_settings-4.tres"
           test -x "$JAVA_HOME/bin/java"
           test -f "$ANDROID_HOME/platform-tools/adb"
           test -f "$ANDROID_HOME/build-tools/34.0.0/apksigner"
