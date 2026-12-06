@@ -19,6 +19,8 @@ var zombies: Array[Vector2i] = []
 var zombie_hp: Dictionary = {}
 var zombie_kind: Dictionary = {}
 var mission_loot_count := 0
+var mission_target_item := "medicine"
+var mission_start_amount := 0
 const MISSION_LOOT_TARGET := 1
 var loot: Dictionary = {}
 var inventory := {"food": 2, "water": 2, "scrap": 0, "medicine": 0, "electronics": 0, "ammo": 5}
@@ -56,13 +58,13 @@ var bunker_systems := {
 const BUNKER_ROOM_KEYS := ["storage", "water", "power", "sanitation", "air"]
 
 const LOCATIONS := [
-	{"name":"Varosi gyogyszertar", "danger":1, "loot":"Gyogyszer", "medicine":3, "scrap":0, "food":0, "water":0},
-	{"name":"Barkacsaruhaz", "danger":2, "loot":"Alkatresz", "medicine":0, "scrap":5, "food":0, "water":0},
-	{"name":"Elelmiszerbolt", "danger":2, "loot":"Elelem", "medicine":0, "scrap":0, "food":5, "water":2},
-	{"name":"Autoszerelo muhely", "danger":3, "loot":"Alkatresz", "medicine":0, "scrap":7, "food":0, "water":0},
-	{"name":"Vizmu telep", "danger":4, "loot":"Viz", "medicine":0, "scrap":2, "food":0, "water":6},
-	{"name":"Benzinkut", "danger":4, "loot":"Vegyes", "medicine":0, "scrap":3, "food":2, "water":1},
-	{"name":"Elektronikai bolt", "danger":3, "loot":"Elektronika", "medicine":0, "scrap":2, "electronics":4, "food":0, "water":0}
+	{"name":"Varosi gyogyszertar", "danger":1, "loot":"Gyogyszer", "objective":"medicine", "medicine":3, "scrap":0, "food":0, "water":0},
+	{"name":"Barkacsaruhaz", "danger":2, "loot":"Alkatresz", "objective":"scrap", "medicine":0, "scrap":5, "food":0, "water":0},
+	{"name":"Elelmiszerbolt", "danger":2, "loot":"Elelem", "objective":"food", "medicine":0, "scrap":0, "food":5, "water":2},
+	{"name":"Autoszerelo muhely", "danger":3, "loot":"Alkatresz", "objective":"scrap", "medicine":0, "scrap":7, "food":0, "water":0},
+	{"name":"Vizmu telep", "danger":4, "loot":"Viz", "objective":"water", "medicine":0, "scrap":2, "food":0, "water":6},
+	{"name":"Benzinkut", "danger":4, "loot":"Vegyes", "objective":"water", "medicine":0, "scrap":3, "food":2, "water":1},
+	{"name":"Elektronikai bolt", "danger":3, "loot":"Elektronika", "objective":"electronics", "medicine":0, "scrap":2, "electronics":4, "food":0, "water":0}
 ]
 
 func _ready() -> void:
@@ -377,7 +379,7 @@ func _draw_hud() -> void:
 	if mode == Mode.BUNKER:
 		status += "   Elelem: "+str(snappedf(bunker["food"],0.1))+"   Viz: "+str(snappedf(bunker["water"],0.1))+"   Energia: "+str(snappedf(bunker["power"],0.1))+"   Levego: "+str(snappedf(bunker["air"],0.1))
 	else:
-		status += "   Lopakodas: "+("BE" if is_crouching else "KI")+"   Elelem: "+str(inventory["food"])+"   Viz: "+str(inventory["water"])+"   Gyogyszer: "+str(inventory["medicine"])+"   Alkatresz: "+str(inventory["scrap"])+"   Elektronika: "+str(inventory["electronics"])+"   Loszer: "+str(inventory["ammo"])+"   Zsakmany: "+str(mission_loot_count)+"/"+str(MISSION_LOOT_TARGET)
+		status += "   Lopakodas: "+("BE" if is_crouching else "KI")+"   Elelem: "+str(inventory["food"])+"   Viz: "+str(inventory["water"])+"   Gyogyszer: "+str(inventory["medicine"])+"   Alkatresz: "+str(inventory["scrap"])+"   Elektronika: "+str(inventory["electronics"])+"   Loszer: "+str(inventory["ammo"])+"   Cel: "+mission_target_item+" "+str(maxi(0,int(inventory.get(mission_target_item,0))-mission_start_amount))+"/"+str(MISSION_LOOT_TARGET)
 	draw_string(ThemeDB.fallback_font,Vector2(22,57),status,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#c4c9b8"))
 	var message_y := size.y-190 if mode == Mode.BUNKER else size.y-94
 	draw_string(ThemeDB.fallback_font,Vector2(22,message_y),message,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("#e1d7b8"))
@@ -812,7 +814,8 @@ func _interact() -> void:
 				mission_loot_count += 1
 				loot.erase(_key(cell))
 				tiles[y][x] = Tile.FLOOR
-				message = "Zsakmany felveve. Cel: "+str(mission_loot_count)+"/"+str(MISSION_LOOT_TARGET)+" csomag."
+				message = "Zsakmany felveve. Kuldetescél: "+mission_target_item+" "+str(maxi(0,int(inventory.get(mission_target_item,0))-mission_start_amount))+"/"+str(MISSION_LOOT_TARGET)+"."
+
 				noise_level += 0.5
 				ap -= 1
 				if ap <= 0: _zombie_phase()
@@ -852,12 +855,15 @@ func _start_expedition() -> void:
 	planned_path.clear()
 	mode = Mode.EXPEDITION
 	ap = 2
-	message = "Expedicio: "+str(loc["name"])+". Gyujts ossze legalabb 1 csomagot, majd terj vissza!"
+	mission_target_item = str(loc.get("objective","scrap"))
+	mission_start_amount = int(inventory.get(mission_target_item,0))
+	message = "Cel: gyujts "+mission_target_item+" eroforrast, majd terj vissza a kijaraton!"
 	queue_redraw()
 
 func _extract_expedition() -> void:
-	if mission_loot_count < MISSION_LOOT_TARGET:
-		message = "A kuldetes celja meg nincs teljesitve: szerezz legalabb 1 zsakmanycsomagot!"
+	var objective_progress := int(inventory.get(mission_target_item,0))-mission_start_amount
+	if objective_progress < MISSION_LOOT_TARGET:
+		message = "A kuldetes celja: szerezz legalabb 1 "+mission_target_item+" eroforrast!"
 		return
 	mode = Mode.BUNKER
 	planned_path.clear()
@@ -994,7 +1000,7 @@ func _set_zoom(next_zoom: float, pointer: Vector2) -> void:
 	queue_redraw()
 
 func _save_game() -> void:
-	var data := {"save_version":3,"player":[player.x,player.y],"bunker_player":[bunker_player.x,bunker_player.y],"tiles":tiles,"zombies":[],"zombie_hp":zombie_hp,"zombie_kind":zombie_kind,"mission_loot_count":mission_loot_count,"noise_level":noise_level,"is_crouching":is_crouching,"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
+	var data := {"save_version":3,"player":[player.x,player.y],"bunker_player":[bunker_player.x,bunker_player.y],"tiles":tiles,"zombies":[],"zombie_hp":zombie_hp,"zombie_kind":zombie_kind,"mission_loot_count":mission_loot_count,"mission_target_item":mission_target_item,"mission_start_amount":mission_start_amount,"noise_level":noise_level,"is_crouching":is_crouching,"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
 	for z in zombies: data["zombies"].append([z.x,z.y])
 	var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
 	if file:
@@ -1022,6 +1028,8 @@ func _load_game() -> void:
 	if data.has("bunker_player") and data["bunker_player"] is Array and data["bunker_player"].size() == 2:
 		bunker_player = Vector2i(int(data["bunker_player"][0]),int(data["bunker_player"][1]))
 	mission_loot_count = int(data.get("mission_loot_count",mission_loot_count))
+	mission_target_item = str(data.get("mission_target_item",mission_target_item))
+	mission_start_amount = int(data.get("mission_start_amount",mission_start_amount))
 	for k in ["food","water","scrap","medicine","electronics","ammo"]:
 		if data.get("inventory",{}).has(k): inventory[k] = int(data["inventory"][k])
 	for k in bunker.keys():
