@@ -205,6 +205,9 @@ func _new_game() -> void:
 	zombies.clear()
 	zombie_hp.clear()
 	_build_map()
+	zombies.clear()
+	zombie_hp.clear()
+	zombie_kind.clear()
 	_build_bunker_map()
 	mode = Mode.BUNKER
 	message = "TUTORIAL: Kattints a helyisegekre a bejarashoz. Valassz gepet, majd javitsd vagy fejleszd az also panelen."
@@ -381,7 +384,10 @@ func _blocked(cell: Vector2i) -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
-			KEY_1: mode = Mode.EXPEDITION
+			KEY_1:
+				if mode == Mode.BUNKER: mode = Mode.DIRECTORY
+				elif mode == Mode.DIRECTORY: _start_expedition()
+				else: mode = Mode.EXPEDITION
 			KEY_2: mode = Mode.BUNKER
 			KEY_3: mode = Mode.DIRECTORY
 			KEY_W, KEY_UP:
@@ -481,7 +487,10 @@ func _handle_tap(pos: Vector2) -> void:
 		var slot := col if row == 0 else col+5
 		if col >= 0 and col < 5 and pos.x >= button_start+col*(button_width+gap) and pos.x <= button_start+col*(button_width+gap)+button_width and slot < 10:
 			match slot:
-				0: mode = Mode.EXPEDITION
+				0:
+					if mode == Mode.BUNKER: mode = Mode.DIRECTORY
+					elif mode == Mode.DIRECTORY: _start_expedition()
+					else: mode = Mode.EXPEDITION
 				1: mode = Mode.BUNKER
 				2: mode = Mode.DIRECTORY
 				3:
