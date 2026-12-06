@@ -645,14 +645,14 @@ func _has_line_of_sight(origin: Vector2i, target: Vector2i) -> bool:
 	return true
 
 func _can_target_zombie(origin: Vector2i, target: Vector2i) -> bool:
-	var distance := abs(origin.x-target.x)+abs(origin.y-target.y)
+	var distance: int = abs(origin.x-target.x)+abs(origin.y-target.y)
 	return distance <= 5 and _has_line_of_sight(origin,target)
 
 func _attack() -> void:
 	var target: Vector2i
 	var best_distance := 999
 	for z in zombies:
-		var distance := abs(player.x-z.x)+abs(player.y-z.y)
+		var distance: int = abs(player.x-z.x)+abs(player.y-z.y)
 		if distance < best_distance and _can_target_zombie(player,z):
 			best_distance = distance
 			target = z
@@ -734,8 +734,8 @@ func _zombie_phase() -> void:
 	for i in range(zombies.size()):
 		var z: Vector2i = zombies[i]
 		var kind := int(zombie_kind.get(_key(z),0))
-		var detection_range := 2 if is_crouching else (4 if kind == 2 else (7 if kind == 1 else 5))
-		var distance := abs(player.x-z.x)+abs(player.y-z.y)
+		var detection_range: int = 2 if is_crouching else (4 if kind == 2 else (7 if kind == 1 else 5))
+		var distance: int = abs(player.x-z.x)+abs(player.y-z.y)
 		if (distance > detection_range or not _has_line_of_sight(z,player)) and noise_level < 3.0:
 			continue
 		if _adjacent(z,player):
@@ -749,7 +749,7 @@ func _zombie_phase() -> void:
 		options.shuffle()
 		for step in options:
 			if step == Vector2i.ZERO: continue
-			var next := z+step
+			var next: Vector2i = z+step
 			if _inside(next) and int(tiles[next.y][next.x]) == Tile.FLOOR and not zombies.has(next) and next != player:
 				zombie_hp[_key(next)] = int(zombie_hp.get(_key(z),1))
 				zombie_kind[_key(next)] = kind
