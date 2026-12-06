@@ -66,6 +66,7 @@ const LOCATIONS := [
 ]
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	rng.randomize()
 	camera_offset = Vector2(get_viewport_rect().size.x * 0.5 - 190.0, 105.0)
 	_build_map()
