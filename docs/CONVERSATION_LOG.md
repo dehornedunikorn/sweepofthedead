@@ -173,3 +173,6 @@ This file records project-relevant user decisions and assistant commitments so f
 
 
 - 2026-12-06 follow-up: CI isolated a remaining malformed string at `scripts/main.gd:1013`; corrected it and restarted validation. The Android and desktop export workflows for the same commit had succeeded, but the smoke-test validation had not.
+
+
+- Added explicit save/load coverage for partial mission kill progress and the active resource objective; this guards the new mission state against regressions.

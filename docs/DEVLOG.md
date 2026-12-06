@@ -307,3 +307,6 @@
 
 
 - Validation follow-up: the prior correction left a literal line break inside a GDScript string at `scripts/main.gd:1013`. Replaced it with a valid single-line message; rerunning parse, smoke tests and exports.
+
+
+- Added a regression smoke test that saves and reloads an in-progress gas-station mission, verifying both partial zombie-clear progress and the resource objective survive the round trip.
