@@ -77,6 +77,22 @@ jobs:
           test -f "$ANDROID_HOME/ndk/23.2.8568313/source.properties"
           test -x "$ANDROID_HOME/cmake/3.10.2.4988404/bin/cmake"
           test -f "$HOME/.android/debug.keystore"
+      - name: Set Android debug signing preset values
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          path = Path("export_presets.cfg")
+          content = path.read_text()
+          signing = (
+              'package/signed=true\\n'
+              f'keystore/debug="{os.environ["HOME"]}/.android/debug.keystore"\\n'
+              'keystore/debug_user="androiddebugkey"\\n'
+              'keystore/debug_password="android"'
+          )
+          content = content.replace("package/signed=true", signing)
+          path.write_text(content)
+          PY
       - name: Import project
         run: godot --headless --editor --path . --quit
       - name: Export Android APK
