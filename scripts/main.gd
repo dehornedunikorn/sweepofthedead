@@ -163,20 +163,25 @@ func _draw_menu() -> void:
 	var size := get_viewport_rect().size
 	draw_rect(Rect2(Vector2.ZERO,size),Color("#17211f"))
 	for i in range(7):
-		var y := 100+i*78
+		var y := 70+i*78
 		draw_line(Vector2(0,y),Vector2(size.x,y+35),Color("#293833"),2.0)
-	draw_texture_rect_region(ART_ATLAS,Rect2(size*0.5+Vector2(-310,-65),Vector2(170,170)),Rect2(0,0,128,128))
-	draw_texture_rect_region(ART_ATLAS,Rect2(size*0.5+Vector2(140,-65),Vector2(170,170)),Rect2(128,0,128,128),Color("#a8b29a"))
-	draw_string(ThemeDB.fallback_font,Vector2(size.x*0.5-230,150),"BUNKER",HORIZONTAL_ALIGNMENT_LEFT,-1,48,Color("#e2d5b5"))
-	draw_string(ThemeDB.fallback_font,Vector2(size.x*0.5-230,204),"SURVIVAL",HORIZONTAL_ALIGNMENT_LEFT,-1,48,Color("#a7b49b"))
-	draw_string(ThemeDB.fallback_font,Vector2(size.x*0.5-230,238),"A menedek csak addig menedek, amig mukodik.",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#c1c6b6"))
-	draw_rect(Rect2(size.x*0.5-150,330,300,58),Color("#53664f"))
-	draw_rect(Rect2(size.x*0.5-150,330,300,58),Color("#c7c29c"),false,2.0)
-	draw_string(ThemeDB.fallback_font,Vector2(size.x*0.5-75,366),"UJ JATEK",HORIZONTAL_ALIGNMENT_LEFT,-1,20,Color.WHITE)
-	draw_rect(Rect2(size.x*0.5-150,405,300,58),Color("#4c5750"))
-	draw_rect(Rect2(size.x*0.5-150,405,300,58),Color("#9aa58f"),false,2.0)
-	draw_string(ThemeDB.fallback_font,Vector2(size.x*0.5-95,441),"FOLYTATAS",HORIZONTAL_ALIGNMENT_LEFT,-1,20,Color.WHITE)
-	draw_string(ThemeDB.fallback_font,Vector2(size.x*0.5-210,size.y-40),"IZOMETRIKUS TULELOJATEK  |  EGYEDUL A VILAG ELLEN",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#8d998d"))
+	var icon_size := minf(150.0,size.x*0.28)
+	draw_texture_rect_region(ART_ATLAS,Rect2(Vector2(size.x*0.5-icon_size-16,size.y*0.11),Vector2(icon_size,icon_size)),Rect2(0,0,128,128))
+	draw_texture_rect_region(ART_ATLAS,Rect2(Vector2(size.x*0.5+16,size.y*0.11),Vector2(icon_size,icon_size)),Rect2(128,0,128,128),Color("#a8b29a"))
+	draw_string(ThemeDB.fallback_font,Vector2(0,size.y*0.39),"BUNKER",HORIZONTAL_ALIGNMENT_CENTER,size.x,clampf(size.x*0.12,30.0,48.0),Color("#e2d5b5"))
+	draw_string(ThemeDB.fallback_font,Vector2(0,size.y*0.47),"SURVIVAL",HORIZONTAL_ALIGNMENT_CENTER,size.x,clampf(size.x*0.12,30.0,48.0),Color("#a7b49b"))
+	draw_string(ThemeDB.fallback_font,Vector2(0,size.y*0.52),"A menedek csak addig menedek, amig mukodik.",HORIZONTAL_ALIGNMENT_CENTER,size.x,clampf(size.x*0.04,11.0,16.0),Color("#c1c6b6"))
+	var button_width := minf(300.0,size.x-40.0)
+	var button_x := (size.x-button_width)*0.5
+	var new_y := size.y*0.61
+	var continue_y := size.y*0.75
+	draw_rect(Rect2(button_x,new_y,button_width,48),Color("#53664f"))
+	draw_rect(Rect2(button_x,new_y,button_width,48),Color("#c7c29c"),false,2.0)
+	draw_string(ThemeDB.fallback_font,Vector2(button_x,new_y+31),"UJ JATEK",HORIZONTAL_ALIGNMENT_CENTER,button_width,-1,Color.WHITE)
+	draw_rect(Rect2(button_x,continue_y,button_width,48),Color("#4c5750"))
+	draw_rect(Rect2(button_x,continue_y,button_width,48),Color("#9aa58f"),false,2.0)
+	draw_string(ThemeDB.fallback_font,Vector2(button_x,continue_y+31),"FOLYTATAS",HORIZONTAL_ALIGNMENT_CENTER,button_width,-1,Color.WHITE)
+	draw_string(ThemeDB.fallback_font,Vector2(0,size.y-20),"IZOMETRIKUS TULELOJATEK  |  EGYEDUL A VILAG ELLEN",HORIZONTAL_ALIGNMENT_CENTER,size.x,11,Color("#8d998d"))
 
 func _new_game() -> void:
 	inventory = {"food":2,"water":2,"scrap":0,"medicine":0,"electronics":0,"ammo":5}
@@ -452,9 +457,13 @@ func _unhandled_input(event: InputEvent) -> void:
 func _handle_tap(pos: Vector2) -> void:
 	var view_size := get_viewport_rect().size
 	if mode == Mode.MENU:
-		if pos.x >= view_size.x*0.5-150 and pos.x <= view_size.x*0.5+150 and pos.y >= 330 and pos.y <= 390:
+		var button_width := minf(300.0,view_size.x-40.0)
+		var button_x := (view_size.x-button_width)*0.5
+		var new_y := view_size.y*0.61
+		var continue_y := view_size.y*0.75
+		if pos.x >= button_x and pos.x <= button_x+button_width and pos.y >= new_y and pos.y <= new_y+48:
 			_new_game()
-		elif pos.x >= view_size.x*0.5-150 and pos.x <= view_size.x*0.5+150 and pos.y >= 405 and pos.y <= 465:
+		elif pos.x >= button_x and pos.x <= button_x+button_width and pos.y >= continue_y and pos.y <= continue_y+48:
 			_load_game()
 		queue_redraw()
 		return
