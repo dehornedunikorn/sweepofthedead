@@ -56,3 +56,12 @@ This file records project-relevant user decisions and assistant commitments so f
 - Continued the 70% milestone work with touch-first navigation/action controls, end-turn on mobile, seven destination types including an electronics shop, location-specific map obstacles/cache positions, and electronic salvage.
 - Latest implementation commits are in GitHub; the newest Godot CI run is pending at the time of this log update.
 - Added a touch-accessible "Expedicio inditasa" button to the Yellow Pages directory, so mission launch does not require a physical keyboard. Storage and water-treatment system condition/upgrade level now directly affect food and water economy.
+
+ 
+## 2026-12-06 — User requested completion with graphics quality as a priority
+- User instructed to finish the game while paying particular attention to graphic quality.
+- Added an original raster pixel-art atlas and integrated sprites into the game rather than delivering standalone concept art.
+- Converted the bunker into a walkable isometric floor plan with five equipment stations.
+- Added title menu/tutorial entry, responsive touch toolbar, ranged line-of-sight combat, first aid, a loot objective, recovery on expedition failure and three zombie archetypes.
+- Added desktop and Android export presets and a desktop CI export pipeline. These are build configurations, not evidence that a release package has been generated.
+- Continue prioritizing coherent art direction and tested gameplay; do not call the commercial game finished until all required systems, exports and device tests are complete.
