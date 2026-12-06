@@ -161,6 +161,9 @@ func _location_cache_position(location_index: int) -> Vector2i:
 	return Vector2i(6,8)
 
 func _draw() -> void:
+	if game_over:
+		_draw_game_over()
+		return
 	if mode == Mode.MENU:
 		_draw_menu()
 		return
@@ -171,6 +174,18 @@ func _draw() -> void:
 	else:
 		_draw_directory()
 	_draw_hud()
+
+func _draw_game_over() -> void:
+	var size := get_viewport_rect().size
+	draw_rect(Rect2(Vector2.ZERO,size),Color("#101513"))
+	draw_rect(Rect2(size*0.5-Vector2(190,105),Vector2(380,210)),Color("#29332d"))
+	draw_rect(Rect2(size*0.5-Vector2(184,99),Vector2(368,198)),Color("#b9a982"),false,2.0)
+	draw_string(ThemeDB.fallback_font,Vector2(0,size.y*0.5-45),"A MENEDÉK ELVESZETT",HORIZONTAL_ALIGNMENT_CENTER,size.x,clampf(size.x*0.065,22.0,34.0),Color("#d28b72"))
+	draw_string(ThemeDB.fallback_font,Vector2(0,size.y*0.5-12),"A túlélő nem élte túl a bunker összeomlását.",HORIZONTAL_ALIGNMENT_CENTER,size.x,14,Color("#e1d7b8"))
+	var button := Rect2(size.x*0.5-115,size.y*0.5+28,230,44)
+	draw_rect(button,Color("#53664f"))
+	draw_rect(button,Color("#d4c49a"),false,2.0)
+	draw_string(ThemeDB.fallback_font,Vector2(button.position.x,button.position.y+28),"ÚJ JÁTÉK",HORIZONTAL_ALIGNMENT_CENTER,button.size.x,17,Color.WHITE)
 
 func _draw_menu() -> void:
 	var size := get_viewport_rect().size
@@ -198,6 +213,7 @@ func _draw_menu() -> void:
 	draw_string(ThemeDB.fallback_font,Vector2(0,size.y-4),message,HORIZONTAL_ALIGNMENT_CENTER,size.x,10,Color("#c1b18d"))
 
 func _new_game() -> void:
+	game_over = false
 	inventory = {"food":2,"water":2,"scrap":0,"medicine":0,"electronics":0,"ammo":5}
 	bunker = {"food":24.0,"water":30.0,"sanitation":92.0,"power":80.0,"air":95.0,"temperature":19.0,"integrity":100.0}
 	bunker_systems = {
@@ -501,7 +517,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_U:
 				if mode == Mode.BUNKER: _upgrade_selected_system()
 			KEY_ENTER, KEY_KP_ENTER:
-				if mode == Mode.MENU: _new_game()
+				if game_over: _new_game()
+				elif mode == Mode.MENU: _new_game()
 				elif mode == Mode.DIRECTORY: _start_expedition()
 			KEY_ESCAPE:
 				if mode == Mode.DIRECTORY: mode = Mode.BUNKER
@@ -553,6 +570,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _handle_tap(pos: Vector2) -> void:
 	var view_size := get_viewport_rect().size
+	if game_over:
+		var restart_button := Rect2(view_size.x*0.5-115,view_size.y*0.5+28,230,44)
+		if restart_button.has_point(pos): _new_game()
+		queue_redraw()
+		return
 	if mode == Mode.BUNKER and craft_menu_open:
 		var craft_panel := _crafting_menu_rect()
 		var ammo_button := Rect2(craft_panel.position+Vector2(16,50),Vector2(craft_panel.size.x-32,48))
@@ -988,6 +1010,9 @@ func _extract_expedition() -> void:
 	queue_redraw()
 
 func _process(delta: float) -> void:
+	if game_over:
+		queue_redraw()
+		return
 	if mode == Mode.BUNKER:
 		_advance_bunker_time(delta)
 		if not bunker_move_path.is_empty():
@@ -1144,7 +1169,7 @@ func _set_zoom(next_zoom: float, pointer: Vector2) -> void:
 	queue_redraw()
 
 func _save_game() -> void:
-	var data := {"save_version":6,"player":[player.x,player.y],"bunker_player":[bunker_player.x,bunker_player.y],"tiles":tiles,"zombies":[],"zombie_hp":zombie_hp,"zombie_kind":zombie_kind,"mission_loot_count":mission_loot_count,"mission_target_item":mission_target_item,"mission_start_amount":mission_start_amount,"mission_target_amount":mission_target_amount,"noise_level":noise_level,"is_crouching":is_crouching,"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"max_health":max_health,"survivor_level":survivor_level,"survivor_xp":survivor_xp,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
+	var data := {"save_version":7,"game_over":game_over,"player":[player.x,player.y],"bunker_player":[bunker_player.x,bunker_player.y],"tiles":tiles,"zombies":[],"zombie_hp":zombie_hp,"zombie_kind":zombie_kind,"mission_loot_count":mission_loot_count,"mission_target_item":mission_target_item,"mission_start_amount":mission_start_amount,"mission_target_amount":mission_target_amount,"noise_level":noise_level,"is_crouching":is_crouching,"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"max_health":max_health,"survivor_level":survivor_level,"survivor_xp":survivor_xp,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
 	for z in zombies: data["zombies"].append([z.x,z.y])
 	var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
 	if file:
@@ -1155,6 +1180,7 @@ func _save_game() -> void:
 
 func _load_game() -> void:
 	bunker_move_path.clear()
+	game_over = false
 	if not FileAccess.file_exists(SAVE_PATH):
 		message = "Nincs korabbi mentes."
 		return
@@ -1196,6 +1222,7 @@ func _load_game() -> void:
 	ap = int(data.get("ap",ap))
 	turn_number = int(data.get("turn",turn_number))
 	selected_location = clampi(int(data.get("selected_location",selected_location)),0,LOCATIONS.size()-1)
+	game_over = bool(data.get("game_over",false))
 	var saved_mode := int(data.get("mode",Mode.BUNKER))
 	if int(data.get("save_version",1)) < 2: saved_mode += 1
 	mode = clampi(saved_mode,Mode.MENU,Mode.DIRECTORY)

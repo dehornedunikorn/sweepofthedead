@@ -205,3 +205,11 @@
 - Added room labels under each machine station so the walkable bunker map communicates the purpose of each location without opening its detail panel.
 - No new custom assets were introduced; existing raster atlas art is reused.
 - Validation is pending for this commit.
+
+
+## 2026-12-06 — Complete bunker game-over flow
+- Bunker environmental collapse now has a visible full-screen failure state with a restart action; keyboard Enter and touch restart are both supported.
+- Simulation and movement stop after game over instead of continuing to process bunker time in the background.
+- New Game clears the terminal state, while save schema 7 persists it and older saves default to an active game.
+- Added smoke assertions for game-over persistence and reset behavior.
+- Validation is pending for this commit.

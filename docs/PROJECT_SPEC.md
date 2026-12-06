@@ -109,3 +109,6 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 
 
 - Bunker presentation: the walkable floor now uses the existing raster atlas floor tile with subtle alternating tint, and machine stations display their room labels on the map.
+
+
+- Failure flow: critical bunker conditions can trigger a dedicated game-over screen. Simulation pauses at failure; restart is available by touch or keyboard. Save schema 7 preserves the terminal state.

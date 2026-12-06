@@ -121,3 +121,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Tactical combat expansion: firearm hit probability now depends on distance, enemy archetype and rubble cover. A miss consumes ammo/AP and produces noise. Detection, enemy damage and movement values were extracted into a dedicated combat-rules module with smoke coverage.
 
 - Visual pass: replaced flat polygon bunker floor tiles with the existing raster floor artwork from the atlas and added visible room labels beneath machine stations. No new custom art assets were created.
+
+- Fixed the bunker failure lifecycle: game over now displays a restart screen, pauses further simulation, supports touch/keyboard restart and persists in save schema 7. Smoke coverage verifies save/load and new-game reset.

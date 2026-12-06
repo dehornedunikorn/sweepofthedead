@@ -175,6 +175,7 @@ func _run_smoke_tests() -> void:
 	game.set("max_health",105)
 	game.set("survivor_level",2)
 	game.set("survivor_xp",40)
+	game.set("game_over",true)
 	power_state["failed"] = true
 	game.call("_save_game")
 	game.set("health", 1)
@@ -185,6 +186,9 @@ func _run_smoke_tests() -> void:
 	assert(level_up and int(game.get("survivor_level")) == 3 and int(game.get("max_health")) == 110, "Experience threshold must level up and increase maximum health")
 	var loaded_systems: Dictionary = game.get("bunker_systems")
 	assert(bool(loaded_systems["power"]["failed"]), "Save/load must preserve a machine failure state")
+	assert(bool(game.get("game_over")), "Save/load must preserve bunker game-over state")
+	game.call("_new_game")
+	assert(not bool(game.get("game_over")), "Starting a new game must clear the game-over state")
 
 	print("BUNKER_SURVIVAL_SMOKE_TESTS_PASSED")
 	quit(0)
