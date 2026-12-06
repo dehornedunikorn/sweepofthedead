@@ -72,6 +72,8 @@ func _ready() -> void:
 
 func _build_map() -> void:
 	tiles.clear()
+	zombie_hp.clear()
+	zombie_kind.clear()
 	for y in range(MAP_H):
 		var row: Array = []
 		for x in range(MAP_W):
@@ -586,15 +588,17 @@ func _plan_move(destination: Vector2i) -> void:
 func _adjacent(a: Vector2i,b: Vector2i) -> bool:
 	return abs(a.x-b.x)+abs(a.y-b.y) == 1
 
-func _can_target_zombie(origin: Vector2i, target: Vector2i) -> bool:
-	var distance := abs(origin.x-target.x)+abs(origin.y-target.y)
-	if distance > 5: return false
+func _has_line_of_sight(origin: Vector2i, target: Vector2i) -> bool:
 	var steps := maxi(abs(target.x-origin.x),abs(target.y-origin.y))
 	for i in range(1,steps):
 		var t := float(i)/float(steps)
 		var sample := Vector2i(roundi(lerpf(origin.x,target.x,t)),roundi(lerpf(origin.y,target.y,t)))
 		if _inside(sample) and int(tiles[sample.y][sample.x]) == Tile.WALL: return false
 	return true
+
+func _can_target_zombie(origin: Vector2i, target: Vector2i) -> bool:
+	var distance := abs(origin.x-target.x)+abs(origin.y-target.y)
+	return distance <= 5 and _has_line_of_sight(origin,target)
 
 func _attack() -> void:
 	var target: Vector2i
@@ -682,9 +686,9 @@ func _zombie_phase() -> void:
 	for i in range(zombies.size()):
 		var z: Vector2i = zombies[i]
 		var kind := int(zombie_kind.get(_key(z),0))
-		var detection_range := 2 if is_crouching else (4 if kind == 2 else 5)
+		var detection_range := 2 if is_crouching else (4 if kind == 2 else (7 if kind == 1 else 5))
 		var distance := abs(player.x-z.x)+abs(player.y-z.y)
-		if (distance > detection_range or not _can_target_zombie(z,player)) and noise_level < 3.0:
+		if (distance > detection_range or not _has_line_of_sight(z,player)) and noise_level < 3.0:
 			continue
 		if _adjacent(z,player):
 			var damage := 14 if kind == 2 else (6 if kind == 1 else 8)
@@ -897,7 +901,7 @@ func _set_zoom(next_zoom: float, pointer: Vector2) -> void:
 	queue_redraw()
 
 func _save_game() -> void:
-	var data := {"player":[player.x,player.y],"bunker_player":[bunker_player.x,bunker_player.y],"zombies":[],"zombie_hp":zombie_hp,"zombie_kind":zombie_kind,"mission_loot_count":mission_loot_count,"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
+	var data := {"save_version":2,"player":[player.x,player.y],"bunker_player":[bunker_player.x,bunker_player.y],"zombies":[],"zombie_hp":zombie_hp,"zombie_kind":zombie_kind,"mission_loot_count":mission_loot_count,"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
 	for z in zombies: data["zombies"].append([z.x,z.y])
 	var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
 	if file:
@@ -943,7 +947,9 @@ func _load_game() -> void:
 	ap = int(data.get("ap",ap))
 	turn_number = int(data.get("turn",turn_number))
 	selected_location = int(data.get("selected_location",selected_location))
-	mode = int(data.get("mode",mode))
+	var saved_mode := int(data.get("mode",Mode.BUNKER))
+	if int(data.get("save_version",1)) < 2: saved_mode += 1
+	mode = clampi(saved_mode,Mode.MENU,Mode.DIRECTORY)
 	loot = data.get("loot",loot)
 	planned_path.clear()
 	message = "Mentes betoltve."
