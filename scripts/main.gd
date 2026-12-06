@@ -975,15 +975,15 @@ func _repair_bunker() -> void:
 	queue_redraw()
 
 func _service_filter() -> void:
+	var air_system: Dictionary = bunker_systems["air"]
 	if int(inventory["scrap"]) < 1:
 		message = "A legszuro karbantartasahoz 1 alkatresz kell."
 		return
-	if float(bunker["air"]) >= 100.0:
-		message = "A levegoszuro mar tiszta."
+	if float(bunker["air"]) >= 100.0 and float(air_system["condition"]) >= 100.0:
+		message = "A levegoszuro es a levego is teljes allapotu."
 		return
 	inventory["scrap"] -= 1
 	bunker["air"] = minf(100.0,float(bunker["air"])+35.0)
-	var air_system: Dictionary = bunker_systems["air"]
 	air_system["condition"] = minf(100.0,float(air_system["condition"])+25.0)
 	bunker_systems["air"] = air_system
 	message = "Legszuro karbantartva."
@@ -996,15 +996,15 @@ func _rest_bunker() -> void:
 	queue_redraw()
 
 func _charge_batteries() -> void:
+	var power_system: Dictionary = bunker_systems["power"]
 	if int(inventory["scrap"]) < 2:
 		message = "Akkumulator javitasahoz 2 alkatresz kell."
 		return
-	if float(bunker["power"]) >= 100.0:
-		message = "Az akkumulatortelep teljesen feltoltve."
+	if float(bunker["power"]) >= 100.0 and float(power_system["condition"]) >= 100.0:
+		message = "Az akkumulatortelep teljesen feltoltve es javitva."
 		return
 	inventory["scrap"] -= 2
 	bunker["power"] = minf(100.0,float(bunker["power"])+45.0)
-	var power_system: Dictionary = bunker_systems["power"]
 	power_system["condition"] = minf(100.0,float(power_system["condition"])+20.0)
 	bunker_systems["power"] = power_system
 	message = "Akkumulatorok karbantartva, energiaszint emelve."
