@@ -33,25 +33,25 @@ A single-player zombie-apocalypse survival game. Development is handled by the a
 |---|---|
 | Isometric rendering/camera | Textured isometric floor/wall tiles, sprite atlas, pan and zoom |
 | Map and objects | Seven destination layouts, textured walls/rubble/loot/exit, location-specific caches |
-| Movement | Keyboard movement and BFS click-to-move |
+| Movement | Keyboard movement, BFS click-to-move and tile-by-tile bunker corridor movement |
 | Controls | Keyboard, mouse and touch toolbar for navigation, stealth, combat, loot, end-turn and save/load |
-| Zombie AI | Three threat archetypes with distinct detection, health and damage; basic pursuit and attack |
+| Zombie AI | Three threat archetypes with distinct detection, health, damage and movement speed; BFS pursuit around obstacles |
 | Stealth | Crouch and noise-based detection threshold |
-| Combat | Action points, line-of-sight ranged attacks, ammo, armored targets and first aid |
+| Combat | Action points, line-of-sight ranged attacks, ammo, armored targets, stealth/noise and first aid |
 | Loot/inventory | Destination-specific caches, scrap, medicine, food, water, ammunition and electronics |
 | Save/load | JSON save and load in user data |
-| Bunker | Walkable isometric floor plan, five machine/furniture stations with original raster sprites, room selection, subsystem condition/levels, repair and upgrade actions, food/water/sanitation/air/power/temperature simulation |
-| Expedition loop | Main menu, tutorial entry, seven destinations, distinct obstacle layouts/cache positions, one-cache mission objective, extraction and failure recovery |
-| Release | Windows/Linux/Android export presets and desktop CI pipeline added; no confirmed packaged release or device tests yet |
+| Bunker | Walkable isometric floor plan, five machine/furniture stations with original raster sprites, subsystem condition/levels/descriptions, repairs/upgrades, structural repair, air-filter/battery service, rest and food/water/sanitation/air/power/temperature simulation |
+| Expedition loop | Main menu/tutorial, seven destinations, distinct layouts/cache positions, destination-specific resource objectives, extraction and failure recovery |
+| Release | Windows and Linux exports completed successfully; Android APK workflow is being validated; no physical device test, Steam release or Play Store release yet |
 
 ## Remaining work
-- Complete visual pass: coherent lighting, animation, impact feedback, additional environment/character sprites and UI polish.
-- Improve collision/path preview, cover and zombie navigation; add more tactical encounter variety.
-- Expand machine-specific bunker interfaces, construction and more detailed repair/failure events.
+- Complete visual pass: add character walk-cycle animations, more environmental/character sprites, combat impact feedback and final UI polish.
+- Improve tactical cover and combat feedback; add more encounter variety and mission types.
+- Expand machine-specific management panels, room construction and more detailed breakdown/failure events.
 - Add working water/sanitation, temperature, equipment failures, upgrades and room construction.
 - Add more location-specific layouts, deeper loot tables, mission objectives and progression.
-- Build robust UI for phone and desktop, accessibility and settings.
-- Finish and verify Windows/Linux exports; configure Android SDK/JDK/signing and produce an APK; run target-device testing.
+- Finish robust UI for phone and desktop, accessibility, settings and balance.
+- Complete Android APK export and test on a physical device; smoke-test desktop exports on target hardware; prepare a Steam upload package.
 
 ## Acceptance standard
 A milestone is not complete merely because code exists. It must be reviewed and, where possible, run in Godot and tested on target hardware. Never invent test results or completion percentages.
