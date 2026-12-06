@@ -11,7 +11,7 @@ const SAVE_PATH := "user://bunker_survival_save.json"
 const ART_ATLAS: Texture2D = preload("res://assets/bunker_atlas.png")
 
 enum Tile { FLOOR, WALL, RUBBLE, LOOT, EXIT }
-enum Mode { EXPEDITION, BUNKER, DIRECTORY }
+enum Mode { MENU, EXPEDITION, BUNKER, DIRECTORY }
 
 var tiles: Array = []
 var player := Vector2i(2, 8)
@@ -22,7 +22,7 @@ const MISSION_LOOT_TARGET := 1
 var loot: Dictionary = {}
 var inventory := {"food": 2, "water": 2, "scrap": 0, "medicine": 0, "electronics": 0, "ammo": 5}
 var bunker := {"food": 24.0, "water": 30.0, "sanitation": 92.0, "power": 80.0, "air": 95.0, "temperature": 19.0, "integrity": 100.0}
-var mode := Mode.EXPEDITION
+var mode := Mode.MENU
 var ap := 2
 var turn_number := 1
 var health := 100
@@ -148,6 +148,9 @@ func _location_cache_position(location_index: int) -> Vector2i:
 	return Vector2i(6,8)
 
 func _draw() -> void:
+	if mode == Mode.MENU:
+		_draw_menu()
+		return
 	if mode == Mode.EXPEDITION:
 		_draw_expedition()
 	elif mode == Mode.BUNKER:
@@ -155,6 +158,49 @@ func _draw() -> void:
 	else:
 		_draw_directory()
 	_draw_hud()
+
+func _draw_menu() -> void:
+	var size := get_viewport_rect().size
+	draw_rect(Rect2(Vector2.ZERO,size),Color("#17211f"))
+	for i in range(7):
+		var y := 100+i*78
+		draw_line(Vector2(0,y),Vector2(size.x,y+35),Color("#293833"),2.0)
+	draw_texture_rect_region(ART_ATLAS,Rect2(size*0.5+Vector2(-310,-65),Vector2(170,170)),Rect2(0,0,128,128))
+	draw_texture_rect_region(ART_ATLAS,Rect2(size*0.5+Vector2(140,-65),Vector2(170,170)),Rect2(128,0,128,128),Color("#a8b29a"))
+	draw_string(ThemeDB.fallback_font,Vector2(size.x*0.5-230,150),"BUNKER",HORIZONTAL_ALIGNMENT_LEFT,-1,48,Color("#e2d5b5"))
+	draw_string(ThemeDB.fallback_font,Vector2(size.x*0.5-230,204),"SURVIVAL",HORIZONTAL_ALIGNMENT_LEFT,-1,48,Color("#a7b49b"))
+	draw_string(ThemeDB.fallback_font,Vector2(size.x*0.5-230,238),"A menedek csak addig menedek, amig mukodik.",HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#c1c6b6"))
+	draw_rect(Rect2(size.x*0.5-150,330,300,58),Color("#53664f"))
+	draw_rect(Rect2(size.x*0.5-150,330,300,58),Color("#c7c29c"),false,2.0)
+	draw_string(ThemeDB.fallback_font,Vector2(size.x*0.5-75,366),"UJ JATEK",HORIZONTAL_ALIGNMENT_LEFT,-1,20,Color.WHITE)
+	draw_rect(Rect2(size.x*0.5-150,405,300,58),Color("#4c5750"))
+	draw_rect(Rect2(size.x*0.5-150,405,300,58),Color("#9aa58f"),false,2.0)
+	draw_string(ThemeDB.fallback_font,Vector2(size.x*0.5-95,441),"FOLYTATAS",HORIZONTAL_ALIGNMENT_LEFT,-1,20,Color.WHITE)
+	draw_string(ThemeDB.fallback_font,Vector2(size.x*0.5-210,size.y-40),"IZOMETRIKUS TULELOJATEK  |  EGYEDUL A VILAG ELLEN",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#8d998d"))
+
+func _new_game() -> void:
+	inventory = {"food":2,"water":2,"scrap":0,"medicine":0,"electronics":0,"ammo":5}
+	bunker = {"food":24.0,"water":30.0,"sanitation":92.0,"power":80.0,"air":95.0,"temperature":19.0,"integrity":100.0}
+	bunker_systems = {
+		"power":{"name":"Energiarendszer","condition":82.0,"level":1,"room":"Gepeszet"},
+		"water":{"name":"Vizkezeles","condition":76.0,"level":1,"room":"Vizmu"},
+		"air":{"name":"Levegoszuro","condition":88.0,"level":1,"room":"Legtechnika"},
+		"sanitation":{"name":"Szaniter rendszer","condition":91.0,"level":1,"room":"Lakoter"},
+		"storage":{"name":"Raktar","condition":100.0,"level":1,"room":"Raktar"}
+	}
+	health = 100
+	ap = 2
+	turn_number = 1
+	selected_location = 0
+	selected_bunker_room = 0
+	mission_loot_count = 0
+	zombies.clear()
+	zombie_hp.clear()
+	_build_map()
+	_build_bunker_map()
+	mode = Mode.BUNKER
+	message = "TUTORIAL: Kattints a helyisegekre a bejarashoz. Valassz gepet, majd javitsd vagy fejleszd az also panelen."
+	queue_redraw()
 
 func _draw_expedition() -> void:
 	draw_rect(Rect2(0,78,get_viewport_rect().size.x,get_viewport_rect().size.y-142),Color("#202a27"))
@@ -356,7 +402,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_U:
 				if mode == Mode.BUNKER: _upgrade_selected_system()
 			KEY_ENTER, KEY_KP_ENTER:
-				if mode == Mode.DIRECTORY: _start_expedition()
+				if mode == Mode.MENU: _new_game()
+				elif mode == Mode.DIRECTORY: _start_expedition()
 			KEY_ESCAPE: mode = Mode.EXPEDITION
 			KEY_F5: _save_game()
 			KEY_F9: _load_game()
@@ -404,6 +451,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _handle_tap(pos: Vector2) -> void:
 	var view_size := get_viewport_rect().size
+	if mode == Mode.MENU:
+		if pos.x >= view_size.x*0.5-150 and pos.x <= view_size.x*0.5+150 and pos.y >= 330 and pos.y <= 390:
+			_new_game()
+		elif pos.x >= view_size.x*0.5-150 and pos.x <= view_size.x*0.5+150 and pos.y >= 405 and pos.y <= 465:
+			_load_game()
+		queue_redraw()
+		return
 	if pos.y >= view_size.y-72:
 		var total_width := minf(view_size.x-20,800.0)
 		var gap := 6.0
