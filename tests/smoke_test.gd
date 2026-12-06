@@ -53,6 +53,19 @@ func _run_smoke_tests() -> void:
 	assert(int(bunker_state["power"]) == 75, "Battery service should restore power reserve")
 	assert(int(systems["power"]["condition"]) == 50, "Battery service should repair power system condition")
 
+	print("SMOKE: machine failure and repair")
+	var power_state: Dictionary = systems["power"]
+	power_state["failed"] = true
+	power_state["condition"] = 0.0
+	bunker_state["power"] = 50.0
+	game.call("_advance_bunker_time", 60.0)
+	assert(float(bunker_state["power"]) < 50.0, "Failed power system must stop solar generation")
+	game.set("selected_bunker_room", 2)
+	inventory["scrap"] = 2
+	game.call("_repair_selected_system")
+	assert(not bool(systems["power"]["failed"]), "Repair must clear the failed state")
+	assert(float(systems["power"]["condition"]) > 0.0, "Repair must restore condition")
+
 	game.call("_save_game")
 	game.set("health", 1)
 	game.call("_load_game")
