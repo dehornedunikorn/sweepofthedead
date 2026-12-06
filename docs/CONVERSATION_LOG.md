@@ -153,3 +153,11 @@ This file records project-relevant user decisions and assistant commitments so f
 - Expanded Quiet perk to reduce both movement and firearm/melee noise; centralized its rank scaling with a 35% floor and added smoke assertions.
 
 - Applied the Quiet perk's movement-noise multiplier to both direct movement and pathfinding movement so control method does not change the perk effect.
+
+
+## 2026-12-06 — 50% milestone confirmed
+- User asked development to continue without stopping until the game reached 50% completion.
+- Implemented and smoke-tested selectable Scavenger, Quiet and Medic perks, including level-up point selection, touch/keyboard input, gameplay effects and save persistence.
+- Quiet now reduces movement and combat noise with a minimum-noise floor; Scavenger adds scrap from scrap caches; Medic increases first-aid healing.
+- Latest headless validation passed on commit f6b1ea2. Windows/Linux desktop exports and Android debug APK exports also completed successfully; see Actions runs 47633478123, 47633478075 and validation run 47633478076.
+- Overall estimated completion is now 50%. This is not a release-ready claim: physical device tests, production art/animation, audio, deeper content, balancing and store packaging remain outstanding.

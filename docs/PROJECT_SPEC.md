@@ -128,3 +128,24 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 - Survivor progression: each level-up grants a perk point. Players choose Scavenger (extra scrap from scrap caches), Quiet (reduced combat noise) or Medic (+10 first-aid healing per rank). Perks and unspent points persist in save schema 9.
 
 - Quiet perk reduces movement and combat noise using a rank-scaled multiplier with a 35% minimum noise floor.
+
+
+## 50% milestone status — 2026-12-06
+
+The project has reached an estimated 50% of its intended full-game scope. The current build is a functional vertical slice rather than a release candidate.
+
+Completed and CI-validated in the current revision:
+- Main menu, expedition directory, seven mission destinations, objective-based scavenging, extraction and recovery
+- Turn-based movement/combat, range and rubble-cover accuracy, stealth/noise, three zombie archetypes, melee fallback and zombie supply drops
+- Five connected bunker rooms, live subsystem telemetry, resource simulation, machine failures, maintenance/upgrades and location-specific crafting
+- Survivor health consequences, terminal bunker failure/restart, XP and selectable Scavenger/Quiet/Medic perks
+- Save schema 9 with migration-safe defaults
+- Godot 4.3 headless smoke tests, Windows/Linux exports and Android debug APK export
+
+Still required before release:
+- Physical-device and desktop playtesting, bug fixing and performance profiling
+- Production-quality character animations, additional environment art, audio and music
+- More mission types, location variety, narrative/progression depth and balance passes
+- Settings/accessibility, Steam packaging and Play Store signing/release preparation
+
+CI references: validation run 47633478076; desktop export run 47633478123; Android APK run 47633478075.

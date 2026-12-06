@@ -285,3 +285,12 @@
 - Validation and fresh desktop/Android exports are pending for this code update.
 
 - Follow-up: applied the Quiet multiplier to the direct one-step movement path as well as the multi-tile pathfinding movement, keeping both control methods consistent.
+
+
+## 2026-12-06 — 50% development milestone reached
+- Core vertical slice now links the expedition loop, objective-based scavenging, tactical combat with range/cover accuracy, zombie archetypes and drops, bunker resource management, five walkable machine rooms, maintenance/crafting, survivor health failure and save/load.
+- Added selectable survivor perks: Scavenger, Quiet and Medic, with touch and keyboard choice, gameplay effects and save persistence.
+- Godot 4.3 headless validation and gameplay smoke tests passed on commit f6b1ea2. The smoke log includes all current system checks and no invalid TextServer font-size errors.
+- Windows and Linux desktop exports completed successfully (run 47633478123). Android debug APK export completed successfully (run 47633478075). Artifacts were uploaded by GitHub Actions.
+- Estimated total project completion: 50%. This is a development-scope estimate, not a claim that the game is release-ready.
+- Remaining major work: physical Android/PC playtesting, production art and animation, sound/music, expanded mission/location content, balancing, accessibility/settings, Steam packaging and store-release preparation.
