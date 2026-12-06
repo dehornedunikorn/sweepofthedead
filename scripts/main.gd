@@ -247,7 +247,7 @@ func _draw_actor(cell: Vector2i, color: Color, mark: String) -> void:
 	var kind := int(zombie_kind.get(_key(cell),0))
 	var tint := Color.WHITE if mark == "P" else (Color("#bd7650") if kind == 2 else (Color("#a8b88b") if kind == 1 else Color("#87977e")))
 	var bob := sin(float(Time.get_ticks_msec())*0.004+float(cell.x))*1.3
-	draw_ellipse_placeholder(p+Vector2(0,2),Vector2(13,5),Color(0.0,0.0,0.0,0.30))
+	draw_circle(p+Vector2(0,3)*zoom_level,10*zoom_level,Color(0.0,0.0,0.0,0.30))
 	draw_texture_rect_region(ART_ATLAS,Rect2(p+Vector2(-29,-57+bob)*zoom_level,Vector2(58,66)*zoom_level),source,tint)
 	if mark == "Z" and kind == 2:
 		draw_rect(Rect2(p.x-16,p.y-63,32,4),Color("#252a25"))
