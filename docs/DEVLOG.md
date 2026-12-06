@@ -294,3 +294,11 @@
 - Windows and Linux desktop exports completed successfully (run 47633478123). Android debug APK export completed successfully (run 47633478075). Artifacts were uploaded by GitHub Actions.
 - Estimated total project completion: 50%. This is a development-scope estimate, not a claim that the game is release-ready.
 - Remaining major work: physical Android/PC playtesting, production art and animation, sound/music, expanded mission/location content, balancing, accessibility/settings, Steam packaging and store-release preparation.
+
+
+## 2026-12-06 — Location-specific combat objectives
+- Added location-specific kill requirements to the gas station (two infected) and electronics shop (one infected), on top of each destination's resource recovery objective.
+- Confirmed kills are tracked independently from zombie presence and persist through save/load (save schema 10).
+- Extraction is now blocked until both the required resource quantity and the required number of infected are secured.
+- Added compact and desktop HUD progress for combat objectives, plus smoke coverage for blocked and successful extraction.
+- Godot validation and fresh exports are pending.

@@ -41,12 +41,12 @@ A single-player zombie-apocalypse survival game. Development is handled by the a
 | Loot/inventory | Destination-specific caches, scrap, medicine, food, water, ammunition and electronics |
 | Save/load | JSON save and load in user data |
 | Bunker | Walkable isometric floor plan, five machine/furniture stations with original raster sprites, subsystem condition/levels/descriptions, persistent repairable failure states, responsive 3×2 mobile management controls, repairs/upgrades, structural repair, air-filter/battery service, rest and food/water/sanitation/air/power/temperature simulation |
-| Expedition loop | Main menu/tutorial, seven destinations, distinct layouts, destination objectives, objective/ammunition caches plus two randomized supplemental caches, extraction and failure recovery |
+| Expedition loop | Main menu/tutorial, seven destinations, distinct layouts, resource objectives, optional scavenging, location-specific zombie-clear requirements, objective/ammunition caches plus two randomized supplemental caches, extraction and failure recovery |
 | Release | Windows and Linux exports completed successfully; Android APK workflow is being validated; no physical device test, Steam release or Play Store release yet |
 
 ## Remaining work
 - Complete visual pass: add character walk-cycle animations, more environmental/character sprites, combat impact feedback and final UI polish.
-- Improve tactical cover and combat feedback; add more encounter variety and mission types.
+- Expand mission variety with location-specific combat-clear requirements; add more encounter variety and mission types.
 - Expand machine-specific management panels, room construction and more detailed breakdown/failure events.
 - Expand machine-specific management panels, room construction and more detailed breakdown/failure events.
 - Add more location-specific layouts, deeper loot tables, mission objectives and progression.

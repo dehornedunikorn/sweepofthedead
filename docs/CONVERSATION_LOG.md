@@ -161,3 +161,10 @@ This file records project-relevant user decisions and assistant commitments so f
 - Quiet now reduces movement and combat noise with a minimum-noise floor; Scavenger adds scrap from scrap caches; Medic increases first-aid healing.
 - Latest headless validation passed on commit f6b1ea2. Windows/Linux desktop exports and Android debug APK exports also completed successfully; see Actions runs 47633478123, 47633478075 and validation run 47633478076.
 - Overall estimated completion is now 50%. This is not a release-ready claim: physical device tests, production art/animation, audio, deeper content, balancing and store packaging remain outstanding.
+
+
+## 2026-12-06 — Continued development beyond 50%
+- Added a second objective dimension for selected destinations: recover the target supplies and eliminate a specified number of infected before extraction.
+- Gas station requires two kills; electronics shop requires one. Other destinations retain resource-only objectives.
+- Kill progress is stored in save schema 10 and shown in the expedition HUD. Extraction checks both conditions.
+- Automated smoke tests cover destination requirements and extraction gating; validation pending.
