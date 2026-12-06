@@ -244,3 +244,11 @@
 - Enabled rendering/textures/vram_compression/import_etc2_astc in project.godot and added a workflow guard so future changes cannot silently remove it.
 - Corrected the power telemetry calculation to use the exact unclamped subsystem condition ratio used by the simulation.
 - Android export must be considered fixed only after the next APK workflow completes successfully.
+
+
+## 2026-12-06 — Fixed frame-rate-dependent bunker damage
+- Found a critical simulation defect: rounding fractional environmental damage up on every frame would drain health far too quickly at normal frame rates.
+- Replaced per-call ceiling damage with a persistent fractional damage accumulator stored in the bunker state. Health now decreases only when accumulated damage reaches a whole point.
+- Added the accumulator to new-game defaults and save schema 8; older saves receive a zero default.
+- Strengthened the smoke test to simulate 60 one-second updates and assert that damage remains proportional instead of losing one health point per update.
+- Validation is pending for this commit.

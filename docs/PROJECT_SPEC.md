@@ -120,3 +120,5 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 - Bunker floor plan: five machine rooms are separated by walls and connected through deliberate corridor/door openings. Smoke tests verify every station is reachable from the starting point.
 
 - Android export prerequisite: ETC2/ASTC texture import is explicitly enabled in project settings and checked by the Android build workflow.
+
+- Environmental health damage uses a persisted fractional accumulator to avoid frame-rate-dependent rounding; save schema 8 initializes this field safely for older saves.

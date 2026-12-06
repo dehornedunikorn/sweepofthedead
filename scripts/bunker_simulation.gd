@@ -38,7 +38,11 @@ static func advance(bunker: Dictionary, systems: Dictionary, delta: float, healt
 	if float(bunker["air"]) <= 10.0: survival_stress += 0.018
 	if float(bunker["temperature"]) < 8.0: survival_stress += 0.012
 	if survival_stress > 0.0 and health > 0:
-		health = maxi(0,health-int(ceil(delta*survival_stress)))
+		var accumulated_damage := maxf(0.0,float(bunker.get("survival_damage",0.0)))+delta*survival_stress
+		var whole_damage := int(floor(accumulated_damage))
+		bunker["survival_damage"] = accumulated_damage-float(whole_damage)
+		if whole_damage > 0:
+			health = maxi(0,health-whole_damage)
 		if health <= 0:
 			game_over = true
 			message = "A tulero korulmenyek miatt a tulelo eletveszelybe kerult."

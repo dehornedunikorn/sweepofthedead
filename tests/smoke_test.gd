@@ -176,8 +176,10 @@ func _run_smoke_tests() -> void:
 	bunker_state["water"] = 0.0
 	bunker_state["air"] = 10.0
 	bunker_state["temperature"] = 5.0
-	game.call("_advance_bunker_time",60.0)
+	for second in range(60):
+		game.call("_advance_bunker_time",1.0)
 	assert(int(game.get("health")) < 100, "Critical bunker conditions must damage survivor health")
+	assert(int(game.get("health")) >= 90, "Environmental damage must accumulate fractionally instead of rounding up every frame")
 	game.set("health",saved_health)
 	bunker_state["food"] = 24.0
 	bunker_state["water"] = 30.0

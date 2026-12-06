@@ -135,3 +135,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Expanded the bunker map into five distinct machine rooms with connecting corridors and doorway gaps. Added a smoke test proving every station is reachable from the starting position.
 
 - Diagnosed the Android export's blank configuration error: Godot 4.3 requires ETC2/ASTC texture import for Android. Enabled the project setting and added a CI guard. Also aligned power telemetry with the simulation's exact condition formula. APK success remains pending until CI confirms it.
+
+- Critical balance fix: environmental health loss no longer rounds up every simulation call. Fractional damage accumulates in the saved bunker state, and a 60-step smoke test checks that the rate remains proportional. Save schema advanced to 8.

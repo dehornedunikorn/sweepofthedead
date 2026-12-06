@@ -220,7 +220,7 @@ func _draw_menu() -> void:
 func _new_game() -> void:
 	game_over = false
 	inventory = {"food":2,"water":2,"scrap":0,"medicine":0,"electronics":0,"ammo":5}
-	bunker = {"food":24.0,"water":30.0,"sanitation":92.0,"power":80.0,"air":95.0,"temperature":19.0,"integrity":100.0}
+	bunker = {"food":24.0,"water":30.0,"sanitation":92.0,"power":80.0,"air":95.0,"temperature":19.0,"integrity":100.0,"survival_damage":0.0}
 	bunker_systems = {
 		"power":{"name":"Energiarendszer","condition":82.0,"level":1,"room":"Gepeszet","description":"Napelemek es akkumulatortelep; az aramellatas alapja."},
 		"water":{"name":"Vizkezeles","condition":76.0,"level":1,"room":"Vizmu","description":"Szures es ujrahasznositas; a vizkeszlet fogyasat csokkenti."},
@@ -1206,7 +1206,7 @@ func _set_zoom(next_zoom: float, pointer: Vector2) -> void:
 	queue_redraw()
 
 func _save_game() -> void:
-	var data := {"save_version":7,"game_over":game_over,"player":[player.x,player.y],"bunker_player":[bunker_player.x,bunker_player.y],"tiles":tiles,"zombies":[],"zombie_hp":zombie_hp,"zombie_kind":zombie_kind,"mission_loot_count":mission_loot_count,"mission_target_item":mission_target_item,"mission_start_amount":mission_start_amount,"mission_target_amount":mission_target_amount,"noise_level":noise_level,"is_crouching":is_crouching,"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"max_health":max_health,"survivor_level":survivor_level,"survivor_xp":survivor_xp,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
+	var data := {"save_version":8,"game_over":game_over,"player":[player.x,player.y],"bunker_player":[bunker_player.x,bunker_player.y],"tiles":tiles,"zombies":[],"zombie_hp":zombie_hp,"zombie_kind":zombie_kind,"mission_loot_count":mission_loot_count,"mission_target_item":mission_target_item,"mission_start_amount":mission_start_amount,"mission_target_amount":mission_target_amount,"noise_level":noise_level,"is_crouching":is_crouching,"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"max_health":max_health,"survivor_level":survivor_level,"survivor_xp":survivor_xp,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
 	for z in zombies: data["zombies"].append([z.x,z.y])
 	var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
 	if file:
