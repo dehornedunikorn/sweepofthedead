@@ -42,6 +42,8 @@ var rng := RandomNumberGenerator.new()
 var selected_bunker_room := 0
 var bunker_player := Vector2i(3,8)
 var bunker_tiles: Array = []
+var bunker_move_path: Array[Vector2i] = []
+var bunker_move_timer := 0.0
 const BUNKER_ROOM_POSITIONS := [Vector2i(4,3),Vector2i(8,3),Vector2i(12,3),Vector2i(5,8),Vector2i(11,8)]
 var game_over := false
 var bunker_systems := {
@@ -103,6 +105,8 @@ func _build_bunker_map() -> void:
 			row.append(Tile.WALL if wall else Tile.FLOOR)
 		bunker_tiles.append(row)
 	bunker_player = Vector2i(3,8)
+	bunker_move_path.clear()
+	bunker_move_timer = 0.0
 
 func _apply_location_layout(location_index: int) -> void:
 	for y in range(MAP_H):
@@ -309,20 +313,29 @@ func _plan_bunker_move(destination: Vector2i) -> void:
 		var current: Vector2i = queue.pop_front()
 		if current == destination: break
 		for direction in directions:
-			var next: Vector2i = current+direction
+			var next := current+direction
 			if _inside(next) and int(bunker_tiles[next.y][next.x]) != Tile.WALL and not previous.has(next):
 				previous[next] = current
 				queue.append(next)
 	if not previous.has(destination) and destination != bunker_player:
 		message = "A helyiseg nem erheto el."
 		return
-	bunker_player = destination
+	bunker_move_path.clear()
+	var cursor := destination
+	while cursor != bunker_player:
+		bunker_move_path.push_front(cursor)
+		cursor = previous[cursor]
+	bunker_move_timer = 0.0
+	if bunker_move_path.is_empty():
+		_select_bunker_room_near_player()
+	queue_redraw()
+
+func _select_bunker_room_near_player() -> void:
 	for i in range(BUNKER_ROOM_POSITIONS.size()):
-		if abs(destination.x-BUNKER_ROOM_POSITIONS[i].x)+abs(destination.y-BUNKER_ROOM_POSITIONS[i].y) <= 1:
+		if abs(bunker_player.x-BUNKER_ROOM_POSITIONS[i].x)+abs(bunker_player.y-BUNKER_ROOM_POSITIONS[i].y) <= 1:
 			selected_bunker_room = i
 			message = str(bunker_systems[BUNKER_ROOM_KEYS[i]]["name"])+" kivalasztva."
 			break
-	queue_redraw()
 
 func _draw_directory() -> void:
 	var size := get_viewport_rect().size
@@ -828,6 +841,12 @@ func _extract_expedition() -> void:
 func _process(delta: float) -> void:
 	if mode == Mode.BUNKER:
 		_advance_bunker_time(delta)
+		if not bunker_move_path.is_empty():
+			bunker_move_timer += delta
+			if bunker_move_timer >= 0.13:
+				bunker_move_timer = 0.0
+				bunker_player = bunker_move_path.pop_front()
+				_select_bunker_room_near_player()
 	queue_redraw()
 
 func _advance_bunker_time(delta: float) -> void:
@@ -946,6 +965,7 @@ func _save_game() -> void:
 		message = "Mentesi hiba."
 
 func _load_game() -> void:
+	bunker_move_path.clear()
 	if not FileAccess.file_exists(SAVE_PATH):
 		message = "Nincs korabbi mentes."
 		return
