@@ -117,11 +117,18 @@ func _run_smoke_tests() -> void:
 	assert(not bool(systems["power"]["failed"]), "Repair must clear the failed state")
 	assert(float(systems["power"]["condition"]) > 0.0, "Repair must restore condition")
 
+	game.set("health",100)
+	game.set("max_health",105)
+	game.set("survivor_level",2)
+	game.set("survivor_xp",40)
 	power_state["failed"] = true
 	game.call("_save_game")
 	game.set("health", 1)
 	game.call("_load_game")
 	assert(int(game.get("health")) == 100, "Save/load should restore player health")
+	assert(int(game.get("survivor_level")) == 2 and int(game.get("max_health")) == 105 and int(game.get("survivor_xp")) == 40, "Save/load must preserve survivor progression")
+	var level_up: bool = game.call("_gain_experience",160)
+	assert(level_up and int(game.get("survivor_level")) == 3 and int(game.get("max_health")) == 110, "Experience threshold must level up and increase maximum health")
 	var loaded_systems: Dictionary = game.get("bunker_systems")
 	assert(bool(loaded_systems["power"]["failed"]), "Save/load must preserve a machine failure state")
 

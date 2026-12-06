@@ -99,3 +99,5 @@ This file records project-relevant user decisions and assistant commitments so f
 - Added a melee fallback for adjacent zombies when ammunition is exhausted. It consumes an action point, deals damage without ammunition and creates less noise than firing. Added a smoke test.
 
 - Added a responsive compact HUD for narrow phone screens, separating core status from bunker resources or expedition inventory/objectives. Desktop status layout remains denser.
+
+- Added the first survivor progression layer: XP from loot, kills and extraction; level-ups increase maximum health and restore health. Progression persists in saves and has smoke coverage.

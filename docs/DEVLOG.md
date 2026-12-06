@@ -129,3 +129,11 @@
 - Desktop retains the denser single-line status layout.
 - Corrected the melee-action status text.
 - Validation is pending for this revision.
+
+
+## 2026-12-06 — Survivor progression foundation
+- Added experience rewards for looting, defeating zombies and completing expeditions.
+- Survivor levels increase at a rising 100 XP per current level; each level adds 5 maximum health and restores 10 health.
+- Maximum health, level and remaining XP persist in save files; older saves default safely to level 1 and 100 maximum health.
+- Added smoke assertions for progression persistence and level-up thresholds.
+- This is a progression foundation; skill/perk selection and long-term balancing remain future work.

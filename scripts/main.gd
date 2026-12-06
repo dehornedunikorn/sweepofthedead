@@ -30,6 +30,9 @@ var mode := Mode.MENU
 var ap := 2
 var turn_number := 1
 var health := 100
+var max_health := 100
+var survivor_level := 1
+var survivor_xp := 0
 var selected_location := 0
 var planned_path: Array[Vector2i] = []
 var noise_level := 0.0
@@ -206,6 +209,9 @@ func _new_game() -> void:
 		"storage":{"name":"Raktar","condition":100.0,"level":1,"room":"Raktar","description":"Elelmiszer tarolasa; jobb allapotban lassabban fogynak a keszletek."}
 	}
 	health = 100
+	max_health = 100
+	survivor_level = 1
+	survivor_xp = 0
 	ap = 2
 	turn_number = 1
 	selected_location = 0
@@ -392,7 +398,7 @@ func _draw_hud() -> void:
 	var mode_name := "KULVILAGI EXPEDICIO" if mode == Mode.EXPEDITION else ("BUNKER" if mode == Mode.BUNKER else "HELYSZINJEGYZEK")
 	draw_string(ThemeDB.fallback_font,Vector2(22,29),"BUNKER SURVIVAL  /  "+mode_name,HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("#e4dfc9"))
 	if size.x < 700.0:
-		var primary_status := "HP: "+str(health)+"  AP: "+str(ap)+"  KOR: "+str(turn_number)+"  ZAJ: "+str(snappedf(noise_level,0.1))
+		var primary_status := "HP: "+str(health)+" L"+str(survivor_level)+" XP:"+str(survivor_xp)+" AP: "+str(ap)+"  KOR: "+str(turn_number)+"  ZAJ: "+str(snappedf(noise_level,0.1))
 		draw_string(ThemeDB.fallback_font,Vector2(22,48),primary_status,HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("#c4c9b8"))
 		if mode == Mode.BUNKER:
 			var bunker_status := "E: "+str(snappedf(bunker["food"],0.1))+"  V: "+str(snappedf(bunker["water"],0.1))+"  P: "+str(snappedf(bunker["power"],0.1))+"  L: "+str(snappedf(bunker["air"],0.1))
@@ -405,7 +411,7 @@ func _draw_hud() -> void:
 			draw_string(ThemeDB.fallback_font,Vector2(22,62),expedition_status,HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color("#c4c9b8"))
 			draw_string(ThemeDB.fallback_font,Vector2(22,75),expedition_status_2,HORIZONTAL_ALIGNMENT_LEFT,-1,9,Color("#c4c9b8"))
 	else:
-		var status := "Elet: "+str(health)+"   AP: "+str(ap)+"   Kor: "+str(turn_number)+"   Zaj: "+str(snappedf(noise_level,0.1))
+		var status := "Elet: "+str(health)+"   Szint: "+str(survivor_level)+" XP: "+str(survivor_xp)+"   AP: "+str(ap)+"   Kor: "+str(turn_number)+"   Zaj: "+str(snappedf(noise_level,0.1))
 		if mode == Mode.BUNKER:
 			status += "   Elelem: "+str(snappedf(bunker["food"],0.1))+"   Viz: "+str(snappedf(bunker["water"],0.1))+"   Energia: "+str(snappedf(bunker["power"],0.1))+"   Levego: "+str(snappedf(bunker["air"],0.1))
 		else:
@@ -714,6 +720,16 @@ func _attack() -> void:
 	else:
 		message = "Nincs latotavon beluli celpont."
 
+func _gain_experience(amount: int) -> bool:
+	survivor_xp += maxi(0,amount)
+	var previous_level := survivor_level
+	while survivor_xp >= survivor_level*100:
+		survivor_xp -= survivor_level*100
+		survivor_level += 1
+		max_health += 5
+		health = mini(max_health,health+10)
+	return survivor_level > previous_level
+
 func _attack_target(target: Vector2i) -> void:
 	if ap <= 0:
 		message = "Nincs eleg akciopont."
@@ -737,7 +753,9 @@ func _attack_target(target: Vector2i) -> void:
 		zombies.erase(target)
 		zombie_hp.erase(_key(target))
 		zombie_kind.erase(_key(target))
-		message = "Talalat. A zombi elesett."
+		message = "Talalat. A zombi elesett. +20 TP.";
+		var gained_level := _gain_experience(20)
+		if gained_level: message += " Szintlepes! Max eletero: "+str(max_health)+".
 		var corpse_drop: Dictionary = LootGenerator.roll_zombie_drop(rng,defeated_kind)
 		if not corpse_drop.is_empty():
 			loot[_key(target)] = corpse_drop
@@ -759,11 +777,11 @@ func _use_medicine() -> void:
 	if int(inventory["medicine"]) <= 0:
 		message = "Nincs gyogyszered."
 		return
-	if health >= 100:
+	if health >= max_health:
 		message = "Az eleterod mar teljes."
 		return
 	inventory["medicine"] -= 1
-	health = mini(100,health+35)
+	health = mini(max_health,health+35)
 	ap -= 1
 	message = "Elsosegely: +35 eletero. Jelenlegi eletero: "+str(health)
 	if ap <= 0: _zombie_phase()
@@ -862,9 +880,12 @@ func _interact() -> void:
 				for item in contents:
 					inventory[item] = int(inventory.get(item,0))+int(contents[item])
 				mission_loot_count += 1
+				var gained_level := _gain_experience(5)
 				loot.erase(_key(cell))
 				tiles[y][x] = Tile.FLOOR
 				message = "Zsakmany felveve. Kuldetescél: "+mission_target_item+" "+str(maxi(0,int(inventory.get(mission_target_item,0))-mission_start_amount))+"/"+str(MISSION_LOOT_TARGET)+"."
+				message += " +5 TP."
+				if gained_level: message += " Szintlepes! Max eletero: "+str(max_health)+".
 
 				noise_level += 0.5
 				ap -= 1
@@ -945,6 +966,9 @@ func _extract_expedition() -> void:
 	inventory["food"] = 0
 	inventory["water"] = 0
 	message = "Sikeres visszateres. Zsakmany: "+str(mission_loot_count)+" csomag. Az elelem es viz bekerult a bunkerbe."
+	var extraction_level_up := _gain_experience(30)
+	message += " +30 TP."
+	if extraction_level_up: message += " Szintlepes! Max eletero: "+str(max_health)+".
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -1069,7 +1093,7 @@ func _service_filter() -> void:
 func _rest_bunker() -> void:
 	if mode != Mode.BUNKER: return
 	_advance_bunker_time(1800.0)
-	health = mini(100,health+10)
+	health = mini(max_health,health+10)
 	message = "Fel ora pihenes. +10 eletero, de a keszletek es a gepek tovabb hasznalodtak."
 	queue_redraw()
 
@@ -1095,7 +1119,7 @@ func _set_zoom(next_zoom: float, pointer: Vector2) -> void:
 	queue_redraw()
 
 func _save_game() -> void:
-	var data := {"save_version":5,"player":[player.x,player.y],"bunker_player":[bunker_player.x,bunker_player.y],"tiles":tiles,"zombies":[],"zombie_hp":zombie_hp,"zombie_kind":zombie_kind,"mission_loot_count":mission_loot_count,"mission_target_item":mission_target_item,"mission_start_amount":mission_start_amount,"noise_level":noise_level,"is_crouching":is_crouching,"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
+	var data := {"save_version":5,"player":[player.x,player.y],"bunker_player":[bunker_player.x,bunker_player.y],"tiles":tiles,"zombies":[],"zombie_hp":zombie_hp,"zombie_kind":zombie_kind,"mission_loot_count":mission_loot_count,"mission_target_item":mission_target_item,"mission_start_amount":mission_start_amount,"noise_level":noise_level,"is_crouching":is_crouching,"inventory":inventory,"bunker":bunker,"bunker_systems":bunker_systems,"selected_bunker_room":selected_bunker_room,"health":health,"max_health":max_health,"survivor_level":survivor_level,"survivor_xp":survivor_xp,"ap":ap,"turn":turn_number,"loot":loot,"mode":mode,"selected_location":selected_location}
 	for z in zombies: data["zombies"].append([z.x,z.y])
 	var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
 	if file:
@@ -1139,7 +1163,10 @@ func _load_game() -> void:
 				if not bunker_systems[key].has("failed"):
 					bunker_systems[key]["failed"] = false
 	selected_bunker_room = clampi(int(data.get("selected_bunker_room",selected_bunker_room)),0,BUNKER_ROOM_KEYS.size()-1)
-	health = int(data.get("health",health))
+	max_health = maxi(100,int(data.get("max_health",100)))
+	survivor_level = maxi(1,int(data.get("survivor_level",1)))
+	survivor_xp = maxi(0,int(data.get("survivor_xp",0)))
+	health = clampi(int(data.get("health",health)),0,max_health)
 	ap = int(data.get("ap",ap))
 	turn_number = int(data.get("turn",turn_number))
 	selected_location = clampi(int(data.get("selected_location",selected_location)),0,LOCATIONS.size()-1)

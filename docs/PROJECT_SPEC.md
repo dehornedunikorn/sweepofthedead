@@ -76,3 +76,6 @@ A milestone is not complete merely because code exists. It must be reviewed and,
 
 
 - HUD adapts to narrow screens by splitting core status, bunker reserves and expedition inventory/objective across compact rows; desktop keeps a denser status line.
+
+
+- Progression foundation: XP from looting, combat and extraction; level-ups increase maximum health and restore health. Level and XP persist in saves. Perks/skill choices remain to be implemented.
